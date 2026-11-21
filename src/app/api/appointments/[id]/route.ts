@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, appointmentText, recordActivity } from "@/services/activity";
 import { AppointmentRepository } from "@/repository/appointment-repository";
 import { AppointmentStatus, UpdateAppointmentSchema } from "@/types/appointments";
 import {
@@ -113,9 +114,16 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  */
 export async function DELETE(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const { error } = await authorizeAppointment(id, "can_delete");
+  const { session, appointment, error } = await authorizeAppointment(id, "can_delete");
   if (error) return error;
 
+  const what = await appointmentText(appointment);
   await AppointmentRepository.deleteAppointment(id);
+  await recordActivity(actorFrom(session), {
+    clinicId: appointment.clinic_id,
+    action: "appointment.deleted",
+    target: { type: "appointment", id },
+    summary: `Deleted the appointment of ${what}`,
+  });
   return new NextResponse(null, { status: 204 });
 }

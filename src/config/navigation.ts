@@ -55,6 +55,13 @@ export const navigationConfig: NavigationConfig = {
       module: "Settings",
     },
     {
+      id: "activity",
+      label: "Activity",
+      href: PATHS.activity(),
+      icon: "activity",
+      module: "Activity",
+    },
+    {
       id: "account",
       label: "Account",
       href: PATHS.account(),

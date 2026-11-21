@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, nameOf, recordActivity } from "@/services/activity";
 import { PatientDocumentRepository, PatientRepository } from "../../../../repository/patient-repository";
 import { deleteStoredFilesQuietly } from "../../../../services/storage";
 import type { JsonValue } from "@prisma/orm-postgres/utils/json";
@@ -142,6 +143,12 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   const storageKeys = await PatientDocumentRepository.storageKeysForPatient(id);
   await PatientRepository.deletePatient(id);
   await deleteStoredFilesQuietly(storageKeys, `patient ${id} deleted`);
+  await recordActivity(actorFrom(session!), {
+    clinicId: patient.clinic_id,
+    action: "patient.deleted",
+    target: { type: "patient", id },
+    summary: `Deleted patient ${nameOf(patient)} and their file`,
+  });
   return new NextResponse(null, { status: 204 });
 }
   

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, moneyText, recordActivity, treatmentText } from "@/services/activity";
+import { PAYMENT_METHOD_LABELS, type PaymentMethod } from "@/types/invoices";
 import { InvoiceRepository } from "@/repository/invoice-repository";
 import { CreatePaymentSchema } from "@/types/invoices";
 import { authorizeInvoice, invoiceFieldError } from "@/services/invoice-rules";
@@ -30,7 +32,7 @@ interface RouteContext {
  */
 export async function POST(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const { invoice, error } = await authorizeInvoice(id, "can_create");
+  const { session, invoice, error } = await authorizeInvoice(id, "can_create");
   if (error) return error;
 
   let body: unknown;
@@ -63,5 +65,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
       result.refused.balance === "0.00" ? "This invoice is already paid in full." : `Only ${result.refused.balance} is left to pay.`
     );
   }
+  await recordActivity(actorFrom(session), {
+    clinicId: invoice.clinic_id,
+    action: "payment.recorded",
+    target: { type: "payment", id: result.payment.id },
+    summary: `Recorded a payment of ${await moneyText(invoice.clinic_id, result.payment.amount)} (${PAYMENT_METHOD_LABELS[result.payment.payment_method as PaymentMethod] ?? result.payment.payment_method}) on ${treatmentText(invoice)}`,
+  });
   return NextResponse.json(result, { status: 201 });
 }

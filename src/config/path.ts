@@ -67,6 +67,8 @@ export const PATHS = {
   receipt: (invoiceId: string, paymentId: string) => `/receipts/${segment(invoiceId)}/${segment(paymentId)}`,
   // The clinic's own settings (Admins with the "Settings" permission); ?saved=1 shows a notice
   settings: (query?: QueryParams) => withQuery("/settings", query),
+  // Who did what (Admins with the "Activity" permission); ?category=&search=&page=
+  activity: (query?: QueryParams) => withQuery("/activity", query),
   // ?password=changed shows the "password changed" notice
   account: (query?: QueryParams) => withQuery("/account", query),
   // An Admin's own Staff and Admins (gated by the "Staff" / "Admins" permissions)
@@ -80,6 +82,8 @@ export const PATHS = {
   // Platform administration (SuperAdmin)
   platform: {
     dashboard: "/platform/dashboard",
+    // Every clinic's activity log; ?clinic_id=&category=&search=&page=
+    activity: (query?: QueryParams) => withQuery("/platform/activity", query),
     clinics: {
       list: (query?: QueryParams) => withQuery("/platform/clinics", query),
       new: "/platform/clinics/new",
@@ -118,6 +122,8 @@ export const API_PATHS = {
       `/api/users/${segment(id)}/permissions/${segment(permissionId)}`,
   },
   adminUsers: "/api/admin/users",
+  // ?category=&search=&page=&limit= (+ clinic_id for the SuperAdmin)
+  activity: (query?: QueryParams) => withQuery("/api/activity", query),
   // Scheduled jobs (called by a scheduler with Authorization: Bearer CRON_SECRET)
   cron: {
     appointmentReminders: "/api/cron/appointment-reminders",

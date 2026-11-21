@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, appointmentText, recordActivity } from "@/services/activity";
 import { AppointmentRepository } from "@/repository/appointment-repository";
 import { AppointmentStatus, AppointmentStatusUpdateSchema } from "@/types/appointments";
 import { authorizeAppointment } from "@/services/appointment-rules";
@@ -40,7 +41,7 @@ const TERMINAL_STATUSES = new Set<AppointmentStatus>([
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const { appointment, error } = await authorizeAppointment(id, "can_edit");
+  const { session, appointment, error } = await authorizeAppointment(id, "can_edit");
   if (error) return error;
 
   // Parse & validate body
@@ -71,5 +72,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   const updated = await AppointmentRepository.updateStatus(id, { status: parsed.data.status });
+  if (parsed.data.status === AppointmentStatus.Canceled && currentStatus !== AppointmentStatus.Canceled) {
+    await recordActivity(actorFrom(session), {
+      clinicId: appointment.clinic_id,
+      action: "appointment.canceled",
+      target: { type: "appointment", id },
+      summary: `Canceled the appointment of ${await appointmentText(appointment)}`,
+    });
+  }
   return NextResponse.json({ appointment: updated }, { status: 200 });
 }

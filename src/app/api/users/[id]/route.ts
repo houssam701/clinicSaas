@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, nameOf, recordActivity } from "@/services/activity";
 import { hashPassword } from "@/lib/password";
 import { auth } from "../../../../lib/auth";
 import { UserRepository } from "../../../../repository/user-repository";
@@ -242,6 +243,23 @@ export async function PATCH(
   }
 
   const updatedUser = await UserRepository.updateUser(id, updatePayload);
+
+  // What changed, in words (a password set by someone else is noted, never shown)
+  const changes: string[] = [];
+  if (updatePayload.first_name !== undefined && updatePayload.first_name !== targetUser.first_name) changes.push("first name");
+  if (updatePayload.last_name !== undefined && updatePayload.last_name !== targetUser.last_name) changes.push("last name");
+  if (updatePayload.email !== undefined && updatePayload.email !== targetUser.email) changes.push(`email ${targetUser.email} → ${updatePayload.email}`);
+  if (updatePayload.role !== undefined && updatePayload.role !== targetUser.role) changes.push(`role ${targetUser.role} → ${updatePayload.role}`);
+  if (updatePayload.clinic_id !== undefined && updatePayload.clinic_id !== targetUser.clinic_id) changes.push("moved to another clinic");
+  if (updatePayload.password_hash) changes.push("set a new password");
+  if (changes.length > 0) {
+    await recordActivity(actorFrom(session), {
+      clinicId: updatedUser?.clinic_id ?? targetUser.clinic_id,
+      action: "user.updated",
+      target: { type: "user", id },
+      summary: `Edited ${targetUser.role} ${nameOf(targetUser)}: ${changes.join(", ")}`,
+    });
+  }
   return NextResponse.json(
     { message: "User updated successfully", user: updatedUser },
     { status: 200 }
@@ -315,5 +333,11 @@ export async function DELETE(
   }
 
   await UserRepository.deleteUser(id);
+  await recordActivity(actorFrom(session), {
+    clinicId: targetUser.clinic_id,
+    action: "user.deleted",
+    target: { type: "user", id },
+    summary: `Removed ${targetUser.role} ${nameOf(targetUser)} (${targetUser.email})`,
+  });
   return new NextResponse(null, { status: 204 });
 }

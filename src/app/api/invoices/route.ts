@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, moneyText, recordActivity, treatmentText } from "@/services/activity";
 import { InvoiceRepository } from "@/repository/invoice-repository";
 import { PatientRepository } from "@/repository/patient-repository";
 import { ClinicRepository } from "@/repository/clinic-repository";
@@ -138,5 +139,12 @@ export async function POST(request: NextRequest) {
   }
 
   const invoice = await InvoiceRepository.create({ ...parsed.data, clinic_id: clinicId });
+  const created = await InvoiceRepository.findById(invoice.id);
+  await recordActivity(actorFrom(session), {
+    clinicId,
+    action: "invoice.created",
+    target: { type: "invoice", id: invoice.id },
+    summary: `Added treatment ${created ? treatmentText(created) : "“" + (invoice.title ?? "Treatment") + "”"} costing ${await moneyText(clinicId, invoice.total_amount)}`,
+  });
   return NextResponse.json({ invoice }, { status: 201 });
 }

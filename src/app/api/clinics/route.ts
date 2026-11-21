@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, recordActivity } from "@/services/activity";
 import { auth } from "../../../lib/auth";
 import { ClinicRepository } from "../../../repository/clinic-repository";
 import { UserRole } from "../../../types/users";
@@ -132,6 +133,12 @@ export async function POST(request: NextRequest) {
 
   // 6. Persist via repository
   const clinic = await ClinicRepository.createClinic(parsed.data);
+  await recordActivity(actorFrom(session), {
+    clinicId: null,
+    action: "clinic.created",
+    target: { type: "clinic", id: clinic.id },
+    summary: `Created clinic “${clinic.name}” (${clinic.clinic_type})`,
+  });
 
   return NextResponse.json(
     { message: "Clinic created successfully", clinic },
