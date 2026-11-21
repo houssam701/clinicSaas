@@ -50,6 +50,8 @@ export const PATHS = {
     new: "/patients/new",
     detail: (id: string, query?: QueryParams) => withQuery(`/patients/${segment(id)}`, query),
     edit: (id: string) => `/patients/${segment(id)}/edit`,
+    // Dentistry clinics only
+    dentalChart: (id: string) => `/patients/${segment(id)}/dental-chart`,
   },
   // Treatments (invoices) and the payments on them
   finances: {

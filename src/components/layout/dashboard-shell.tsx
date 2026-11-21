@@ -25,14 +25,16 @@ export function DashboardShell({ children, config = navigationConfig, user, show
       {/* Mobile Topbar & Sliding Drawer */}
       <MobileSidebar config={config} />
 
-      {/* Desktop Persistent Sidebar */}
-      <div className="hidden lg:block shrink-0">
+      {/* Desktop Persistent Sidebar (data-app-sidebar: hidden by the dental chart's Expand view) */}
+      <div data-app-sidebar className="hidden lg:block shrink-0">
         <Sidebar config={config} className="w-64 h-screen sticky top-0" />
       </div>
 
       {/* Main Content Area: all backgrounds strictly use bgColor / dark:bg-slate-950 (no white) */}
       <main className="flex-1 min-w-0 bg-bgColor dark:bg-slate-950 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-        <div className="max-w-7xl mx-auto w-full">
+        {/* Pages are at most 7xl wide; a page that needs the room (the dental chart)
+            marks itself data-page-width="full" */}
+        <div className="max-w-7xl mx-auto w-full [&:has([data-page-width=full])]:max-w-none">
           <TopBar user={user} />
           {children}
         </div>
