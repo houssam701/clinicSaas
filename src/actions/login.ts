@@ -82,5 +82,5 @@ export async function loginAction(
     return { error: data.error ?? "Invalid email or password." };
   }
 
-  return { error: "Something went wrong. Please try again." };
+  return { error: data.error ?? "Something went wrong. Please try again." };
 }

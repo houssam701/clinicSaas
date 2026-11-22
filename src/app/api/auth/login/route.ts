@@ -22,6 +22,7 @@ import { PATHS } from "../../../../config/path";
  *   200  { message, redirectTo }  (redirectTo = the user's role home path)
  *   400  Zod validation error or malformed JSON
  *   401  Invalid email or password
+ *   503  Sign-in misconfigured on the server (logged); no session was created
  *   429  Too many wrong passwords for this email lately ({ error, retry_after }, Retry-After header)
  */
 export async function POST(request: NextRequest) {
@@ -42,11 +43,13 @@ export async function POST(request: NextRequest) {
 
   // 2. Delegate authentication to NextAuth — verifies password in authorize callback
   // and sets the HttpOnly JWT cookie in the response.
+  let result: unknown;
   try {
-    await signIn("credentials", {
+    result = await signIn("credentials", {
       email:    parsed.data.email,
       password: parsed.data.password,
       redirect: false, // Do not redirect — return JSON response
+      redirectTo: PATHS.home, // success returns this; a failure returns an /api/auth/ URL (checked below)
     });
   } catch (error) {
     if (error instanceof TooManyAttemptsError) {
@@ -65,6 +68,15 @@ export async function POST(request: NextRequest) {
       );
     }
     throw error;
+  }
+  // A server-side problem (e.g. AUTH_URL missing in production: UntrustedHost) is
+  // not thrown: signIn returns its own /api/auth/... URL (the callback or the
+  // error page) instead of the page to go to. No session was created, so never
+  // report success.
+  const landing = new URL(typeof result === "string" ? result : "/api/auth/", "http://localhost");
+  if (landing.pathname.startsWith("/api/auth/")) {
+    console.error(`Sign-in failed on the server (${landing.searchParams.get("error") ?? "no session created"}). Check AUTH_URL / AUTH_TRUST_HOST.`);
+    return NextResponse.json({ error: "Sign-in is unavailable right now. Try again later." }, { status: 503 });
   }
 
   // 3. Tell the caller where this user's role lands
