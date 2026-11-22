@@ -10,10 +10,11 @@ import {
   HiOutlineUser,
 } from "react-icons/hi2";
 import { serverApiFetch } from "@/lib/server-api";
-import { API_PATHS } from "@/config/path";
+import { API_PATHS, PATHS } from "@/config/path";
 import { ROLE_LABEL } from "@/config/roles";
 import { UserRole, type PublicUser } from "@/types/users";
 import type { ClinicModel } from "@/types/clinics";
+import Link from "next/link";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { changePasswordAction } from "@/actions/change-password";
 
@@ -127,6 +128,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </Detail>
         </dl>
       </section>
+
+      {/* Open-source notices (the dental chart's license asks for it) */}
+      <p className="text-xs text-slate-400">
+        BienSync uses open-source software.{" "}
+        <Link href={PATHS.licenses} className="underline hover:text-primary">
+          Open-source licenses
+        </Link>
+      </p>
 
       {/* Password */}
       <section className={card} aria-labelledby="account-password">

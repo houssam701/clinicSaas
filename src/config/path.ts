@@ -32,6 +32,8 @@ export const PATHS = {
   login: "/login",
   // ?reset=done shows "password changed, sign in"
   loginWith: (query?: QueryParams) => withQuery("/login", query),
+  // Open-source licenses and notices (public)
+  licenses: "/licenses",
   // Ask for a reset link by email, then choose a new password from it (?token=)
   forgotPassword: "/forgot-password",
   resetPassword: (query?: QueryParams) => withQuery("/reset-password", query),
@@ -50,8 +52,8 @@ export const PATHS = {
     new: "/patients/new",
     detail: (id: string, query?: QueryParams) => withQuery(`/patients/${segment(id)}`, query),
     edit: (id: string) => `/patients/${segment(id)}/edit`,
-    // Dentistry clinics only
-    dentalChart: (id: string) => `/patients/${segment(id)}/dental-chart`,
+    // Dentistry clinics only; ?version= shows a past save, ?appointment= ties the save to that visit
+    dentalChart: (id: string, query?: QueryParams) => withQuery(`/patients/${segment(id)}/dental-chart`, query),
   },
   // Treatments (invoices) and the payments on them
   finances: {
@@ -157,6 +159,10 @@ export const API_PATHS = {
     // Opens (or with { download: 1 } saves) a document; redirects to a short-lived link
     documentFile: (id: string, documentId: string, query?: QueryParams) =>
       withQuery(`/api/patients/${segment(id)}/documents/${segment(documentId)}/file`, query),
+    // Dentistry clinics only: the chart now (GET / PUT) and its history of saves
+    dentalChart: (id: string) => `/api/patients/${segment(id)}/dental-chart`,
+    dentalChartVersions: (id: string, query?: QueryParams) => withQuery(`/api/patients/${segment(id)}/dental-chart/versions`, query),
+    dentalChartVersion: (id: string, versionId: string) => `/api/patients/${segment(id)}/dental-chart/versions/${segment(versionId)}`,
   },
   invoices: {
     list: (query?: QueryParams) => withQuery("/api/invoices", query),

@@ -51,7 +51,8 @@ model Clinic {
   patients     Patient[]
   appointments Appointment[]
   invoices     Invoice[]
-  payments     Payment[]  
+  payments     Payment[]
+  dentalCharts DentalChart[]  
 }
 
 model User {
@@ -104,6 +105,45 @@ model PasswordResetToken {
   @@index([user_id])
 }
 
+// A dentistry patient's chart as it is now (one per patient). `data` is the
+// odontogram's own JSON ({ status, plan }); `format` is the library version
+// that wrote it, so a future upgrade can migrate old charts.
+model DentalChart {
+  id              String                     @id @default(uuid())
+  clinic_id       String
+  clinic          Clinic                     @relation(fields: [clinic_id], references: [id])
+  patient_id      String                     @unique
+  patient         Patient                    @relation(fields: [patient_id], references: [id])
+  data            Json
+  format          String
+  updated_by_id   String?
+  updated_by_name String
+  created_at      temporal.createdAtString()
+  updated_at      temporal.updatedAtString()
+
+  versions DentalChartVersion[]
+
+  @@index([clinic_id])
+}
+
+// History: a snapshot of the chart at each save, newest first. Optionally tied
+// to the visit it was saved during (no foreign key: history outlives a deleted
+// appointment).
+model DentalChartVersion {
+  id             String                     @id @default(uuid())
+  chart_id       String
+  chart          DentalChart                @relation(fields: [chart_id], references: [id])
+  clinic_id      String
+  data           Json
+  format         String
+  appointment_id String?
+  saved_by_id    String?
+  saved_by_name  String
+  created_at     temporal.createdAtString()
+
+  @@index([chart_id, created_at])
+}
+
 // Append-only record of sensitive actions (money, access, settings, deletions,
 // security). No foreign keys on purpose: entries outlive the users, patients and
 // records they mention, so the actor's name is stored as it was at the time.
@@ -152,6 +192,7 @@ model Patient {
   deleted_at       TimestamptzString?
 
   medicalHistory SharedMedicalHistory?
+  dentalChart    DentalChart?
   documents      PatientDocument[]
   appointments   Appointment[]
   invoices       Invoice[]

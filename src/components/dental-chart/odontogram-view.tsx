@@ -10,6 +10,8 @@ import "@/styles/odontogram-theme.css";
 export interface OdontogramViewProps {
   darkMode: boolean;
   readOnly: boolean;
+  /** Called once the library has mounted (its state can be loaded then) */
+  onReady?: () => void;
 }
 
 /**
@@ -17,10 +19,13 @@ export interface OdontogramViewProps {
  * client only (it reads the DOM on mount) and one per page (its state is
  * global). Never stores charts in the browser: patient data stays on the server.
  */
-export default function OdontogramView({ darkMode, readOnly }: OdontogramViewProps) {
+export default function OdontogramView({ darkMode, readOnly, onReady }: OdontogramViewProps) {
   useEffect(() => {
     disablePersistence();
+    // The shell (a child) has mounted by now, so its engine exists
+    onReady?.();
     return () => destroyOdontogram(); // free its global state when leaving the page
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
