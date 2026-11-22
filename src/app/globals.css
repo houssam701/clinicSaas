@@ -112,6 +112,36 @@ html.dark body {
   color: #f8fafc;
 }
 
+/* Signed-out pages (components/auth/auth-shell.tsx): a faint calendar grid,
+   hour rows and day columns, fading out from the center */
+.auth-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --grid-line: rgba(38, 98, 240, 0.12);
+  background-image:
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 56px, 148px 100%;
+  background-position: center center;
+  mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 20%, transparent 75%);
+}
+
+html.dark .auth-canvas::before {
+  --grid-line: rgba(148, 163, 184, 0.08);
+}
+
+@keyframes auth-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card-in { animation: auth-card-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+
 /* Welcome after sign-in (components/layout/welcome-overlay.tsx) */
 @keyframes welcome-overlay-in {
   from { opacity: 0; }
