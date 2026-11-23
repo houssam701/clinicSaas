@@ -126,7 +126,7 @@ export function PermissionsForm({ action, initialGrid, modules, ceiling }: Permi
       </div>
 
       {/* Grid */}
-      <div className="overflow-x-auto rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+      <div className="overflow-x-auto rounded-xl glass-card">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <tr>

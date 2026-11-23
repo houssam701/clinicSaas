@@ -38,7 +38,7 @@ export function AppointmentList({ appointments, zone, can, canViewPatients, back
   return (
     <div className="space-y-4">
       {[...groups.entries()].map(([date, items]) => (
-        <section key={date} className="overflow-hidden rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+        <section key={date} className="overflow-hidden rounded-xl glass-card">
           <h2
             className={cn(
               "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 text-sm font-bold",

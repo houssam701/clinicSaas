@@ -80,7 +80,7 @@ export default async function TeamPage({
         {canCreate && (
           <Link
             href={PATHS.team.new}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_8px_16px_-4px_rgba(38,98,240,0.25)] hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 transition-all"
           >
             + New team member
           </Link>
@@ -94,7 +94,7 @@ export default async function TeamPage({
       )}
 
       {!seesStaff && !seesAdmins ? (
-        <div className="rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70 p-10 text-center">
+        <div className="rounded-xl glass-card p-10 text-center">
           <p className="font-semibold text-slate-700 dark:text-slate-200">You don&apos;t have access to your team.</p>
           <p className="mt-1 text-sm text-slate-500">Ask the platform administrator to give you access to Staff or Admins.</p>
         </div>
@@ -124,7 +124,7 @@ export default async function TeamPage({
           )}
 
           {/* Table */}
-          <div className="overflow-x-auto rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+          <div className="overflow-x-auto rounded-xl glass-card">
             {loadError ? (
               <p className="p-8 text-center text-sm text-red-600">Could not load your team. Please refresh the page.</p>
             ) : users.length === 0 ? (

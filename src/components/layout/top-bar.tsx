@@ -16,7 +16,7 @@ export interface ShellUser {
  */
 export function TopBar({ user }: { user?: ShellUser }) {
   return (
-    <header data-app-topbar className="mb-6 flex items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
+    <header data-app-topbar className="glass-card lg:glass-bar mt-4 mb-6 flex items-center justify-between gap-4 rounded-2xl px-4 py-3 sm:mt-6 sm:px-5 lg:sticky lg:top-4 lg:z-20 lg:mt-6">
       <div className="min-w-0">
         {user && (
           <>

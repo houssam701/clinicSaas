@@ -8,7 +8,7 @@ import type { ClinicModel } from "@/types/clinics";
 import { UserRole } from "@/types/users";
 import { currencyOptions, timeZoneOptions } from "@/lib/clinic-options";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 /**
  * Server Component: Clinic settings

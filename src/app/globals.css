@@ -112,6 +112,121 @@ html.dark body {
   color: #f8fafc;
 }
 
+/* ── Glass (iOS-style frosted surfaces) ────────────────────────────────────
+   Performance rules:
+   - Real blur (backdrop-filter) only on the few surfaces that float over
+     moving content: sticky bars, menus, dialogs, the mobile drawer. Blur cost
+     grows with blurred area × repaints, so never on cards or table rows.
+   - Cards and the sidebar sit on .app-ambient, whose colours are already soft,
+     so a translucent fill alone looks frosted at no cost.
+   - .app-ambient is fixed and static: painted once, never repainted on scroll.
+   - Opaque fallback for "reduce transparency", high contrast, and browsers
+     without backdrop-filter. */
+@utility glass-card {
+  background-color: rgb(255 255 255 / 0.66);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 24px -12px rgb(38 98 240 / 0.14);
+  @variant dark {
+    background-color: rgb(15 23 42 / 0.55);
+    border-color: rgb(148 163 184 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 8px 24px -12px rgb(0 0 0 / 0.5);
+  }
+}
+
+@utility glass-bar {
+  background-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 -1px 0 rgb(15 23 42 / 0.06), 0 6px 20px -14px rgb(15 23 42 / 0.25);
+  @variant dark {
+    background-color: rgb(15 23 42 / 0.6);
+    border-color: rgb(148 163 184 / 0.12);
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.04), 0 6px 20px -14px rgb(0 0 0 / 0.6);
+  }
+}
+
+@utility glass-pop {
+  background-color: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 20px 48px -16px rgb(15 23 42 / 0.3);
+  @variant dark {
+    background-color: rgb(15 23 42 / 0.72);
+    border-color: rgb(148 163 184 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 20px 48px -16px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* Solid glass, no blur: a menu opened from inside a glass-bar (the theme menu),
+   and panels that slide (the mobile drawer: blur while moving stutters).
+   A blurred element can only blur what is inside its blurred parent, so here
+   the page behind would show through sharp: solid fill, glass edges. */
+@utility glass-menu {
+  background-color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(15 23 42 / 0.05),
+    0 16px 40px -14px rgb(15 23 42 / 0.3);
+  @variant dark {
+    background-color: #0f172a;
+    border-color: rgb(148 163 184 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 16px 40px -14px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* Where a page's own sticky toolbar stops: under the sticky glass top bar on
+   desktop (components/layout/top-bar.tsx), at the very top on phones (the
+   mobile bar is the sticky one there). Use: sticky top-(--app-sticky-top) */
+:root { --app-sticky-top: 4.25rem; }
+@media (min-width: 64rem) { :root { --app-sticky-top: 6.5rem; } }
+html[data-chart-expanded] { --app-sticky-top: 0.75rem; }
+
+/* The colour field behind the glass: three soft glows, fixed and static */
+.app-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  contain: strict;
+  background:
+    radial-gradient(46rem 34rem at 88% -8%, rgb(38 98 240 / 0.26), transparent 70%),
+    radial-gradient(38rem 32rem at 22% 48%, rgb(14 165 233 / 0.16), transparent 70%),
+    radial-gradient(44rem 34rem at 70% 112%, rgb(139 92 246 / 0.18), transparent 70%),
+    var(--color-bgColor);
+}
+
+html.dark .app-ambient {
+  background:
+    radial-gradient(46rem 34rem at 88% -8%, rgb(38 98 240 / 0.32), transparent 70%),
+    radial-gradient(38rem 32rem at 22% 48%, rgb(14 165 233 / 0.12), transparent 70%),
+    radial-gradient(44rem 34rem at 70% 112%, rgb(139 92 246 / 0.2), transparent 70%),
+    #0b1120;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-card, .glass-bar, .glass-pop {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.dark :is(.glass-card, .glass-bar, .glass-pop) { background-color: #0f172a; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar, .glass-pop { background-color: rgb(255 255 255 / 0.96); }
+  html.dark :is(.glass-bar, .glass-pop) { background-color: rgb(15 23 42 / 0.96); }
+}
+
 /* Signed-out pages (components/auth/auth-shell.tsx): a faint calendar grid,
    hour rows and day columns, fading out from the center */
 .auth-canvas::before {

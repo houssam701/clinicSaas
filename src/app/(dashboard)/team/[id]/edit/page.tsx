@@ -37,7 +37,7 @@ export default async function EditTeamMemberPage({
         </p>
       </div>
 
-      <div className="rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70 p-6 sm:p-8">
+      <div className="rounded-xl glass-card p-6 sm:p-8">
         <UserForm
           mode="edit"
           action={updateTeamMemberAction.bind(null, user.id)}

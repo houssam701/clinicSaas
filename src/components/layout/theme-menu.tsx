@@ -58,7 +58,7 @@ export function ThemeMenu() {
         <div
           role="group"
           aria-label="Choose a theme"
-          className="absolute right-0 z-30 mt-1 w-36 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg"
+          className="absolute right-0 z-30 mt-2 w-36 rounded-xl glass-menu p-1"
         >
           {OPTIONS.map(({ value, label, icon: Icon }) => {
             const selected = value === theme;

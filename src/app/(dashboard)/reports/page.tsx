@@ -22,7 +22,7 @@ import { InvoiceStatus, PAYMENT_METHOD_LABELS } from "@/types/invoices";
 import type { ClinicReport, ReportProviderRow } from "@/types/reports";
 import { cn } from "@/lib/utils";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 const th = "px-5 py-3 font-semibold";
 const dateInput =
   "mt-1 block h-9 w-40 px-3 text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-white transition-all hover:border-primary/40 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary";

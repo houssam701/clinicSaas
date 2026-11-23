@@ -18,7 +18,7 @@ import { isValidUuid } from "@/services/api-guard";
 
 const PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 const NOTICES = { deleted: "Treatment deleted." };
 
@@ -113,7 +113,7 @@ export default async function FinancesPage({
         {can.can_create && (
           <Link
             href={PATHS.finances.new()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_8px_16px_-4px_rgba(38,98,240,0.25)] hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 transition-all"
           >
             + New treatment
           </Link>
