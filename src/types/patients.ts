@@ -39,7 +39,7 @@ export const CreatePatientSchema = z.object({
   first_name:       z.string().trim().min(1, "First name is required."),
   last_name:        z.string().trim().min(1, "Last name is required."),
   email:            z.string().email("Enter a valid email address.").optional(),
-  // Appointment reminder emails (default on); off when the patient opts out
+  // Appointment reminder emails (default off); staff turn it on, the patient can opt out
   email_reminders:  z.boolean().optional(),
   phone:            z.string().trim().min(1).optional(),
   date_of_birth:    DateOfBirthSchema.optional(),

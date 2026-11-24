@@ -3053,7 +3053,7 @@
                   "codecId": "pg/bool@1",
                   "default": {
                     "kind": "literal",
-                    "value": true
+                    "value": false
                   },
                   "nativeType": "bool",
                   "nullable": false
@@ -3716,7 +3716,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d204039d4ced647b16931a00405796feed25a2a8025045bfd3a8c23ac3e712ca"
+    "storageHash": "b94bc02b84410afcd6c636786cfb5a3bd496ef4441a8b4c1670931badf8c78aa"
   },
   "execution": {
     "executionHash": "b74d41e7a571b81cc9a55c043b7143b36130d33b5bed71e0e7ad951be55f2d7c",

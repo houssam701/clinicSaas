@@ -62,7 +62,7 @@ export interface PatientFormProps {
  * Shared create/edit form for a patient's shared details (the same for every
  * clinic type). The caller injects the server action.
  */
-export function PatientForm({ mode, action, cancelHref, initialValues = EMPTY_VALUES, initialEmailReminders = true }: PatientFormProps) {
+export function PatientForm({ mode, action, cancelHref, initialValues = EMPTY_VALUES, initialEmailReminders = false }: PatientFormProps) {
   const [state, formAction] = useActionState(action, initialState);
   const copy = MODE_COPY[mode];
 
@@ -119,7 +119,7 @@ export function PatientForm({ mode, action, cancelHref, initialValues = EMPTY_VA
           <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200">Send appointment reminders by email</span>
           <span className="block text-xs text-slate-500 dark:text-slate-400">
             {values.email.trim()
-              ? "Untick if the patient does not want reminder emails. They can also unsubscribe from the email itself."
+              ? "Off by default. Tick it only if the patient agrees to reminder emails; they can unsubscribe from any email."
               : "Needs an email address above."}
           </span>
         </span>
