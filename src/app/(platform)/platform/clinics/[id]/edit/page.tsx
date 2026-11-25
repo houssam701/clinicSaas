@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { serverApiFetch } from "@/lib/server-api";
 import { API_PATHS, PATHS } from "@/config/path";
@@ -6,6 +7,8 @@ import { ClinicForm } from "@/components/platform/clinic-form";
 import { updateClinicAction } from "@/actions/update-clinic";
 import type { ClinicModel, ClinicType } from "@/types/clinics";
 import { currencyOptions, timeZoneOptions } from "@/lib/clinic-options";
+import { SubscriptionBadge } from "@/components/platform/subscription-badge";
+import { platformToday, subscriptionStatus } from "@/lib/subscription";
 
 /**
  * Server Component: Edit Clinic
@@ -45,6 +48,17 @@ export default async function EditClinicPage({
           currencies={currencyOptions(clinic.currency)}
         />
       </div>
+
+      <Link
+        href={PATHS.platform.clinics.subscription(clinic.id)}
+        className="rounded-xl glass-card flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:border-primary/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
+      >
+        <span>
+          <span className="block text-sm font-bold text-slate-700 dark:text-slate-200">Subscription &amp; payments</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">Trial, paid-until date and the payments recorded</span>
+        </span>
+        <SubscriptionBadge status={subscriptionStatus(clinic, platformToday())} />
+      </Link>
     </div>
   );
 }

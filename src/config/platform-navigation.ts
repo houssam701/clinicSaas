@@ -29,6 +29,12 @@ export const platformNavigationConfig: NavigationConfig = {
       icon: "team",
     },
     {
+      id: "platform-storage",
+      label: "Storage",
+      href: PATHS.platform.storage(),
+      icon: "storage",
+    },
+    {
       id: "platform-activity",
       label: "Activity",
       href: PATHS.platform.activity(),

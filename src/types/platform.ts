@@ -1,5 +1,6 @@
 import type { ClinicType } from "./clinics";
 import type { UserRole } from "./users";
+import type { SubscriptionState } from "../lib/subscription";
 
 /** A clinic on the overview, with how many people and patients it has. */
 export interface OverviewClinic {
@@ -31,4 +32,14 @@ export interface PlatformOverview {
   without_admin: { count: number; clinics: { id: string; name: string }[] };
   recent_clinics: OverviewClinic[];
   recent_users: OverviewUser[];
+  /** Subscriptions today: how many clinics in each state, and the ones to act on */
+  subscriptions: {
+    counts: Record<SubscriptionState, number>;
+    /** Ended trials or paid periods, most recently ended first */
+    expired: { id: string; name: string; ended_on: string }[];
+    /** Trials or paid periods ending within ENDING_SOON_DAYS, soonest first */
+    ending_soon: { id: string; name: string; state: "trial" | "active"; ends_on: string; days_left: number }[];
+  };
+  /** File storage: the bucket's total and clinics at 80% or more of their limit */
+  storage: { used_bytes: number; files: number; almost_full: { id: string; name: string; used_bytes: number; limit_mb: number; full: boolean }[] };
 }

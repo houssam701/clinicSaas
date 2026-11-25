@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b94bc02b84410afcd6c636786cfb5a3bd496ef4441a8b4c1670931badf8c78aa'>;
+  StorageHashBase<'b9e0697e827de432b761032620b7197671d7bcb660eafcaf41ed75d3945c7945'>;
 export type ExecutionHash =
-  ExecutionHashBase<'b74d41e7a571b81cc9a55c043b7143b36130d33b5bed71e0e7ad951be55f2d7c'>;
+  ExecutionHashBase<'93b5aa0949d43e74e5e86202008080c10bc552b367d0f716afc223faea75982c'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -286,9 +286,12 @@ export type FieldOutputTypes = {
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly paid_until: CodecTypes['pg/date-string@1']['output'] | null;
       readonly reminder_days_before: CodecTypes['pg/int4@1']['output'];
       readonly reminders_enabled: CodecTypes['pg/bool@1']['output'];
+      readonly storage_limit_mb: CodecTypes['pg/int4@1']['output'] | null;
       readonly timezone: CodecTypes['pg/text@1']['output'];
+      readonly trial_ends_at: CodecTypes['pg/date-string@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly DentalChart: {
@@ -350,6 +353,7 @@ export type FieldOutputTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly PatientDocument: {
+      readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
       readonly document_type: CodecTypes['pg/text@1']['output'] | null;
       readonly file_name: CodecTypes['pg/text@1']['output'] | null;
       readonly file_url: CodecTypes['pg/text@1']['output'] | null;
@@ -382,6 +386,20 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly last_updated: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly patient_id: CodecTypes['pg/text@1']['output'];
+    };
+    readonly SubscriptionPayment: {
+      readonly amount: Numeric<12, 2>;
+      readonly clinic_id: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly method: CodecTypes['pg/text@1']['output'];
+      readonly months: CodecTypes['pg/int4@1']['output'];
+      readonly note: CodecTypes['pg/text@1']['output'] | null;
+      readonly paid_on: CodecTypes['pg/date-string@1']['output'];
+      readonly period_end: CodecTypes['pg/date-string@1']['output'];
+      readonly period_start: CodecTypes['pg/date-string@1']['output'];
+      readonly recorded_by_id: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
@@ -445,9 +463,12 @@ export type FieldInputTypes = {
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly paid_until: CodecTypes['pg/date-string@1']['input'] | null;
       readonly reminder_days_before: CodecTypes['pg/int4@1']['input'];
       readonly reminders_enabled: CodecTypes['pg/bool@1']['input'];
+      readonly storage_limit_mb: CodecTypes['pg/int4@1']['input'] | null;
       readonly timezone: CodecTypes['pg/text@1']['input'];
+      readonly trial_ends_at: CodecTypes['pg/date-string@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly DentalChart: {
@@ -509,6 +530,7 @@ export type FieldInputTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly PatientDocument: {
+      readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
       readonly document_type: CodecTypes['pg/text@1']['input'] | null;
       readonly file_name: CodecTypes['pg/text@1']['input'] | null;
       readonly file_url: CodecTypes['pg/text@1']['input'] | null;
@@ -541,6 +563,20 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly last_updated: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly patient_id: CodecTypes['pg/text@1']['input'];
+    };
+    readonly SubscriptionPayment: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly clinic_id: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly method: CodecTypes['pg/text@1']['input'];
+      readonly months: CodecTypes['pg/int4@1']['input'];
+      readonly note: CodecTypes['pg/text@1']['input'] | null;
+      readonly paid_on: CodecTypes['pg/date-string@1']['input'];
+      readonly period_end: CodecTypes['pg/date-string@1']['input'];
+      readonly period_start: CodecTypes['pg/date-string@1']['input'];
+      readonly recorded_by_id: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
@@ -604,9 +640,12 @@ export type StorageColumnTypes = {
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
+      readonly paid_until: CodecTypes['pg/date-string@1']['output'] | null;
       readonly reminder_days_before: CodecTypes['pg/int4@1']['output'];
       readonly reminders_enabled: CodecTypes['pg/bool@1']['output'];
+      readonly storage_limit_mb: CodecTypes['pg/int4@1']['output'] | null;
       readonly timezone: CodecTypes['pg/text@1']['output'];
+      readonly trial_ends_at: CodecTypes['pg/date-string@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly DentalChart: {
@@ -668,6 +707,7 @@ export type StorageColumnTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly PatientDocument: {
+      readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
       readonly document_type: CodecTypes['pg/text@1']['output'] | null;
       readonly file_name: CodecTypes['pg/text@1']['output'] | null;
       readonly file_url: CodecTypes['pg/text@1']['output'] | null;
@@ -700,6 +740,20 @@ export type StorageColumnTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly last_updated: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly patient_id: CodecTypes['pg/text@1']['output'];
+    };
+    readonly SubscriptionPayment: {
+      readonly amount: Numeric<12, 2>;
+      readonly clinic_id: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly method: CodecTypes['pg/text@1']['output'];
+      readonly months: CodecTypes['pg/int4@1']['output'];
+      readonly note: CodecTypes['pg/text@1']['output'] | null;
+      readonly paid_on: CodecTypes['pg/date-string@1']['output'];
+      readonly period_end: CodecTypes['pg/date-string@1']['output'];
+      readonly period_start: CodecTypes['pg/date-string@1']['output'];
+      readonly recorded_by_id: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
@@ -763,9 +817,12 @@ export type StorageColumnInputTypes = {
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
+      readonly paid_until: CodecTypes['pg/date-string@1']['input'] | null;
       readonly reminder_days_before: CodecTypes['pg/int4@1']['input'];
       readonly reminders_enabled: CodecTypes['pg/bool@1']['input'];
+      readonly storage_limit_mb: CodecTypes['pg/int4@1']['input'] | null;
       readonly timezone: CodecTypes['pg/text@1']['input'];
+      readonly trial_ends_at: CodecTypes['pg/date-string@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly DentalChart: {
@@ -827,6 +884,7 @@ export type StorageColumnInputTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly PatientDocument: {
+      readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
       readonly document_type: CodecTypes['pg/text@1']['input'] | null;
       readonly file_name: CodecTypes['pg/text@1']['input'] | null;
       readonly file_url: CodecTypes['pg/text@1']['input'] | null;
@@ -859,6 +917,20 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly last_updated: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly patient_id: CodecTypes['pg/text@1']['input'];
+    };
+    readonly SubscriptionPayment: {
+      readonly amount: CodecTypes['pg/numeric@1']['input'];
+      readonly clinic_id: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly method: CodecTypes['pg/text@1']['input'];
+      readonly months: CodecTypes['pg/int4@1']['input'];
+      readonly note: CodecTypes['pg/text@1']['input'] | null;
+      readonly paid_on: CodecTypes['pg/date-string@1']['input'];
+      readonly period_end: CodecTypes['pg/date-string@1']['input'];
+      readonly period_start: CodecTypes['pg/date-string@1']['input'];
+      readonly recorded_by_id: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
@@ -930,18 +1002,30 @@ export namespace Models {
     currency: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
+    paid_until: CodecTypes['pg/date-string@1']['output'] | null;
     reminder_days_before: CodecTypes['pg/int4@1']['output'];
     reminders_enabled: CodecTypes['pg/bool@1']['output'];
+    storage_limit_mb: CodecTypes['pg/int4@1']['output'] | null;
     timezone: CodecTypes['pg/text@1']['output'];
+    trial_ends_at: CodecTypes['pg/date-string@1']['output'] | null;
     updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     appointments: public_Appointment[];
     dentalCharts: public_DentalChart[];
+    documents: public_PatientDocument[];
     invoices: public_Invoice[];
     patients: public_Patient[];
     payments: public_Payment[];
+    subscriptionPayments: public_SubscriptionPayment[];
     users: public_User[];
     readonly [RelationKeys]?:
-      'appointments' | 'dentalCharts' | 'invoices' | 'patients' | 'payments' | 'users';
+      | 'appointments'
+      | 'dentalCharts'
+      | 'documents'
+      | 'invoices'
+      | 'patients'
+      | 'payments'
+      | 'subscriptionPayments'
+      | 'users';
   };
   export type public_DentalChart = {
     clinic_id: CodecTypes['pg/text@1']['output'];
@@ -1023,6 +1107,7 @@ export namespace Models {
       'appointments' | 'clinic' | 'dentalChart' | 'documents' | 'invoices' | 'medicalHistory';
   };
   export type public_PatientDocument = {
+    clinic_id: CodecTypes['pg/text@1']['output'] | null;
     document_type: CodecTypes['pg/text@1']['output'] | null;
     file_name: CodecTypes['pg/text@1']['output'] | null;
     file_url: CodecTypes['pg/text@1']['output'] | null;
@@ -1033,8 +1118,9 @@ export namespace Models {
     size_bytes: CodecTypes['pg/int4@1']['output'] | null;
     storage_key: CodecTypes['pg/text@1']['output'] | null;
     uploaded_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    clinic: public_Clinic | null;
     patient: public_Patient;
-    readonly [RelationKeys]?: 'patient';
+    readonly [RelationKeys]?: 'clinic' | 'patient';
   };
   export type public_Payment = {
     amount: Numeric<12, 2>;
@@ -1063,6 +1149,22 @@ export namespace Models {
     patient_id: CodecTypes['pg/text@1']['output'];
     patient: public_Patient;
     readonly [RelationKeys]?: 'patient';
+  };
+  export type public_SubscriptionPayment = {
+    amount: Numeric<12, 2>;
+    clinic_id: CodecTypes['pg/text@1']['output'];
+    created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    currency: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    method: CodecTypes['pg/text@1']['output'];
+    months: CodecTypes['pg/int4@1']['output'];
+    note: CodecTypes['pg/text@1']['output'] | null;
+    paid_on: CodecTypes['pg/date-string@1']['output'];
+    period_end: CodecTypes['pg/date-string@1']['output'];
+    period_start: CodecTypes['pg/date-string@1']['output'];
+    recorded_by_id: CodecTypes['pg/text@1']['output'] | null;
+    clinic: public_Clinic;
+    readonly [RelationKeys]?: 'clinic';
   };
   export type public_User = {
     clinic_id: CodecTypes['pg/text@1']['output'] | null;
@@ -1109,6 +1211,7 @@ export declare const models: {
     PatientDocument: Models.public_PatientDocument;
     Payment: Models.public_Payment;
     SharedMedicalHistory: Models.public_SharedMedicalHistory;
+    SubscriptionPayment: Models.public_SubscriptionPayment;
     User: Models.public_User;
     UserPermission: Models.public_UserPermission;
   };
@@ -1409,6 +1512,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly paid_until: {
+                  readonly nativeType: 'date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                };
                 readonly reminder_days_before: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
@@ -1427,6 +1535,11 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                 };
+                readonly storage_limit_mb: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
                 readonly timezone: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1435,6 +1548,11 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'UTC'>;
                   };
+                };
+                readonly trial_ends_at: {
+                  readonly nativeType: 'date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
                 };
                 readonly updated_at: {
                   readonly nativeType: 'timestamptz';
@@ -1892,6 +2010,11 @@ type ContractBase = Omit<
             };
             readonly PatientDocument: {
               columns: {
+                readonly clinic_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly document_type: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1947,6 +2070,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['storage_key'] }];
               indexes: readonly [
                 {
+                  readonly name: 'PatientDocument_clinic_id_idx_4265e318';
+                  readonly prefix: 'PatientDocument_clinic_id_idx';
+                  readonly columns: readonly ['clinic_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'PatientDocument_patient_id_idx_2f641dda';
                   readonly prefix: 'PatientDocument_patient_id_idx';
                   readonly columns: readonly ['patient_id'];
@@ -1963,6 +2092,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Patient';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PatientDocument';
+                    readonly columns: readonly ['clinic_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Clinic';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2139,6 +2280,95 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Patient';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SubscriptionPayment: {
+              columns: {
+                readonly amount: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+                readonly clinic_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+                readonly currency: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly method: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly months: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly note: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly paid_on: {
+                  readonly nativeType: 'date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                };
+                readonly period_end: {
+                  readonly nativeType: 'date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                };
+                readonly period_start: {
+                  readonly nativeType: 'date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                };
+                readonly recorded_by_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SubscriptionPayment_clinic_id_idx_4265e318';
+                  readonly prefix: 'SubscriptionPayment_clinic_id_idx';
+                  readonly columns: readonly ['clinic_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SubscriptionPayment';
+                    readonly columns: readonly ['clinic_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Clinic';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2380,6 +2610,10 @@ type ContractBase = Omit<
     readonly SharedMedicalHistory: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SharedMedicalHistory';
+    };
+    readonly SubscriptionPayment: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SubscriptionPayment';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly UserPermission: {
@@ -2643,6 +2877,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly paid_until: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
               readonly reminder_days_before: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -2651,9 +2889,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly storage_limit_mb: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly timezone: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly trial_ends_at: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly updated_at: {
                 readonly nullable: false;
@@ -2679,6 +2925,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'DentalChart';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clinic_id'];
+                };
+              };
+              readonly documents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PatientDocument';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2719,6 +2976,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['clinic_id'];
                 };
               };
+              readonly subscriptionPayments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SubscriptionPayment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clinic_id'];
+                };
+              };
               readonly users: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: '1:N';
@@ -2737,9 +3005,12 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly paid_until: { readonly column: 'paid_until' };
                 readonly reminder_days_before: { readonly column: 'reminder_days_before' };
                 readonly reminders_enabled: { readonly column: 'reminders_enabled' };
+                readonly storage_limit_mb: { readonly column: 'storage_limit_mb' };
                 readonly timezone: { readonly column: 'timezone' };
+                readonly trial_ends_at: { readonly column: 'trial_ends_at' };
                 readonly updated_at: { readonly column: 'updated_at' };
               };
             };
@@ -3258,6 +3529,10 @@ type ContractBase = Omit<
           };
           readonly PatientDocument: {
             readonly fields: {
+              readonly clinic_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly document_type: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3303,6 +3578,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly clinic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Clinic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['clinic_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly patient: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3320,6 +3607,7 @@ type ContractBase = Omit<
               readonly table: 'PatientDocument';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly clinic_id: { readonly column: 'clinic_id' };
                 readonly document_type: { readonly column: 'document_type' };
                 readonly file_name: { readonly column: 'file_name' };
                 readonly file_url: { readonly column: 'file_url' };
@@ -3511,6 +3799,97 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly last_updated: { readonly column: 'last_updated' };
                 readonly patient_id: { readonly column: 'patient_id' };
+              };
+            };
+          };
+          readonly SubscriptionPayment: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 12; readonly scale: 2 };
+                };
+              };
+              readonly clinic_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly method: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly months: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paid_on: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly period_end: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly period_start: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly recorded_by_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly clinic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Clinic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clinic_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SubscriptionPayment';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly clinic_id: { readonly column: 'clinic_id' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly currency: { readonly column: 'currency' };
+                readonly id: { readonly column: 'id' };
+                readonly method: { readonly column: 'method' };
+                readonly months: { readonly column: 'months' };
+                readonly note: { readonly column: 'note' };
+                readonly paid_on: { readonly column: 'paid_on' };
+                readonly period_end: { readonly column: 'period_end' };
+                readonly period_start: { readonly column: 'period_start' };
+                readonly recorded_by_id: { readonly column: 'recorded_by_id' };
               };
             };
           };
@@ -4008,6 +4387,22 @@ type ContractBase = Omit<
             readonly column: 'last_updated';
             readonly namespace: 'public';
             readonly table: 'SharedMedicalHistory';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'created_at';
+            readonly namespace: 'public';
+            readonly table: 'SubscriptionPayment';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'id';
+            readonly namespace: 'public';
+            readonly table: 'SubscriptionPayment';
           };
         },
         {

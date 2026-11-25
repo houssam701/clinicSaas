@@ -92,7 +92,11 @@ export const PATHS = {
       list: (query?: QueryParams) => withQuery("/platform/clinics", query),
       new: "/platform/clinics/new",
       edit: (id: string) => `/platform/clinics/${segment(id)}/edit`,
+      // Trial, paid-until and the payments recorded for it; ?page=, ?saved=
+      subscription: (id: string, query?: QueryParams) => withQuery(`/platform/clinics/${segment(id)}/subscription`, query),
     },
+    // Each clinic's file storage use and limit; ?search=, ?page=, ?saved=
+    storage: (query?: QueryParams) => withQuery("/platform/storage", query),
     account: (query?: QueryParams) => withQuery("/platform/account", query),
     users: {
       list: (query?: QueryParams) => withQuery("/platform/users", query),
@@ -141,10 +145,16 @@ export const API_PATHS = {
   // The SuperAdmin's platform overview
   platform: {
     overview: "/api/platform/overview",
+    // ?search=&page=&limit=: each clinic's storage use and limit, plus platform totals
+    storage: (query?: QueryParams) => withQuery("/api/platform/storage", query),
   },
   clinics: {
     list: (query?: QueryParams) => withQuery("/api/clinics", query),
     detail: (id: string) => `/api/clinics/${segment(id)}`,
+    // GET ?page=: status and payments; POST: record a payment (SuperAdmin)
+    subscriptionPayments: (id: string, query?: QueryParams) => withQuery(`/api/clinics/${segment(id)}/subscription-payments`, query),
+    // DELETE: remove a payment recorded by mistake
+    subscriptionPayment: (id: string, paymentId: string) => `/api/clinics/${segment(id)}/subscription-payments/${segment(paymentId)}`,
   },
   patients: {
     list: (query?: QueryParams) => withQuery("/api/patients", query),

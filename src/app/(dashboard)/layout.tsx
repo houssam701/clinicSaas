@@ -8,6 +8,8 @@ import { loadMyAccess } from "@/lib/access-page";
 import { requirePageRole } from "@/services/page-guard";
 import { UserRole } from "@/types/users";
 import type { ShellUser } from "@/components/layout/top-bar";
+import { SubscriptionNotice } from "@/components/layout/subscription-notice";
+import { platformToday, subscriptionStatus } from "@/lib/subscription";
 
 export const metadata: Metadata = {
   title: "Dashboard | Medux Clinic OS",
@@ -26,6 +28,10 @@ export default async function DashboardLayout({
   const showTeam =
     access?.me.role === UserRole.Admin && (access.grid.Staff.can_view || access.grid.Admins.can_view);
 
+  // The clinic's subscription, for its admins only (warnings, nothing is blocked)
+  const subscription =
+    access?.me.role === UserRole.Admin && access.clinic ? subscriptionStatus(access.clinic, platformToday()) : null;
+
   const user: ShellUser | null = access && {
     firstName: access.me.first_name,
     role: access.me.role as UserRole,
@@ -34,7 +40,12 @@ export default async function DashboardLayout({
 
   return (
     <ThemeProvider defaultTheme="light">
-      <DashboardShell config={clinicNavigationFor({ grid: access?.grid, showTeam })} user={user ?? undefined} showWelcome={cookieStore.has(WELCOME_COOKIE)}>
+      <DashboardShell
+        config={clinicNavigationFor({ grid: access?.grid, showTeam })}
+        user={user ?? undefined}
+        showWelcome={cookieStore.has(WELCOME_COOKIE)}
+        notice={subscription && <SubscriptionNotice status={subscription} />}
+      >
         {children}
       </DashboardShell>
     </ThemeProvider>

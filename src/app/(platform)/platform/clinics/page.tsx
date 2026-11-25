@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SubscriptionBadge } from "@/components/platform/subscription-badge";
+import { platformToday, subscriptionStatus } from "@/lib/subscription";
 import { redirect } from "next/navigation";
 import { HiOutlineMagnifyingGlass, HiOutlinePencilSquare, HiXMark } from "react-icons/hi2";
 import { serverApiFetch } from "@/lib/server-api";
@@ -43,6 +45,7 @@ export default async function PlatformClinicsPage({
   const { clinic_type, search, page: pageParam, created, updated } = await searchParams;
   const notice = created ? NOTICES.created : updated ? NOTICES.updated : undefined;
   const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
+  const today = platformToday();
   const filtered = Boolean(clinic_type || search);
 
   const clinicsRes = await serverApiFetch(
@@ -166,11 +169,12 @@ export default async function PlatformClinicsPage({
             </p>
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[44rem] text-left text-sm">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <tr>
                 <th scope="col" className="px-5 py-3 font-semibold">Name</th>
                 <th scope="col" className="px-5 py-3 font-semibold">Type</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Subscription</th>
                 <th scope="col" className="px-5 py-3 font-semibold whitespace-nowrap">Created</th>
                 <th scope="col" className="px-5 py-3 font-semibold text-right">
                   <span className="sr-only">Actions</span>
@@ -192,6 +196,16 @@ export default async function PlatformClinicsPage({
                   </td>
                   <td className="px-5 py-3.5">
                     <span className="text-slate-600 dark:text-slate-300">{clinic.clinic_type}</span>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <Link
+                      href={PATHS.platform.clinics.subscription(clinic.id)}
+                      prefetch={false}
+                      aria-label={`Subscription of ${clinic.name}`}
+                      className="inline-block rounded-md p-1 -m-1 hover:bg-primary/5 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
+                    >
+                      <SubscriptionBadge status={subscriptionStatus(clinic, today)} />
+                    </Link>
                   </td>
                   <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">
                     {new Date(clinic.created_at).toLocaleDateString("en-GB", {

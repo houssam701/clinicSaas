@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { IconType } from "react-icons";
 import {
   HiOutlineBuildingOffice2,
+  HiOutlineCircleStack,
   HiOutlineExclamationTriangle,
   HiOutlinePlus,
   HiOutlineUserGroup,
@@ -15,6 +16,9 @@ import { ROLE_LABEL } from "@/config/roles";
 import { Badge } from "@/components/ui/badge";
 import { UserRole } from "@/types/users";
 import type { PlatformOverview } from "@/types/platform";
+import { ENDING_SOON_DAYS } from "@/config/subscriptions";
+import { daysText } from "@/components/platform/subscription-badge";
+import { formatBytes, mbToBytes } from "@/lib/storage-size";
 
 const card = "rounded-xl glass-card";
 const th = "px-5 py-3 font-semibold";
@@ -41,6 +45,39 @@ function Tile({ icon: Icon, label, value, hint, href }: { icon: IconType; label:
     </Link>
   ) : (
     <div className={`${card} p-5`}>{body}</div>
+  );
+}
+
+/** One short list in "Needs attention": each clinic links to where to act. */
+function AttentionList({
+  title,
+  empty,
+  items,
+}: {
+  title: string;
+  empty: string;
+  items: { id: string; href: string; name: string; detail: string; tone: "red" | "amber" }[];
+}) {
+  return (
+    <div className="min-w-0">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</h3>
+      {items.length === 0 ? (
+        <p className="mt-2 text-sm text-slate-400">{empty}</p>
+      ) : (
+        <ul className="mt-2 space-y-1.5">
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link href={item.href} className="group flex flex-wrap items-baseline justify-between gap-x-3 rounded-md px-2 py-1.5 -mx-2 hover:bg-primary/5 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20">
+                <span className="truncate text-sm font-semibold text-slate-800 group-hover:text-primary dark:text-white">{item.name}</span>
+                <Badge tone={item.tone} className="text-xs">
+                  {item.detail}
+                </Badge>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -100,6 +137,48 @@ export default async function PlatformDashboardPage() {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {/* Needs attention: subscriptions ended or ending, storage nearly full (warnings only) */}
+          {(overview.subscriptions.expired.length > 0 || overview.subscriptions.ending_soon.length > 0 || overview.storage.almost_full.length > 0) && (
+            <section className={`${card} p-5`}>
+              <h2 className="font-bold text-slate-800 dark:text-white">Needs attention</h2>
+              <div className="mt-3 grid gap-5 md:grid-cols-3">
+                <AttentionList
+                  title="Subscription ended"
+                  empty="None"
+                  items={overview.subscriptions.expired.map((c) => ({
+                    id: c.id,
+                    href: PATHS.platform.clinics.subscription(c.id),
+                    name: c.name,
+                    detail: `Ended ${formatDate(c.ended_on)}`,
+                    tone: "red" as const,
+                  }))}
+                />
+                <AttentionList
+                  title={`Ending within ${ENDING_SOON_DAYS} days`}
+                  empty="None"
+                  items={overview.subscriptions.ending_soon.map((c) => ({
+                    id: c.id,
+                    href: PATHS.platform.clinics.subscription(c.id),
+                    name: c.name,
+                    detail: `${c.state === "trial" ? "Trial" : "Paid period"} ends ${daysText(c.days_left)}`,
+                    tone: "amber" as const,
+                  }))}
+                />
+                <AttentionList
+                  title="Storage almost full"
+                  empty="None"
+                  items={overview.storage.almost_full.map((c) => ({
+                    id: c.id,
+                    href: PATHS.platform.storage({ search: c.name }),
+                    name: c.name,
+                    detail: `${formatBytes(c.used_bytes)} of ${formatBytes(mbToBytes(c.limit_mb))}${c.full ? ", uploads blocked" : ""}`,
+                    tone: c.full ? ("red" as const) : ("amber" as const),
+                  }))}
+                />
+              </div>
             </section>
           )}
 
@@ -179,6 +258,40 @@ export default async function PlatformDashboardPage() {
                   ))}
                 </ul>
               </section>
+
+              {/* Subscriptions today */}
+              <section className={card}>
+                <h2 className="border-b border-slate-200 dark:border-slate-800 px-5 py-4 font-bold text-slate-800 dark:text-white">Subscriptions</h2>
+                <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                  {(
+                    [
+                      ["Paid", overview.subscriptions.counts.active, "green"],
+                      ["On trial", overview.subscriptions.counts.trial, "blue"],
+                      ["Expired", overview.subscriptions.counts.expired, "red"],
+                      ["Not set", overview.subscriptions.counts.none, "gray"],
+                    ] as const
+                  ).map(([label, value, tone]) => (
+                    <div key={label} className="flex items-center justify-between gap-4 px-5 py-3">
+                      <dt>
+                        <Badge tone={tone}>{label}</Badge>
+                      </dt>
+                      <dd className="font-bold tabular-nums text-slate-800 dark:text-white">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+
+              {/* Storage */}
+              <Link href={PATHS.platform.storage()} className={`${card} block p-5 transition-colors hover:border-primary/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20`}>
+                <span className="flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+                  <HiOutlineCircleStack aria-hidden="true" className="h-4 w-4" />
+                  File storage
+                </span>
+                <span className="mt-2 block text-3xl font-black tracking-tight text-slate-800 dark:text-white tabular-nums">{formatBytes(overview.storage.used_bytes)}</span>
+                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                  {overview.storage.files} file{overview.storage.files === 1 ? "" : "s"} across all clinics
+                </span>
+              </Link>
 
               {/* This month */}
               <section className={`${card} p-5`}>

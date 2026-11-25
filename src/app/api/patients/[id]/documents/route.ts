@@ -10,6 +10,7 @@ import {
 } from "@/config/documents";
 import { authorizePatient, storageUnavailable } from "@/services/patient-access";
 import { deleteStoredFilesQuietly, getFileStorage } from "@/services/storage";
+import { storageRoomError } from "@/services/storage-quota";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -89,7 +90,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
  *   403  Forbidden
  *   404  Patient not found
  *   409  This upload was already saved
- *   422  Validation error (incl. the uploaded file is missing, too large or of a wrong type)
+ *   422  Validation error (incl. the uploaded file is missing, too large or of a wrong type,
+ *        or the clinic's storage limit is reached: code "STORAGE_LIMIT", the file is deleted)
  *   503  File storage unavailable
  */
 export async function POST(request: NextRequest, context: RouteContext) {
@@ -115,7 +117,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
   // A link to a file hosted elsewhere
   if (file_url) {
-    const document = await PatientDocumentRepository.create({ patient_id: id, name, document_type, file_url });
+    const document = await PatientDocumentRepository.create({ patient_id: id, clinic_id: patient.clinic_id, name, document_type, file_url });
     return NextResponse.json({ document }, { status: 201 });
   }
 
@@ -155,6 +157,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
+  // The clinic's storage limit, with the real size (the declared one was checked at upload-url)
+  const noRoom = await storageRoomError(patient.clinic_id, stored.size, "storage_key");
+  if (noRoom) {
+    await deleteStoredFilesQuietly([key], "upload over the storage limit");
+    return noRoom;
+  }
+
   // Out of the waiting folder, into the patient's folder
   try {
     await getFileStorage().move(key, finalKey);
@@ -165,6 +174,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   try {
     const document = await PatientDocumentRepository.create({
       patient_id: id,
+      clinic_id: patient.clinic_id,
       name,
       document_type,
       storage_key: finalKey,

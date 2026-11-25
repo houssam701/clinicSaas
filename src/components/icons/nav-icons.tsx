@@ -3,6 +3,7 @@ import {
   HiOutlineBuildingOffice2,
   HiOutlineCalendarDays,
   HiOutlineChartBar,
+  HiOutlineCircleStack,
   HiOutlineClipboardDocumentList,
   HiOutlineCog6Tooth,
   HiOutlineSquares2X2,
@@ -17,6 +18,7 @@ import type { NavIconName } from "@/types/navigation";
 const NAV_ICONS: Record<NavIconName, IconType> = {
   dashboard: HiOutlineSquares2X2,
   appointments: HiOutlineCalendarDays,
+  storage: HiOutlineCircleStack,
   patients: HiOutlineUsers,
   finances: HiOutlineWallet,
   reports: HiOutlineChartBar,
