@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState, useTransition } from "react";
 import { HiOutlineCheckCircle, HiOutlineNoSymbol } from "react-icons/hi2";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,8 +34,7 @@ function toggle(flags: PermissionFlags, action: PermissionAction, checked: boole
 const quietButton =
   "inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20";
 
-function SaveButton({ disabled }: { disabled: boolean }) {
-  const { pending } = useFormStatus();
+function SaveButton({ disabled, pending }: { disabled: boolean; pending: boolean }) {
   return (
     <Button
       type="submit"
@@ -72,12 +70,21 @@ export interface PermissionsFormProps {
 export function PermissionsForm({ action, initialGrid, modules, ceiling }: PermissionsFormProps) {
   const [saved, setSaved] = useState(initialGrid);
   const [grid, setGrid] = useState(initialGrid);
-  const [state, formAction] = useActionState(async (prev: PermissionsFormState, formData: FormData) => {
-    const result = await action(prev, formData);
-    // What was submitted is now what's stored, so "unsaved changes" resets
-    if (result.success) setSaved(readPermissionGrid(formData));
-    return result;
-  }, {});
+  const [state, setState] = useState<PermissionsFormState>({});
+  const [pending, startTransition] = useTransition();
+
+  // Submitted with onSubmit, not <form action>: after an action React 19 resets the form,
+  // which puts every (controlled) checkbox back to how the page loaded until a refresh.
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await action(state, formData);
+      // What was submitted is now what's stored, so "unsaved changes" resets
+      if (result.success) setSaved(readPermissionGrid(formData));
+      setState(result);
+    });
+  };
 
   const dirty = !sameGrid(grid, saved);
   // A module may offer only some actions (Reports: View only)
@@ -101,7 +108,7 @@ export function PermissionsForm({ action, initialGrid, modules, ceiling }: Permi
     setGrid((prev) => ({ ...prev, ...Object.fromEntries(modules.map((m) => [m, fillRow(m, checked, prev)])) }));
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4">
       {state.error && !dirty && (
         <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
           {state.error}
@@ -215,7 +222,7 @@ export function PermissionsForm({ action, initialGrid, modules, ceiling }: Permi
             Discard changes
           </button>
         )}
-        <SaveButton disabled={!dirty} />
+        <SaveButton disabled={!dirty} pending={pending} />
       </div>
     </form>
   );
