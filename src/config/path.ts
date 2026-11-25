@@ -95,6 +95,8 @@ export const PATHS = {
       // Trial, paid-until and the payments recorded for it; ?page=, ?saved=
       subscription: (id: string, query?: QueryParams) => withQuery(`/platform/clinics/${segment(id)}/subscription`, query),
     },
+    // Every clinic's subscription and payments in one place; ?status=, ?search=, ?page=
+    billing: (query?: QueryParams) => withQuery("/platform/billing", query),
     // Each clinic's file storage use and limit; ?search=, ?page=, ?saved=
     storage: (query?: QueryParams) => withQuery("/platform/storage", query),
     account: (query?: QueryParams) => withQuery("/platform/account", query),
@@ -145,6 +147,8 @@ export const API_PATHS = {
   // The SuperAdmin's platform overview
   platform: {
     overview: "/api/platform/overview",
+    // ?status=&search=&page=&limit=: clinics' subscriptions, money received, latest payments
+    billing: (query?: QueryParams) => withQuery("/api/platform/billing", query),
     // ?search=&page=&limit=: each clinic's storage use and limit, plus platform totals
     storage: (query?: QueryParams) => withQuery("/api/platform/storage", query),
   },

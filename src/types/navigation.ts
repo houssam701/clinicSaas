@@ -4,6 +4,7 @@ export type NavIconName =
   | "dashboard"
   | "appointments"
   | "storage"
+  | "billing"
   | "patients"
   | "finances"
   | "reports"

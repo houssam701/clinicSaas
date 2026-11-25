@@ -327,6 +327,8 @@ existing examples named below instead of inventing a new pattern.
 - **Warnings only:** an ended subscription never blocks a clinic. Admins see `<SubscriptionNotice>` from
   `ENDING_SOON_DAYS` before the end; the SuperAdmin sees ended and ending clinics on the dashboard.
 - Payments, removals, trial and storage-limit changes go to the activity log.
+- The Billing page (`PATHS.platform.billing`, `GET /api/platform/billing`) lists every clinic by state; its tab
+  filters run in SQL (`BillingRepository.clinicsPage`) with the same rules as `subscriptionStatus`: change both together.
 
 ### Dates, times and appointments
 
