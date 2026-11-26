@@ -316,6 +316,9 @@ existing examples named below instead of inventing a new pattern.
   with `storageRoomError` (`src/services/storage-quota.ts`) at both upload steps: the declared size at
   upload-url, the real size on save (over the limit: delete the pending file, 422 `STORAGE_LIMIT`). Stored files
   are never touched.
+- Deleting removes the files too, after the database: a document (its key), a patient (its keys), a clinic
+  (both folders, `clinicStoragePrefixes`, via `deleteStoredFoldersQuietly`). `deleteFolder` refuses anything
+  broader than one clinic folder. Leftovers: `npx tsx src/prisma/clean-orphan-files.ts` (report; `--apply` deletes).
 
 ### Clinic subscriptions (paid outside the platform)
 - The SuperAdmin records each payment (`SubscriptionPayment`: amount, currency, months, method, note, period).

@@ -4,6 +4,7 @@ import {
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -115,5 +116,24 @@ export class S3FileStorage implements FileStorage {
         })
       );
     }
+  }
+
+  async list(prefix: string): Promise<{ key: string; size: number; lastModified: Date | null }[]> {
+    const out: { key: string; size: number; lastModified: Date | null }[] = [];
+    let token: string | undefined;
+    do {
+      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: prefix, ContinuationToken: token }));
+      for (const o of page.Contents ?? []) if (o.Key) out.push({ key: o.Key, size: o.Size ?? 0, lastModified: o.LastModified ?? null });
+      token = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (token);
+    return out;
+  }
+
+  async deleteFolder(prefix: string): Promise<number> {
+    // A guard against emptying the bucket: a real folder, two levels or more
+    if (!/^[^/]+\/[^/]+\//.test(prefix)) throw new Error(`Refusing to delete the folder "${prefix}": too broad`);
+    const keys = (await this.list(prefix)).map((o) => o.key);
+    await this.delete(keys);
+    return keys.length;
   }
 }
