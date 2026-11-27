@@ -82,6 +82,7 @@ export const authConfig: NextAuthConfig = {
           return null;
         }
         await clearFailures(key);
+        await UserRepository.recordSignIn(user.id);
 
         // 4. Return the object that NextAuth will sign into the JWT
         return {

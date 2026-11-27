@@ -333,6 +333,12 @@ existing examples named below instead of inventing a new pattern.
 - The Billing page (`PATHS.platform.billing`, `GET /api/platform/billing`) lists every clinic by state; its tab
   filters run in SQL (`BillingRepository.clinicsPage`) with the same rules as `subscriptionStatus`: change both together.
 
+### Clinic usage (SuperAdmin)
+- `User.last_sign_in_at` is set on every successful sign-in (`authorize` in `src/lib/auth.ts`; never blocks it).
+- `clinicHealth` (`src/lib/clinic-health.ts`): never_used = no patient and no appointment yet; active = a sign-in,
+  patient or appointment within `QUIET_AFTER_DAYS`; quiet otherwise. Facts come from grouped queries per clinic
+  (`UsageRepository.allClinics`); the Usage page filters them in memory and still sends one page.
+
 ### Dates, times and appointments
 
 - Instants are stored in UTC; what "today" and "09:00" mean comes from `Clinic.timezone` (IANA),

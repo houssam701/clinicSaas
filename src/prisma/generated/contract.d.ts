@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b9e0697e827de432b761032620b7197671d7bcb660eafcaf41ed75d3945c7945'>;
+  StorageHashBase<'3c40f7977eff5ce6ca14d30021ea1e1ce43fdaeb208468fef41a83ba354ab688'>;
 export type ExecutionHash =
   ExecutionHashBase<'93b5aa0949d43e74e5e86202008080c10bc552b367d0f716afc223faea75982c'>;
 export type ProfileHash =
@@ -409,6 +409,7 @@ export type FieldOutputTypes = {
       readonly first_name: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly last_name: CodecTypes['pg/text@1']['output'];
+      readonly last_sign_in_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly password_hash: CodecTypes['pg/text@1']['output'];
       readonly role: 'SuperAdmin' | 'Admin' | 'Staff';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -586,6 +587,7 @@ export type FieldInputTypes = {
       readonly first_name: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly last_name: CodecTypes['pg/text@1']['input'];
+      readonly last_sign_in_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly password_hash: CodecTypes['pg/text@1']['input'];
       readonly role: 'SuperAdmin' | 'Admin' | 'Staff';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -763,6 +765,7 @@ export type StorageColumnTypes = {
       readonly first_name: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly last_name: CodecTypes['pg/text@1']['output'];
+      readonly last_sign_in_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly password_hash: CodecTypes['pg/text@1']['output'];
       readonly role: 'SuperAdmin' | 'Admin' | 'Staff';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -940,6 +943,7 @@ export type StorageColumnInputTypes = {
       readonly first_name: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly last_name: CodecTypes['pg/text@1']['input'];
+      readonly last_sign_in_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly password_hash: CodecTypes['pg/text@1']['input'];
       readonly role: 'SuperAdmin' | 'Admin' | 'Staff';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1174,6 +1178,7 @@ export namespace Models {
     first_name: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
     last_name: CodecTypes['pg/text@1']['output'];
+    last_sign_in_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     password_hash: CodecTypes['pg/text@1']['output'];
     role: 'SuperAdmin' | 'Admin' | 'Staff';
     updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -2410,6 +2415,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly last_sign_in_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
                 };
                 readonly password_hash: {
                   readonly nativeType: 'text';
@@ -3926,6 +3936,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly last_sign_in_at: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
               readonly password_hash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4000,6 +4017,7 @@ type ContractBase = Omit<
                 readonly first_name: { readonly column: 'first_name' };
                 readonly id: { readonly column: 'id' };
                 readonly last_name: { readonly column: 'last_name' };
+                readonly last_sign_in_at: { readonly column: 'last_sign_in_at' };
                 readonly password_hash: { readonly column: 'password_hash' };
                 readonly role: { readonly column: 'role' };
                 readonly updated_at: { readonly column: 'updated_at' };

@@ -2196,6 +2196,13 @@
                   "kind": "scalar"
                 }
               },
+              "last_sign_in_at": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
               "password_hash": {
                 "nullable": false,
                 "type": {
@@ -2309,6 +2316,9 @@
                 },
                 "last_name": {
                   "column": "last_name"
+                },
+                "last_sign_in_at": {
+                  "column": "last_sign_in_at"
                 },
                 "password_hash": {
                   "column": "password_hash"
@@ -3883,6 +3893,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "last_sign_in_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "password_hash": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -4104,7 +4119,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b9e0697e827de432b761032620b7197671d7bcb660eafcaf41ed75d3945c7945"
+    "storageHash": "3c40f7977eff5ce6ca14d30021ea1e1ce43fdaeb208468fef41a83ba354ab688"
   },
   "execution": {
     "executionHash": "93b5aa0949d43e74e5e86202008080c10bc552b367d0f716afc223faea75982c",

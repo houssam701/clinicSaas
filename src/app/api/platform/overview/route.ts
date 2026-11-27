@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { PlatformRepository } from "@/repository/platform-repository";
 import { ClinicRepository } from "@/repository/clinic-repository";
 import { StorageRepository } from "@/repository/storage-repository";
+import { clinicUsageRows } from "@/services/clinic-usage";
 import { platformToday, subscriptionStatus, type SubscriptionState } from "@/lib/subscription";
 import { storageState } from "@/lib/storage-size";
 import { UserRole } from "@/types/users";
@@ -18,7 +19,8 @@ const ATTENTION_LIMIT = 8;
  * clinics per type; what was added this month (UTC); clinics without an
  * admin; the newest clinics (with their people and patients) and users;
  * subscriptions (counts per state, ended and ending soon); and file storage
- * (total, and clinics at 80% or more of their limit).
+ * (total, and clinics at 80% or more of their limit); usage (active, quiet,
+ * never used) and the paid or on-trial clinics not using BienSync.
  *
  * Auth:          Required
  * Authorization: SuperAdmin only
@@ -35,11 +37,12 @@ export async function GET() {
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
   const nextMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString();
-  const [base, dates, limits, usage] = await Promise.all([
+  const [base, dates, limits, usage, usageRows] = await Promise.all([
     PlatformRepository.overview(monthStart, nextMonthStart),
     ClinicRepository.subscriptionDates(),
     ClinicRepository.storageLimits(),
     StorageRepository.usageOfAll(),
+    clinicUsageRows(now),
   ]);
 
   // Subscriptions (a small table per clinic: computed here, not in SQL)
@@ -69,6 +72,20 @@ export async function GET() {
     .slice(0, ATTENTION_LIMIT)
     .map(({ state, ...c }) => ({ ...c, full: state === "full" }));
 
+  // Usage: paid or on-trial clinics that are not using BienSync (least recently active first)
+  const usageCounts: PlatformOverview["usage"]["counts"] = { active: 0, quiet: 0, never_used: 0 };
+  for (const row of usageRows) usageCounts[row.health.state]++;
+  const notUsing = usageRows
+    .filter((r) => r.health.state !== "active" && (r.subscription.state === "trial" || r.subscription.state === "active"))
+    .slice(0, ATTENTION_LIMIT)
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      state: r.health.state as "quiet" | "never_used",
+      days_since: r.health.daysSince,
+      subscription: r.subscription.state as "trial" | "active",
+    }));
+
   const overview: PlatformOverview = {
     ...base,
     subscriptions: { counts, expired: expired.slice(0, ATTENTION_LIMIT), ending_soon: endingSoon.slice(0, ATTENTION_LIMIT) },
@@ -77,6 +94,7 @@ export async function GET() {
       files: usage.reduce((n, u) => n + u.files, 0),
       almost_full: almostFull,
     },
+    usage: { counts: usageCounts, not_using: notUsing },
   };
   return NextResponse.json({ overview }, { status: 200 });
 }

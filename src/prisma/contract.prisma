@@ -72,6 +72,7 @@ model User {
   email         String                     @unique
   password_hash String
   created_by_id String? // Who created this user; access removed from them is removed from this user too
+  last_sign_in_at TimestamptzString? // Last successful sign-in (the Usage page: is the clinic using BienSync?)
   created_at    temporal.createdAtString()
   updated_at    temporal.updatedAtString()
 
