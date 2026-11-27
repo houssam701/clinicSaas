@@ -271,7 +271,7 @@ existing examples named below instead of inventing a new pattern.
   (client-only, one per page, `disablePersistence()`: charts never stay in the browser). Nothing else imports it,
   so it can be replaced without touching pages.
 - Its CSS is never imported raw: `node scripts/build-odontogram-css.mjs` writes `src/styles/vendor/odontogram.css`
-  without its page-wide rules, plus `src/legal/odontogram-notices.ts` (license text for `/licenses`). Re-run it after
+  without its page-wide rules, plus `public/third-party-licenses.txt` (the MIT and third-party notices the license asks to ship; linked from nowhere in the interface, never delete it). Re-run it after
   upgrading the library, and update `ODONTOGRAM_FORMAT` (`src/config/dental-chart.ts`). BienSync's own adjustments
   live in `src/styles/odontogram-theme.css`, all scoped to `.biensync-odontogram`.
 - Data: `DentalChart` (one per patient, the library's JSON `{ status, plan }`) and `DentalChartVersion` (a snapshot

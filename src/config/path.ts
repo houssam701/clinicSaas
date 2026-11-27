@@ -32,8 +32,6 @@ export const PATHS = {
   login: "/login",
   // ?reset=done shows "password changed, sign in"
   loginWith: (query?: QueryParams) => withQuery("/login", query),
-  // Open-source licenses and notices (public)
-  licenses: "/licenses",
   // Ask for a reset link by email, then choose a new password from it (?token=)
   forgotPassword: "/forgot-password",
   resetPassword: (query?: QueryParams) => withQuery("/reset-password", query),
