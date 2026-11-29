@@ -7,7 +7,7 @@ import {
   BulkReplacePermissionsSchema,
   CreatePermissionSchema,
 } from "../../../../../types/permissions";
-import { UUID_REGEX } from "../../../../../services/api-guard";
+import { UUID_REGEX, clinicReadOnlyError } from "../../../../../services/api-guard";
 import { applyAccessChange, emptyGrid, getGrid } from "../../../../../services/access";
 import type { PermissionGrid } from "../../../../../config/permissions";
 
@@ -117,6 +117,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // A clinic whose subscription has ended is read-only
+  const readOnly = await clinicReadOnlyError(session.user);
+  if (readOnly) return readOnly;
+
   // 2. Validate URL params
   const { id: userId } = await context.params;
   if (!UUID_REGEX.test(userId)) {
@@ -196,6 +200,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // A clinic whose subscription has ended is read-only
+  const readOnly = await clinicReadOnlyError(session.user);
+  if (readOnly) return readOnly;
 
   // 2. Validate URL params
   const { id: userId } = await context.params;

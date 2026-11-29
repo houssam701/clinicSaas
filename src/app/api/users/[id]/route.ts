@@ -6,6 +6,7 @@ import { UserRepository } from "../../../../repository/user-repository";
 import { ClinicRepository } from "../../../../repository/clinic-repository";
 import { UpdateUserData, UpdateUserSchema, UserRole } from "../../../../types/users";
 import { checkTeamAccess } from "../../../../services/access";
+import { clinicReadOnlyError } from "../../../../services/api-guard";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -98,6 +99,10 @@ export async function PATCH(
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // A clinic whose subscription has ended is read-only
+  const readOnly = await clinicReadOnlyError(session.user);
+  if (readOnly) return readOnly;
 
   const { id } = await context.params;
 
@@ -289,6 +294,10 @@ export async function DELETE(
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // A clinic whose subscription has ended is read-only
+  const readOnly = await clinicReadOnlyError(session.user);
+  if (readOnly) return readOnly;
 
   const { id } = await context.params;
 

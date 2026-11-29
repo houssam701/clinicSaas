@@ -327,8 +327,15 @@ existing examples named below instead of inventing a new pattern.
   (`nextPeriod` in `src/lib/subscription.ts`).
 - New clinics get `trial_ends_at` = today + `TRIAL_DAYS` - 1. Status (`subscriptionStatus`): trial / active /
   expired / none, compared as UTC calendar days (`platformToday`).
-- **Warnings only:** an ended subscription never blocks a clinic. Admins see `<SubscriptionNotice>` from
-  `ENDING_SOON_DAYS` before the end; the SuperAdmin sees ended and ending clinics on the dashboard.
+- **Ended = read-only** (`isReadOnly`; "none", no trial and no payment, is not blocked). People can still sign
+  in, view, download and change their own password; every change is refused with 403 `code: "READ_ONLY"`
+  (`READ_ONLY_MESSAGE`). Enforced by `clinicReadOnlyError` in `src/services/api-guard.ts`:
+  `authenticateForModule` calls it for any action but "can_view", and the team routes (users, access) call it
+  directly. **A new write route must do one or the other.** Pages get a view-only grid from `loadMyAccess`
+  (`readOnly: true`), so add/edit/delete buttons disappear. Nothing is deleted; renewing restores everything.
+- `<SubscriptionNotice>`: amber for Admins from `ENDING_SOON_DAYS` before the end; red "read-only" for everyone
+  once ended (Admins: contact `SUPPORT_EMAIL`, `src/config/support.ts`; Staff: ask the clinic admin).
+  Reminder emails keep being sent. The SuperAdmin sees ended and ending clinics on the dashboard.
 - Payments, removals, trial and storage-limit changes go to the activity log.
 - The Billing page (`PATHS.platform.billing`, `GET /api/platform/billing`) lists every clinic by state; its tab
   filters run in SQL (`BillingRepository.clinicsPage`) with the same rules as `subscriptionStatus`: change both together.

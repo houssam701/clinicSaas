@@ -1,7 +1,8 @@
 /**
  * Clinic subscriptions, paid outside the platform: the SuperAdmin records
  * each payment and BienSync tracks the trial and "paid until" dates.
- * Warnings only: an ended subscription never blocks the clinic.
+ * An ended subscription makes the clinic read-only (isReadOnly; the API
+ * refuses changes, see clinicReadOnlyError in src/services/api-guard.ts).
  * Rules: src/lib/subscription.ts.
  */
 

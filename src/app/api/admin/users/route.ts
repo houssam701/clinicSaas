@@ -5,6 +5,7 @@ import { auth } from "../../../../lib/auth";
 import { UserRepository } from "../../../../repository/user-repository";
 import { CreateTeamMemberSchema, UserRole } from "../../../../types/users";
 import { can, getGrid, saveGrid, teamModuleFor } from "../../../../services/access";
+import { clinicReadOnlyError } from "../../../../services/api-guard";
 
 /**
  * POST /api/admin/users
@@ -40,6 +41,10 @@ export async function POST(request: NextRequest) {
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // A clinic whose subscription has ended is read-only
+  const readOnly = await clinicReadOnlyError(session.user);
+  if (readOnly) return readOnly;
 
   // 2. Authorization — only Admin role may use this endpoint
   if (session.user.role !== UserRole.Admin) {
