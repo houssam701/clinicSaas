@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { capitalizeName } from "@/lib/person-name";
+import { capitalizeName, personName } from "@/lib/person-name";
 import { cookies } from "next/headers";
 import { WELCOME_COOKIE } from "@/config/welcome";
 import { ThemeProvider } from "@/context/theme-context";
@@ -34,6 +34,7 @@ export default async function DashboardLayout({
 
   const user: ShellUser | null = access && {
     firstName: capitalizeName(access.me.first_name),
+    name: personName(access.me),
     role: access.me.role as UserRole,
     place: access.clinic?.name ?? "Your clinic",
   };

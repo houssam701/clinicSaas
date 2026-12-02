@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Playfair_Display } from "next/font/google";
 import { WELCOME_COOKIE } from "@/config/welcome";
-
-/** The welcome's own typeface; only this screen loads it. */
-const welcomeFont = Playfair_Display({ subsets: ["latin"], style: "italic", weight: "700", display: "swap" });
+import { displayFont as welcomeFont } from "@/config/fonts";
 
 /** Time between two letters, shortened for long names so typing never drags. */
 const MAX_STEP_MS = 55;

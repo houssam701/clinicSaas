@@ -39,7 +39,8 @@ export const CreatePatientSchema = z.object({
   clinic_id:        z.string().uuid("Please select a valid clinic.").optional(),
   first_name:       z.string().trim().min(1, "First name is required.").transform(capitalizeName),
   last_name:        z.string().trim().min(1, "Last name is required.").transform(capitalizeName),
-  email:            z.string().email("Enter a valid email address.").optional(),
+  // Saved trimmed and lowercase (normalizeEmail), however it was typed
+  email:            z.string().trim().toLowerCase().email("Enter a valid email address.").optional(),
   // Appointment reminder emails (default off); staff turn it on, the patient can opt out
   email_reminders:  z.boolean().optional(),
   phone:            z.string().trim().min(1).optional(),
@@ -53,7 +54,7 @@ export const UpdatePatientSchema = z
   .object({
     first_name:       z.string().trim().min(1, "First name is required.").transform(capitalizeName).optional(),
     last_name:        z.string().trim().min(1, "Last name is required.").transform(capitalizeName).optional(),
-    email:            z.string().email("Enter a valid email address.").nullable().optional(),
+    email:            z.string().trim().toLowerCase().email("Enter a valid email address.").nullable().optional(),
     email_reminders:  z.boolean().optional(),
     phone:            z.string().trim().min(1).nullable().optional(),
     date_of_birth:    DateOfBirthSchema.nullable().optional(),
