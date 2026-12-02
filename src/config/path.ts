@@ -137,6 +137,8 @@ export const API_PATHS = {
   // Scheduled jobs (called by a scheduler with Authorization: Bearer CRON_SECRET)
   cron: {
     appointmentReminders: "/api/cron/appointment-reminders",
+    // "Ending soon" emails to clinic admins (every hour)
+    subscriptionReminders: "/api/cron/subscription-reminders",
   },
   reminders: {
     // GET ?p=&s=: who it is for; POST: stop reminders (also one-click from mail apps)

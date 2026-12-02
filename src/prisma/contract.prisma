@@ -44,9 +44,12 @@ model Clinic {
   // Appointment reminder emails to patients: off until an admin turns them on
   reminders_enabled    Boolean @default(false)
   reminder_days_before Int     @default(1) // 1–7: the reminder goes out this many days before the visit
-  // Subscription (paid outside the platform; the SuperAdmin records it). Warnings only, nothing is blocked
+  // Subscription (paid outside the platform; the SuperAdmin records it). Once over, the clinic is read-only
   trial_ends_at        DateString? // Last day of the free trial
   paid_until           DateString? // Last paid day: the latest period_end of its subscription payments
+  // "Ending soon" email to the admins: the end date and the step (hours before) last sent, so none is sent twice
+  ending_email_for     DateString?
+  ending_email_hours   Int?
   // File storage limit in MB for uploaded documents; null = no limit (the SuperAdmin sets it)
   storage_limit_mb     Int?
   created_at  temporal.createdAtString()

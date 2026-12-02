@@ -1,4 +1,4 @@
-import { ENDING_SOON_DAYS } from "../config/subscriptions";
+import { ENDING_EMAIL_HOURS, ENDING_SOON_DAYS, type EndingEmailStep } from "../config/subscriptions";
 import { SUPPORT_EMAIL } from "../config/support";
 import { addDays } from "./time-zone";
 
@@ -58,6 +58,20 @@ export function subscriptionStatus(
  */
 export const isReadOnly = (clinic: { trial_ends_at: string | null; paid_until: string | null }, today = platformToday()) =>
   subscriptionStatus(clinic, today).state === "expired";
+
+/** When the clinic becomes read-only: the start of the day after `endsOn` (UTC). */
+export const readOnlyFrom = (endsOn: string) => new Date(`${addDays(endsOn, 1)}T00:00:00.000Z`);
+
+/**
+ * The "ending soon" email step due at `now` for a period ending on `endsOn`:
+ * 24 within the last 24 hours, 48 within the 24 hours before, else null.
+ */
+export function endingEmailStep(endsOn: string, now = new Date()): EndingEmailStep | null {
+  const hoursLeft = (readOnlyFrom(endsOn).getTime() - now.getTime()) / 3_600_000;
+  if (hoursLeft <= 0) return null;
+  // Smallest first: the latest step that is due wins
+  return [...ENDING_EMAIL_HOURS].sort((a, b) => a - b).find((h) => hoursLeft <= h) ?? null;
+}
 
 /** What a refused change says (shown in the form or next to the button). */
 export const READ_ONLY_MESSAGE =
