@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { personName } from "@/lib/person-name";
 import { useTransition } from "react";
 import { Select } from "@/components/ui/select";
 import { PATHS } from "@/config/path";
@@ -43,13 +44,13 @@ export function AppointmentFilters({ staff, meId, currentStaff, currentStatus, k
       >
         {me && (
           <option value={me.id}>
-            Me ({me.first_name} {me.last_name}) + unassigned
+            Me ({personName(me)}) + unassigned
           </option>
         )}
         <option value="all">All admins</option>
         {others.map((member) => (
           <option key={member.id} value={member.id}>
-            {member.first_name} {member.last_name}
+            {personName(member)}
           </option>
         ))}
         <option value="unassigned">Unassigned</option>

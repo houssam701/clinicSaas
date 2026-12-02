@@ -1,4 +1,5 @@
 import { ActivityRepository } from "../repository/activity-repository";
+import { personName } from "../lib/person-name";
 import type { ActivityAction } from "../config/activity";
 import type { AuthenticatedSession } from "./api-guard";
 import { formatBytes, mbToBytes } from "../lib/storage-size";
@@ -21,7 +22,7 @@ export const PATIENT_LINK_ACTOR: Actor = { id: null, name: "Patient (email link)
 /** Someone who proved it by email (password reset), named by their account. */
 export const accountActor = (user: { id: string; first_name: string; last_name: string; role: string }): Actor => ({
   id: user.id,
-  name: `${user.first_name} ${user.last_name}`,
+  name: personName(user),
   role: user.role,
 });
 
@@ -55,7 +56,7 @@ export async function recordActivity(
 
 /** "Rita Khoury" */
 export const nameOf = (p: { first_name: string; last_name: string } | null | undefined) =>
-  p ? `${p.first_name} ${p.last_name}` : "an unknown person";
+  p ? personName(p) : "an unknown person";
 
 /** "“Implant” (Rita Khoury)" for a treatment. */
 export const treatmentText = (invoice: { title: string | null; patient: { first_name: string; last_name: string } | null }) =>

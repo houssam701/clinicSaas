@@ -1,4 +1,5 @@
 import { SubscriptionEmailRepository } from "../repository/subscription-email-repository";
+import { capitalizeName } from "../lib/person-name";
 import { getEmailSender, EmailSendError, type EmailSender } from "./email";
 import { subscriptionEndingEmail } from "../emails/subscription-ending";
 import { endingEmailStep, platformToday, readOnlyFrom, subscriptionStatus } from "../lib/subscription";
@@ -83,7 +84,7 @@ export async function sendSubscriptionEndingEmails(
         await mailer.send(
           subscriptionEndingEmail({
             to: admin.email,
-            firstName: admin.first_name,
+            firstName: capitalizeName(admin.first_name),
             clinicName: clinic.name,
             trial: status.state === "trial",
             hours,

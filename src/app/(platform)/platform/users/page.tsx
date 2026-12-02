@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { personName } from "@/lib/person-name";
 import { serverApiFetch } from "@/lib/server-api";
 import { API_PATHS, PATHS } from "@/config/path";
 import { ROLE_LABEL } from "@/config/roles";
@@ -186,7 +187,7 @@ export default async function PlatformUsersPage({
                 <tr key={user.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                   <td className="px-5 py-3.5">
                     <span className="block font-semibold text-slate-800 dark:text-white">
-                      {user.first_name} {user.last_name}
+                      {personName(user)}
                     </span>
                     <span className="block text-slate-500 dark:text-slate-400">{user.email}</span>
                   </td>
@@ -213,7 +214,7 @@ export default async function PlatformUsersPage({
                           href={PATHS.platform.users.access(user.id)}
                           prefetch={false}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors"
-                          aria-label={`Manage access for ${user.first_name} ${user.last_name}`}
+                          aria-label={`Manage access for ${personName(user)}`}
                         >
                           <HiOutlineKey aria-hidden="true" className="h-3.5 w-3.5" />
                           Access
@@ -223,12 +224,12 @@ export default async function PlatformUsersPage({
                         href={PATHS.platform.users.edit(user.id)}
                         prefetch={false}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors"
-                        aria-label={`Edit ${user.first_name} ${user.last_name}`}
+                        aria-label={`Edit ${personName(user)}`}
                       >
                         <HiOutlinePencilSquare aria-hidden="true" className="h-3.5 w-3.5" />
                         Edit
                       </Link>
-                      <DeleteUserButton userId={user.id} userName={`${user.first_name} ${user.last_name}`} />
+                      <DeleteUserButton userId={user.id} userName={`${personName(user)}`} />
                     </div>
                   </td>
                 </tr>

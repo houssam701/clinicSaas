@@ -1,6 +1,7 @@
 "use server";
 
 import { serverApiFetch } from "@/lib/server-api";
+import { personName } from "@/lib/person-name";
 import { API_PATHS } from "@/config/path";
 import type { PatientModel } from "@/types/patients";
 
@@ -40,7 +41,7 @@ export async function searchPatientsAction(query: string, page = 1): Promise<Sea
   return {
     patients: patients.map((p) => ({
       id: p.id,
-      name: `${p.first_name} ${p.last_name}`,
+      name: personName(p),
       detail: [p.phone, p.email].filter(Boolean).join(" · ") || null,
     })),
     total,

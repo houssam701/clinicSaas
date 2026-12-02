@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { personName } from "@/lib/person-name";
 import { redirect } from "next/navigation";
 import { HiOutlineKey, HiOutlinePencilSquare } from "react-icons/hi2";
 import { serverApiFetch } from "@/lib/server-api";
@@ -146,7 +147,7 @@ export default async function TeamPage({
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {users.map((user) => {
-                    const name = `${user.first_name} ${user.last_name}`;
+                    const name = personName(user);
                     return (
                       <tr key={user.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-5 py-3.5">
