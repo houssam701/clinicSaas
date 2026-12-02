@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useActionState, useState } from "react";
+import { personName } from "@/lib/person-name";
 import Link from "next/link";
 import { UNASSIGNED, type AppointmentFormState } from "@/lib/appointment-form";
 import { FieldError, FormAlert, SubmitButton, inputClass, labelClass } from "@/components/ui/form-field";
@@ -147,7 +148,7 @@ export function AppointmentForm({ mode, action, zone, staff, initialValues, canc
           )}
           {staff.map((member) => (
             <option key={member.id} value={member.id}>
-              {member.first_name} {member.last_name}
+              {personName(member)}
             </option>
           ))}
           <option value={UNASSIGNED}>Unassigned (decide later)</option>

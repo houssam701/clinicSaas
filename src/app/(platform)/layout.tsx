@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { capitalizeName } from "@/lib/person-name";
 import { cookies } from "next/headers";
 import { WELCOME_COOKIE } from "@/config/welcome";
 import { ThemeProvider } from "@/context/theme-context";
@@ -23,7 +24,7 @@ export default async function PlatformLayout({
 
   const [access, cookieStore] = await Promise.all([loadMyAccess(), cookies()]);
   const user: ShellUser | null = access && {
-    firstName: access.me.first_name,
+    firstName: capitalizeName(access.me.first_name),
     role: access.me.role as UserRole,
     place: "Platform administration",
   };

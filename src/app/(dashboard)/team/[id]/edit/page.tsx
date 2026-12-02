@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { personName } from "@/lib/person-name";
 import { serverApiFetch } from "@/lib/server-api";
 import { API_PATHS, PATHS } from "@/config/path";
 import { BackLink } from "@/components/ui/back-link";
@@ -30,7 +31,7 @@ export default async function EditTeamMemberPage({
       <div>
         <BackLink href={PATHS.team.list()}>Back to team</BackLink>
         <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">
-          Edit {user.first_name} {user.last_name}
+          Edit {personName(user)}
         </h1>
         <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
           Update their details or password. To change what they can do, use Access.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { personName } from "@/lib/person-name";
 import type { IconType } from "react-icons";
 import {
   HiOutlineBuildingOffice2,
@@ -83,7 +84,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         <div className="min-w-0">
           <h2 className="break-words text-xl font-extrabold text-slate-800 dark:text-white">
-            {user.first_name} {user.last_name}
+            {personName(user)}
           </h2>
           <p className="break-all text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{ROLE_LABEL[role]}</p>
@@ -100,7 +101,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </h2>
         <dl className="grid sm:grid-cols-2">
           <Detail icon={HiOutlineUser} label="Full name">
-            {user.first_name} {user.last_name}
+            {personName(user)}
           </Detail>
           <Detail icon={HiOutlineEnvelope} label="Email">
             {user.email}

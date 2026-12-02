@@ -1,4 +1,5 @@
 import { ThemeMenu } from "@/components/layout/theme-menu";
+import { Greeting } from "@/components/layout/greeting";
 import { ROLE_LABEL } from "@/config/roles";
 import type { UserRole } from "@/types/users";
 
@@ -11,7 +12,7 @@ export interface ShellUser {
 }
 
 /**
- * Top of every signed-in page: welcomes the user by name with their role and
+ * Top of every signed-in page: greets the user by name (Good morning…) with their role and
  * where they are working, and holds the theme menu.
  */
 export function TopBar({ user }: { user?: ShellUser }) {
@@ -20,7 +21,9 @@ export function TopBar({ user }: { user?: ShellUser }) {
       <div className="min-w-0">
         {user && (
           <>
-            <p className="truncate text-lg font-bold text-slate-800 dark:text-white">Welcome back, {user.firstName}</p>
+            <p className="truncate text-lg font-bold text-slate-800 dark:text-white">
+              <Greeting firstName={user.firstName} />
+            </p>
             <p className="mt-1 flex min-w-0 items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
               <span className="shrink-0">{ROLE_LABEL[user.role]}</span>
               <span aria-hidden="true">·</span>

@@ -122,6 +122,13 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
     | Print / receipt | `HiOutlinePrinter` |
     | Loading spinner (Heroicons has none) | `CgSpinner` from `react-icons/cg`, with `animate-spin` |
     | File storage (sidebar, storage tiles) | `HiOutlineCircleStack` |
+    | Open a patient's file (from an appointment) | `HiOutlineUser` |
+    | Dental chart | `HiOutlineSquares2X2` |
+- **Record links stay apart from actions:** on a detail page, links to related records (Patient file,
+  Dental chart) sit in the header beside the name they belong to; the page's own actions (status
+  changes, Delete) sit in their own card, the main one filled, Delete pushed to the far end.
+- **People's names are capitalized:** show them through `personName` / `capitalizeName`
+  (`src/lib/person-name.ts`, also `patientName`), never `${first_name} ${last_name}`.
 - **Subscription status — `<SubscriptionBadge>`** (`src/components/platform/subscription-badge.tsx`): Trial (blue),
   Paid (green), Expired (red), Not set (gray); ending within a week is the amber tag "… · ends in 3 days".
 - **Statuses — `<Badge>`, kept quiet (STRICT):**
