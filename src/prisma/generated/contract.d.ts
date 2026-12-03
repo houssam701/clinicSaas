@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'be817f1f7126e217a45d596d8c138307c4e3da15a361dd440e91f4eb8c8df82f'>;
+  StorageHashBase<'90c2d700b528d143a491bba9e5064cff97ab682e6bc775d71f06c3918374d515'>;
 export type ExecutionHash =
   ExecutionHashBase<'91b5587bf051f58028874d58398f90f58383c812bc3145c06d8f4bd617aa1e66'>;
 export type ProfileHash =
@@ -306,6 +306,7 @@ export type FieldOutputTypes = {
       readonly date_of_birth: CodecTypes['pg/date-string@1']['output'] | null;
       readonly deleted_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'] | null;
+      readonly email_reminders: CodecTypes['pg/bool@1']['output'];
       readonly first_name: CodecTypes['pg/text@1']['output'];
       readonly gender: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -430,6 +431,7 @@ export type FieldInputTypes = {
       readonly date_of_birth: CodecTypes['pg/date-string@1']['input'] | null;
       readonly deleted_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'] | null;
+      readonly email_reminders: CodecTypes['pg/bool@1']['input'];
       readonly first_name: CodecTypes['pg/text@1']['input'];
       readonly gender: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -554,6 +556,7 @@ export type StorageColumnTypes = {
       readonly date_of_birth: CodecTypes['pg/date-string@1']['output'] | null;
       readonly deleted_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'] | null;
+      readonly email_reminders: CodecTypes['pg/bool@1']['output'];
       readonly first_name: CodecTypes['pg/text@1']['output'];
       readonly gender: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -678,6 +681,7 @@ export type StorageColumnInputTypes = {
       readonly date_of_birth: CodecTypes['pg/date-string@1']['input'] | null;
       readonly deleted_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'] | null;
+      readonly email_reminders: CodecTypes['pg/bool@1']['input'];
       readonly first_name: CodecTypes['pg/text@1']['input'];
       readonly gender: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -822,6 +826,7 @@ export namespace Models {
     date_of_birth: CodecTypes['pg/date-string@1']['output'] | null;
     deleted_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     email: CodecTypes['pg/text@1']['output'] | null;
+    email_reminders: CodecTypes['pg/bool@1']['output'];
     first_name: CodecTypes['pg/text@1']['output'];
     gender: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
@@ -1405,6 +1410,15 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                };
+                readonly email_reminders: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                 };
                 readonly first_name: {
                   readonly nativeType: 'text';
@@ -2461,6 +2475,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly email_reminders: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly first_name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2561,6 +2579,7 @@ type ContractBase = Omit<
                 readonly date_of_birth: { readonly column: 'date_of_birth' };
                 readonly deleted_at: { readonly column: 'deleted_at' };
                 readonly email: { readonly column: 'email' };
+                readonly email_reminders: { readonly column: 'email_reminders' };
                 readonly first_name: { readonly column: 'first_name' };
                 readonly gender: { readonly column: 'gender' };
                 readonly id: { readonly column: 'id' };
