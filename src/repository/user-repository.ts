@@ -33,7 +33,7 @@ export class UserRepository {
    */
   static async findById(id: string): Promise<PublicUser | null> {
     const user = await db.orm.public.User
-      .select("id", "clinic_id", "role", "first_name", "last_name", "email", "created_by_id", "created_at", "updated_at")
+      .select("id", "clinic_id", "role", "first_name", "last_name", "email", "created_by_id", "last_sign_in_at", "created_at", "updated_at")
       .first({ id });
     // .select() narrows the return to only the listed fields — matches PublicUser exactly
     return user ?? null;
@@ -66,9 +66,18 @@ export class UserRepository {
     rest.email = normalizeEmail(rest.email);
     // .select() before .create() narrows the returned row — password_hash is not listed
     const user = await db.orm.public.User
-      .select("id", "clinic_id", "role", "first_name", "last_name", "email", "created_by_id", "created_at", "updated_at")
+      .select("id", "clinic_id", "role", "first_name", "last_name", "email", "created_by_id", "last_sign_in_at", "created_at", "updated_at")
       .create(rest);
     return user;
+  }
+
+  /** Records a successful sign-in (for the SuperAdmin's Usage page). Never blocks the sign-in. */
+  static async recordSignIn(id: string): Promise<void> {
+    try {
+      await db.orm.public.User.where({ id }).updateAndCount({ last_sign_in_at: new Date().toISOString() });
+    } catch (error) {
+      console.error("[auth] could not record the sign-in time", error);
+    }
   }
 
   // ── Queries ──────────────────────────────────────────────────────────────────
@@ -111,6 +120,7 @@ export class UserRepository {
       "last_name",
       "email",
       "created_by_id",
+      "last_sign_in_at",
       "created_at",
       "updated_at"
     );
@@ -144,7 +154,7 @@ export class UserRepository {
   ): Promise<PublicUser | null> {
     const updated = await db.orm.public.User
       .where({ id })
-      .select("id", "clinic_id", "role", "first_name", "last_name", "email", "created_by_id", "created_at", "updated_at")
+      .select("id", "clinic_id", "role", "first_name", "last_name", "email", "created_by_id", "last_sign_in_at", "created_at", "updated_at")
       .update(data.email === undefined ? data : { ...data, email: normalizeEmail(data.email) });
     return updated ?? null;
   }

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { UserRole } from "@/types/users";
 import type { PlatformOverview } from "@/types/platform";
 import { ENDING_SOON_DAYS } from "@/config/subscriptions";
+import { QUIET_AFTER_DAYS } from "@/config/usage";
 import { daysText } from "@/components/platform/subscription-badge";
 import { formatBytes, mbToBytes } from "@/lib/storage-size";
 
@@ -140,11 +141,14 @@ export default async function PlatformDashboardPage() {
             </section>
           )}
 
-          {/* Needs attention: subscriptions ended or ending, storage nearly full (warnings only) */}
-          {(overview.subscriptions.expired.length > 0 || overview.subscriptions.ending_soon.length > 0 || overview.storage.almost_full.length > 0) && (
+          {/* Needs attention: subscriptions ended or ending, paid clinics not using it, storage nearly full (warnings only) */}
+          {(overview.subscriptions.expired.length > 0 ||
+            overview.subscriptions.ending_soon.length > 0 ||
+            overview.usage.not_using.length > 0 ||
+            overview.storage.almost_full.length > 0) && (
             <section className={`${card} p-5`}>
               <h2 className="font-bold text-slate-800 dark:text-white">Needs attention</h2>
-              <div className="mt-3 grid gap-5 md:grid-cols-3">
+              <div className="mt-3 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                 <AttentionList
                   title="Subscription ended"
                   empty="None"
@@ -164,6 +168,20 @@ export default async function PlatformDashboardPage() {
                     href: PATHS.platform.clinics.subscription(c.id),
                     name: c.name,
                     detail: `${c.state === "trial" ? "Trial" : "Paid period"} ends ${daysText(c.days_left)}`,
+                    tone: "amber" as const,
+                  }))}
+                />
+                <AttentionList
+                  title="Paid or on trial, not using it"
+                  empty="None"
+                  items={overview.usage.not_using.map((c) => ({
+                    id: c.id,
+                    href: PATHS.platform.usage({ search: c.name }),
+                    name: c.name,
+                    detail:
+                      c.state === "never_used"
+                        ? `${c.subscription === "trial" ? "Trial" : "Paid"}, never used`
+                        : `${c.subscription === "trial" ? "Trial" : "Paid"}, quiet ${c.days_since ?? QUIET_AFTER_DAYS}+ days`,
                     tone: "amber" as const,
                   }))}
                 />
@@ -254,6 +272,32 @@ export default async function PlatformDashboardPage() {
                         <span className="font-semibold text-slate-700 dark:text-slate-200">{t.clinic_type}</span>
                         <span className="font-bold tabular-nums text-slate-800 dark:text-white">{t.count}</span>
                       </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {/* Usage */}
+              <section className={card}>
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+                  <h2 className="font-bold text-slate-800 dark:text-white">Usage</h2>
+                  <Link href={PATHS.platform.usage()} className="text-sm font-semibold text-primary hover:underline">
+                    Details
+                  </Link>
+                </div>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                  {(
+                    [
+                      ["Active", overview.usage.counts.active, "green", "active"],
+                      ["Quiet", overview.usage.counts.quiet, "amber", "quiet"],
+                      ["Never used", overview.usage.counts.never_used, "gray", "never_used"],
+                    ] as const
+                  ).map(([label, value, tone, status]) => (
+                    <li key={label}>
+                    <Link href={PATHS.platform.usage({ status })} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <Badge tone={tone}>{label}</Badge>
+                      <span className="font-bold tabular-nums text-slate-800 dark:text-white">{value}</span>
+                    </Link>
                     </li>
                   ))}
                 </ul>

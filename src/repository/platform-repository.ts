@@ -11,7 +11,7 @@ const RECENT = 5;
  * the database; only the few recent rows are loaded.
  */
 export class PlatformRepository {
-  static async overview(monthStart: string, nextMonthStart: string): Promise<Omit<PlatformOverview, "subscriptions" | "storage">> {
+  static async overview(monthStart: string, nextMonthStart: string): Promise<Omit<PlatformOverview, "subscriptions" | "storage" | "usage">> {
     const noAdmin = () =>
       db.orm.public.Clinic.where((c) => c.users.none((u) => u.role.eq(UserRole.Admin)));
 
