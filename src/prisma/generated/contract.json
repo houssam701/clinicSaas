@@ -863,8 +863,15 @@
                   "kind": "scalar"
                 }
               },
+              "file_name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "file_url": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -872,6 +879,13 @@
               },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mime_type": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -886,6 +900,20 @@
               },
               "patient_id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "size_bytes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "storage_key": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -922,17 +950,29 @@
                 "document_type": {
                   "column": "document_type"
                 },
+                "file_name": {
+                  "column": "file_name"
+                },
                 "file_url": {
                   "column": "file_url"
                 },
                 "id": {
                   "column": "id"
                 },
+                "mime_type": {
+                  "column": "mime_type"
+                },
                 "name": {
                   "column": "name"
                 },
                 "patient_id": {
                   "column": "patient_id"
+                },
+                "size_bytes": {
+                  "column": "size_bytes"
+                },
+                "storage_key": {
+                  "column": "storage_key"
                 },
                 "uploaded_at": {
                   "column": "uploaded_at"
@@ -1976,15 +2016,25 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "file_name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "file_url": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "mime_type": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "name": {
                   "codecId": "pg/text@1",
@@ -1995,6 +2045,16 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "size_bytes": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "storage_key": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "uploaded_at": {
                   "codecId": "pg/timestamptz-string@1",
@@ -2035,7 +2095,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "storage_key"
+                  ]
+                }
+              ]
             },
             "Payment": {
               "checks": [
@@ -2518,7 +2584,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6d62f3ef133fe8eaa3a8ca6be44830e4f3643ba488a5e84f9590073dae30f793"
+    "storageHash": "e3dcb11ed76b102a1ae04808c39c755739fbeced86cac9ccfa257d9cc8ae745a"
   },
   "execution": {
     "executionHash": "b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8",
