@@ -9,7 +9,7 @@ import {
   CreatePermissionSchema,
 } from "../../../../../types/permissions";
 import { UUID_REGEX } from "../../../../../services/api-guard";
-import { applyAccessChange, emptyGrid, getGrid } from "../../../../../services/access";
+import { applyAccessChange, checkTeamAccess, emptyGrid, getGrid } from "../../../../../services/access";
 import type { PermissionGrid } from "../../../../../config/permissions";
 
 interface RouteContext {
@@ -61,11 +61,12 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   if (caller.role === UserRole.SuperAdmin) {
     // SuperAdmin has full read access
   } else if (caller.role === UserRole.Admin) {
-    if (!caller.clinic_id || targetUser.clinic_id !== caller.clinic_id) {
-      return NextResponse.json(
-        { error: "Forbidden: Cannot access permissions of users outside your clinic" },
-        { status: 403 }
-      );
+    // Their own, or a team member they have can_view on ("Staff" / "Admins"), same clinic
+    if (targetUser.id !== caller.id) {
+      const denied = await checkTeamAccess(caller, targetUser, "can_view");
+      if (denied) {
+        return NextResponse.json({ error: `Forbidden: ${denied}` }, { status: 403 });
+      }
     }
   } else if (caller.role === UserRole.Staff) {
     if (targetUser.id !== caller.id) {
