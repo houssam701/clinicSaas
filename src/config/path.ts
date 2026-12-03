@@ -55,6 +55,10 @@ export const PATHS = {
     new: (query?: QueryParams) => withQuery("/finances/new", query),
     detail: (id: string, query?: QueryParams) => withQuery(`/finances/${segment(id)}`, query),
   },
+  // Clinic-wide figures (gated by the "Reports" permission); ?from=&to= (YYYY-MM-DD) or ?range=
+  reports: (query?: QueryParams) => withQuery("/reports", query),
+  // A printable receipt for one payment (a page of its own, no sidebar)
+  receipt: (invoiceId: string, paymentId: string) => `/receipts/${segment(invoiceId)}/${segment(paymentId)}`,
   account: "/account",
   // An Admin's own Staff and Admins (gated by the "Staff" / "Admins" permissions)
   team: {
@@ -75,7 +79,8 @@ export const PATHS = {
     account: "/platform/account",
     users: {
       list: (query?: QueryParams) => withQuery("/platform/users", query),
-      new: "/platform/users/new",
+      // ?clinic_id= preselects the clinic (e.g. from "Clinics without an admin")
+      new: (query?: QueryParams) => withQuery("/platform/users/new", query),
       edit: (id: string) => `/platform/users/${segment(id)}/edit`,
       access: (id: string) => `/platform/users/${segment(id)}/access`,
     },
@@ -98,6 +103,10 @@ export const API_PATHS = {
       `/api/users/${segment(id)}/permissions/${segment(permissionId)}`,
   },
   adminUsers: "/api/admin/users",
+  // The SuperAdmin's platform overview
+  platform: {
+    overview: "/api/platform/overview",
+  },
   clinics: {
     list: (query?: QueryParams) => withQuery("/api/clinics", query),
     detail: (id: string) => `/api/clinics/${segment(id)}`,
@@ -124,6 +133,8 @@ export const API_PATHS = {
     payments: (id: string) => `/api/invoices/${segment(id)}/payments`,
     payment: (id: string, paymentId: string) => `/api/invoices/${segment(id)}/payments/${segment(paymentId)}`,
   },
+  // ?from=&to= (YYYY-MM-DD, clinic days, both included)
+  reports: (query?: QueryParams) => withQuery("/api/reports", query),
   appointments: {
     list: (query?: QueryParams) => withQuery("/api/appointments", query),
     detail: (id: string) => `/api/appointments/${segment(id)}`,
@@ -131,5 +142,7 @@ export const API_PATHS = {
     staff: "/api/appointments/staff",
     // Money received during this appointment
     payment: (id: string) => `/api/appointments/${segment(id)}/payment`,
+    // The payments taken at this appointment
+    payments: (id: string) => `/api/appointments/${segment(id)}/payments`,
   },
 } as const;
