@@ -3,15 +3,16 @@ import type { IconType } from "react-icons";
 import {
   HiOutlineBuildingOffice2,
   HiOutlineCalendarDays,
+  HiOutlineCheckCircle,
   HiOutlineClock,
   HiOutlineEnvelope,
   HiOutlineShieldCheck,
   HiOutlineUser,
 } from "react-icons/hi2";
-import { serverApiFetch } from "@/lib/server-api";
-import { API_PATHS } from "@/config/path";
-import { UserRole, type PublicUser } from "@/types/users";
-import type { ClinicModel } from "@/types/clinics";
+import { loadMyAccess } from "@/lib/access-page";
+import { modulesForRole } from "@/lib/permission-grid";
+import { PERMISSION_ACTIONS, PERMISSION_ACTION_LABELS, type PermissionGrid } from "@/config/permissions";
+import { UserRole } from "@/types/users";
 
 const ROLE_BADGE: Record<UserRole, string> = {
   [UserRole.SuperAdmin]: "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",
@@ -21,7 +22,7 @@ const ROLE_BADGE: Record<UserRole, string> = {
 
 const ROLE_HINT: Record<UserRole, string> = {
   [UserRole.SuperAdmin]: "Manages clinics and users across the whole platform.",
-  [UserRole.Admin]: "Manages their clinic and its staff.",
+  [UserRole.Admin]: "Runs their clinic with the access they were given.",
   [UserRole.Staff]: "Works day to day inside their clinic.",
 };
 
@@ -42,25 +43,58 @@ function Detail({ icon: Icon, label, children }: { icon: IconType; label: string
   );
 }
 
+/** Read-only "what you can do": each module they can view, with its allowed actions. */
+function AccessSummary({ role, grid }: { role: UserRole; grid: PermissionGrid }) {
+  if (role === UserRole.SuperAdmin) {
+    return <p className="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">Everything, in every clinic.</p>;
+  }
+  const visible = modulesForRole(role).filter((m) => grid[m].can_view);
+  if (visible.length === 0) {
+    return (
+      <p className="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
+        Nothing yet. Ask the person who added you to give you access.
+      </p>
+    );
+  }
+  return (
+    <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+      {visible.map((module) => (
+        <li key={module} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3">
+          <span className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
+            <HiOutlineCheckCircle aria-hidden="true" className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            {module}
+          </span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            {PERMISSION_ACTIONS.filter((a) => grid[module][a]).map((a) => PERMISSION_ACTION_LABELS[a]).join(" · ")}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * Server Component: Account
  *
- * The signed-in user's own profile, from GET /api/auth/me (any role).
- * Shared by the clinic workspace (/account) and the platform (/platform/account).
+ * The signed-in user's own profile and access, from loadMyAccess (GET
+ * /api/auth/me, shared with the layout: one call per request). Shared by the
+ * clinic workspace (/account) and the platform (/platform/account).
  */
 export default async function AccountPage() {
-  const res = await serverApiFetch(API_PATHS.auth.me);
-  const data: { user: PublicUser; clinic: ClinicModel | null } | null = res.ok ? await res.json() : null;
+  const data = await loadMyAccess();
 
   if (!data) {
     return (
-      <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+      <p
+        role="alert"
+        className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+      >
         Couldn&apos;t load your account. Refresh the page to try again.
       </p>
     );
   }
 
-  const { user, clinic } = data;
+  const { me: user, clinic, grid } = data;
   const role = user.role as UserRole;
   const initials = `${user.first_name[0] ?? ""}${user.last_name[0] ?? ""}`.toUpperCase();
 
@@ -128,6 +162,17 @@ export default async function AccountPage() {
             {formatDate(user.updated_at)}
           </Detail>
         </dl>
+      </section>
+
+      {/* Access (read-only): helps Staff see why something is not available */}
+      <section className={card} aria-labelledby="account-access">
+        <h2
+          id="account-access"
+          className="border-b border-slate-200 dark:border-slate-800 px-6 py-4 text-sm font-bold text-slate-700 dark:text-slate-300"
+        >
+          What you can do
+        </h2>
+        <AccessSummary role={role} grid={grid} />
       </section>
     </div>
   );
