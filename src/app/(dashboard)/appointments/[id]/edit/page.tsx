@@ -20,7 +20,13 @@ import {
   type AppointmentStaffMember,
   type AppointmentWithPeople,
 } from "@/types/appointments";
-import { HiOutlineBanknotes, HiOutlineBellAlert, HiOutlinePrinter } from "react-icons/hi2";
+import {
+  HiOutlineBanknotes,
+  HiOutlineBellAlert,
+  HiOutlinePrinter,
+  HiOutlineSquares2X2,
+  HiOutlineUser,
+} from "react-icons/hi2";
 import { formatMoney, fromCents, sumCents, toCents } from "@/lib/money";
 import { RecordPaymentForm } from "@/components/finances/record-payment-form";
 import { recordVisitPaymentAction } from "@/actions/record-visit-payment";
@@ -29,6 +35,8 @@ import { Badge } from "@/components/ui/badge";
 import { ClinicType } from "@/types/clinics";
 
 const card = "rounded-xl glass-card";
+const patientLink =
+  "inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors";
 
 /**
  * Server Component: Appointment
@@ -67,6 +75,8 @@ export default async function AppointmentPage({
       : admins;
   const status = appointment.status as AppointmentStatus;
   const isDentistry = access!.clinic?.clinic_type === ClinicType.Dentistry;
+  const canSetStatus = !!can.can_edit && status === AppointmentStatus.Scheduled;
+  const canOpenPatient = !!access!.grid.Patients.can_view && !!appointment.patient;
   const patient = appointment.patient ? patientName(appointment.patient) : "Unknown patient";
   const start = zonedParts(new Date(appointment.scheduled_time), zone);
   const end = new Date(new Date(appointment.scheduled_time).getTime() + appointment.duration_minutes * 60000);
@@ -92,59 +102,75 @@ export default async function AppointmentPage({
     <div className="max-w-2xl space-y-6">
       <div>
         <BackLink href={back}>Back to appointments</BackLink>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">{patient}</h1>
-          {/* Alone beside the title, the status reads better as a tag than a dot */}
-          <Badge tone={STATUS_STYLE[status].tone} variant="tag">
-            {APPOINTMENT_STATUS_LABELS[status]}
-          </Badge>
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">{patient}</h1>
+              {/* Alone beside the title, the status reads better as a tag than a dot */}
+              <Badge tone={STATUS_STYLE[status].tone} variant="tag">
+                {APPOINTMENT_STATUS_LABELS[status]}
+              </Badge>
+            </div>
+            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
+              {formatDay(start.date, "long")}, {formatTime(appointment.scheduled_time, zone)}–{formatTime(end, zone)} ·{" "}
+              {appointment.staff ? patientName(appointment.staff) : "Unassigned"}
+            </p>
+            {appointment.reminder_sent_at && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <HiOutlineBellAlert aria-hidden="true" className="h-3.5 w-3.5" />
+                Reminder emailed {formatDay(zonedParts(new Date(appointment.reminder_sent_at), zone).date)}, {formatTime(appointment.reminder_sent_at, zone)}
+              </p>
+            )}
+          </div>
+
+          {/* The patient's records: links beside their name, apart from the appointment's actions */}
+          {canOpenPatient && (
+            <nav aria-label={`${patient}'s records`} className="flex flex-wrap items-center gap-2">
+              <Link href={PATHS.patients.detail(appointment.patient!.id)} className={patientLink}>
+                <HiOutlineUser aria-hidden="true" className="h-4 w-4" />
+                Patient file
+              </Link>
+              {isDentistry && (
+                <Link href={PATHS.patients.dentalChart(appointment.patient!.id, { appointment: appointment.id })} className={patientLink}>
+                  <HiOutlineSquares2X2 aria-hidden="true" className="h-4 w-4" />
+                  Dental chart
+                </Link>
+              )}
+            </nav>
+          )}
         </div>
-        <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
-          {formatDay(start.date, "long")}, {formatTime(appointment.scheduled_time, zone)}–{formatTime(end, zone)} ·{" "}
-          {appointment.staff ? patientName(appointment.staff) : "Unassigned"}
-        </p>
-        {appointment.reminder_sent_at && (
-          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <HiOutlineBellAlert aria-hidden="true" className="h-3.5 w-3.5" />
-            Reminder emailed {formatDay(zonedParts(new Date(appointment.reminder_sent_at), zone).date)}, {formatTime(appointment.reminder_sent_at, zone)}
-          </p>
-        )}
       </div>
 
-      {/* Status + delete */}
-      {(can.can_edit && status === AppointmentStatus.Scheduled) || can.can_delete || (access!.grid.Patients.can_view && appointment.patient) ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {can.can_edit && status === AppointmentStatus.Scheduled && (
-            <StatusButtons appointmentId={appointment.id} patient={patient} size="md" />
-          )}
-          {access!.grid.Patients.can_view && appointment.patient && (
-            <Link
-              href={PATHS.patients.detail(appointment.patient.id)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-colors"
-            >
-              Patient file
-            </Link>
-          )}
-          {isDentistry && access!.grid.Patients.can_view && appointment.patient && (
-            <Link
-              href={PATHS.patients.dentalChart(appointment.patient.id, { appointment: appointment.id })}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-colors"
-            >
-              Dental chart
-            </Link>
-          )}
-          {can.can_delete && (
-            <DeleteButton
-              size="md"
-              action={deleteAppointmentAction.bind(null, appointment.id)}
-              itemName={`appointment with ${patient}`}
-              title="Delete this appointment?"
-              description="To keep a record, cancel it instead. This cannot be undone."
-              confirmLabel="Delete appointment"
-              redirectTo={back}
-            />
-          )}
-        </div>
+      {/* What happened to the visit, then (apart) deleting it */}
+      {canSetStatus || can.can_delete ? (
+        <section aria-labelledby="visit-status" className={`${card} p-5 sm:p-6`}>
+          <h2 id="visit-status" className="font-bold text-slate-800 dark:text-white">
+            Visit status
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            {canSetStatus
+              ? "Once the visit is over, record how it went."
+              : status === AppointmentStatus.Scheduled
+                ? "Not recorded yet."
+                : `${APPOINTMENT_STATUS_LABELS[status]}. A finished appointment can't change status.`}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {canSetStatus && <StatusButtons appointmentId={appointment.id} patient={patient} size="md" />}
+            {can.can_delete && (
+              <div className="ml-auto">
+                <DeleteButton
+                  size="md"
+                  action={deleteAppointmentAction.bind(null, appointment.id)}
+                  itemName={`appointment with ${patient}`}
+                  title="Delete this appointment?"
+                  description="To keep a record, cancel it instead. This cannot be undone."
+                  confirmLabel="Delete appointment"
+                  redirectTo={back}
+                />
+              </div>
+            )}
+          </div>
+        </section>
       ) : null}
 
       {/* Money received at this visit */}

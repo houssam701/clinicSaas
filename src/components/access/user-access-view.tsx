@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/ui/back-link";
+import { personName } from "@/lib/person-name";
 import { PermissionsForm } from "@/components/platform/permissions-form";
 import { updateUserPermissionsAction } from "@/actions/update-user-permissions";
 import { modulesForRole } from "@/lib/permission-grid";
@@ -40,7 +41,7 @@ export function UserAccessView({ data, backHref, backLabel }: UserAccessViewProp
       <div>
         <BackLink href={backHref}>{backLabel}</BackLink>
         <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">
-          Access for {user.first_name} {user.last_name}
+          Access for {personName(user)}
         </h1>
         <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">{ROLE_INTRO[user.role]}</p>
       </div>

@@ -7,6 +7,7 @@ import {
   type PermissionGrid,
   type PermissionModule,
 } from "../config/permissions";
+import { capitalizeName } from "../lib/person-name";
 import {
   emptyGrid,
   exceeding,
@@ -162,7 +163,7 @@ export async function applyAccessChange(
 
   const changes = accessChanges(before, grid);
   if (changes.length > 0) {
-    const who = target.first_name ? `${target.first_name} ${target.last_name ?? ""}`.trim() : "a user";
+    const who = target.first_name ? capitalizeName(`${target.first_name} ${target.last_name ?? ""}`.trim()) : "a user";
     await recordActivity(
       { id: caller.id, name: caller.name || caller.email || "Unknown user", role: caller.role },
       {

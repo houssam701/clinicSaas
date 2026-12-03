@@ -1,4 +1,5 @@
 import NextAuth, { CredentialsSignin, type NextAuthConfig, type DefaultSession } from "next-auth";
+import { personName } from "./person-name";
 import Credentials from "next-auth/providers/credentials";
 import { createHash } from "node:crypto";
 import { UserRepository } from "../repository/user-repository";
@@ -89,7 +90,7 @@ export const authConfig: NextAuthConfig = {
         return {
           id:        user.id,
           email:     user.email,
-          name:      `${user.first_name} ${user.last_name}`,
+          name:      personName(user),
           role:      user.role as UserRole,
           clinic_id: user.clinic_id,
           password_stamp: passwordStamp(user.password_hash),
@@ -130,7 +131,7 @@ export const authConfig: NextAuthConfig = {
 
       token.role      = current.role as UserRole;
       token.clinic_id = current.clinic_id;
-      token.name      = `${current.first_name} ${current.last_name}`;
+      token.name      = personName(current);
       token.email     = current.email;
       return token;
     },

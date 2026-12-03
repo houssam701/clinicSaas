@@ -1,4 +1,5 @@
 import { ReminderRepository } from "../repository/reminder-repository";
+import { capitalizeName, personName } from "../lib/person-name";
 import { getEmailSender, EmailSendError, type EmailSender } from "./email";
 import { appointmentReminderEmail } from "../emails/appointment-reminder";
 import { formatDay, formatTime, zonedParts } from "../lib/time-zone";
@@ -66,11 +67,11 @@ export async function sendDueReminders(
       await mailer.send(
         appointmentReminderEmail({
           to: appt.patient.email,
-          firstName: appt.patient.first_name,
+          firstName: capitalizeName(appt.patient.first_name),
           clinicName: appt.clinic.name,
           day: formatDay(zonedParts(new Date(appt.scheduled_time), zone).date, "long"),
           time: formatTime(appt.scheduled_time, zone),
-          withName: appt.staff ? `${appt.staff.first_name} ${appt.staff.last_name}` : undefined,
+          withName: appt.staff ? personName(appt.staff) : undefined,
           unsubscribeUrl: `${getBaseUrl()}${PATHS.reminderUnsubscribe(link)}`,
           oneClickUrl: `${getBaseUrl()}${API_PATHS.reminders.unsubscribe(link)}`,
         })

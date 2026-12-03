@@ -1,4 +1,5 @@
 import { z } from "../lib/zod";
+import { capitalizeName } from "../lib/person-name";
 import type { FieldOutputTypes } from "../prisma/generated/contract";
 import { PaginationQuerySchema } from "./pagination";
 
@@ -32,12 +33,15 @@ export const LoginSchema = z.object({
               .min(8, "Password must be at least 8 characters."),
 });
 
+/** A first or last name, saved capitalized ("jean-pierre" → "Jean-Pierre"). */
+const PersonName = z.string().trim().min(1).transform(capitalizeName);
+
 // Base shape without refinements — Zod 4 cannot .omit() a refined schema.
 const CreateUserBaseSchema = z.object({
   email:      AccountEmail.email(),
   password:   z.string().min(8),
-  first_name: z.string().min(1),
-  last_name:  z.string().min(1),
+  first_name: PersonName,
+  last_name:  PersonName,
   role:       z.nativeEnum(UserRole),
   clinic_id:  z.string().uuid().optional(),
 });
@@ -98,8 +102,8 @@ export const ResetPasswordSchema = z.object({
 export const UpdateUserSchema = z.object({
   email:      AccountEmail.email().optional(),
   password:   z.string().min(8).optional(),
-  first_name: z.string().min(1).optional(),
-  last_name:  z.string().min(1).optional(),
+  first_name: PersonName.optional(),
+  last_name:  PersonName.optional(),
   role:       z.nativeEnum(UserRole).optional(),
   clinic_id:  z.string().uuid().nullable().optional(),
 }).refine(
