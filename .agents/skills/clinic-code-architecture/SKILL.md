@@ -286,12 +286,16 @@ existing examples named below instead of inventing a new pattern.
   (Patients permission + dentistry clinic). Saves send `expected_updated_at`; a different value is a 409, so nobody
   overwrites someone else's save. Deleting a patient or a clinic removes their charts and history.
 
-### Scheduled jobs (appointment reminders)
+### Scheduled jobs (appointment reminders, subscription "ending soon" emails)
 - A job is an API route under `/api/cron/` (`API_PATHS.cron.*`) that any scheduler calls with
-  `Authorization: Bearer <CRON_SECRET>` (compared in constant time; under 32 characters or unset = job off).
+  `Authorization: Bearer <CRON_SECRET>`; start it with `cronAuthError` (`src/services/cron-auth.ts`: constant-time
+  comparison; under 32 characters or unset = jobs off). Schedule: appointment reminders every 15 minutes,
+  subscription reminders every hour.
   It answers with counts only, never personal data.
 - Keep each run light: indexed queries, a batch cap (`REMINDER_BATCH_SIZE`), pacing under the provider's rate
-  limit; whatever is left waits for the next run.
+  limit, and a time budget (`JOB_TIME_BUDGET_MS`, 20 s, in `src/config/cron.ts`: checked before claiming the next item,
+  so schedulers that stop waiting at 30 s never log a working run as failed); whatever is left (`deferred`) waits
+  for the next run.
 - Claim each item with a conditional update (`reminder_sent_at` null → now) before acting, so overlapping
   runs never repeat work. Give the claim back on a temporary failure; keep it on a permanent one (no loops).
 - Reminders follow the clinic's `reminders_enabled` / `reminder_days_before` (Settings page). Moving an
@@ -334,8 +338,20 @@ existing examples named below instead of inventing a new pattern.
   (`nextPeriod` in `src/lib/subscription.ts`).
 - New clinics get `trial_ends_at` = today + `TRIAL_DAYS` - 1. Status (`subscriptionStatus`): trial / active /
   expired / none, compared as UTC calendar days (`platformToday`).
-- **Warnings only:** an ended subscription never blocks a clinic. Admins see `<SubscriptionNotice>` from
-  `ENDING_SOON_DAYS` before the end; the SuperAdmin sees ended and ending clinics on the dashboard.
+- **Ended = read-only** (`isReadOnly`; "none", no trial and no payment, is not blocked). People can still sign
+  in, view, download and change their own password; every change is refused with 403 `code: "READ_ONLY"`
+  (`READ_ONLY_MESSAGE`). Enforced by `clinicReadOnlyError` in `src/services/api-guard.ts`:
+  `authenticateForModule` calls it for any action but "can_view", and the team routes (users, access) call it
+  directly. **A new write route must do one or the other.** Pages get a view-only grid from `loadMyAccess`
+  (`readOnly: true`), so add/edit/delete buttons disappear. Nothing is deleted; renewing restores everything.
+- `<SubscriptionNotice>`: amber for Admins from `ENDING_SOON_DAYS` before the end; red "read-only" for everyone
+  once ended (Admins: contact `SUPPORT_EMAIL`, `src/config/support.ts`; Staff: ask the clinic admin).
+  Reminder emails keep being sent. The SuperAdmin sees ended and ending clinics on the dashboard.
+- "Ending soon" emails to the clinic's Admins, 48 and 24 hours before it becomes read-only (`ENDING_EMAIL_HOURS`;
+  read-only starts at 00:00 UTC the day after the last covered day, `readOnlyFrom`), for trials and paid periods:
+  `GET /api/cron/subscription-reminders` (hourly), `sendSubscriptionEndingEmails`. Each step is claimed on the
+  clinic (`Clinic.ending_email_for` + `ending_email_hours`, a conditional update), so it is sent once; a late run
+  sends only the latest step; a new end date (renewal) starts over. These columns are left out of `ClinicModel`.
 - Payments, removals, trial and storage-limit changes go to the activity log.
 - The Billing page (`PATHS.platform.billing`, `GET /api/platform/billing`) lists every clinic by state; its tab
   filters run in SQL (`BillingRepository.clinicsPage`) with the same rules as `subscriptionStatus`: change both together.

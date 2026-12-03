@@ -22,7 +22,9 @@ export enum ClinicType {
 
 // ─── DB Model — derived directly from Prisma 8 generated contract ─────────────
 // Guarantees the types always match what the ORM emits.
-export type ClinicModel = FieldOutputTypes["public"]["Clinic"];
+// The "ending soon" email bookkeeping (ending_email_*) stays in the job
+// (SubscriptionEmailRepository): it is never selected or sent to pages.
+export type ClinicModel = Omit<FieldOutputTypes["public"]["Clinic"], "ending_email_for" | "ending_email_hours">;
 
 // ─── Zod Schemas ──────────────────────────────────────────────────────────────
 

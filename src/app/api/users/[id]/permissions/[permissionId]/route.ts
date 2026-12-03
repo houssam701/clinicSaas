@@ -3,7 +3,7 @@ import { auth } from "../../../../../../lib/auth";
 import { UserRepository } from "../../../../../../repository/user-repository";
 import { PermissionRepository } from "../../../../../../repository/permission-repository";
 import { UpdatePermissionSchema } from "../../../../../../types/permissions";
-import { UUID_REGEX } from "../../../../../../services/api-guard";
+import { UUID_REGEX, clinicReadOnlyError } from "../../../../../../services/api-guard";
 import { applyAccessChange, checkTeamAccess, getGrid } from "../../../../../../services/access";
 import { PERMISSION_MODULES, type PermissionModule } from "../../../../../../config/permissions";
 
@@ -20,6 +20,10 @@ async function loadContext(context: RouteContext) {
   if (!session?.user) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) } as const;
   }
+
+  // A clinic whose subscription has ended is read-only
+  const readOnly = await clinicReadOnlyError(session.user);
+  if (readOnly) return { error: readOnly } as const;
 
   const { id: userId, permissionId } = await context.params;
   if (!UUID_REGEX.test(userId)) {

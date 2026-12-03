@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'60cef7495d87ed156858d32918b3569ab26db52689d9e2e3fc037e4f66e2ff29'>;
+  StorageHashBase<'59dce04fd5e3870a8b73d85782aff13d3765a296c2172100e6d5aae361fb1efc'>;
 export type ExecutionHash =
   ExecutionHashBase<'93b5aa0949d43e74e5e86202008080c10bc552b367d0f716afc223faea75982c'>;
 export type ProfileHash =
@@ -284,6 +284,8 @@ export type FieldOutputTypes = {
       readonly clinic_type: 'Dentistry' | 'Therapy';
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly ending_email_for: CodecTypes['pg/date-string@1']['output'] | null;
+      readonly ending_email_hours: CodecTypes['pg/int4@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly paid_until: CodecTypes['pg/date-string@1']['output'] | null;
@@ -462,6 +464,8 @@ export type FieldInputTypes = {
       readonly clinic_type: 'Dentistry' | 'Therapy';
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly ending_email_for: CodecTypes['pg/date-string@1']['input'] | null;
+      readonly ending_email_hours: CodecTypes['pg/int4@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly paid_until: CodecTypes['pg/date-string@1']['input'] | null;
@@ -640,6 +644,8 @@ export type StorageColumnTypes = {
       readonly clinic_type: 'Dentistry' | 'Therapy';
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly ending_email_for: CodecTypes['pg/date-string@1']['output'] | null;
+      readonly ending_email_hours: CodecTypes['pg/int4@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
       readonly paid_until: CodecTypes['pg/date-string@1']['output'] | null;
@@ -818,6 +824,8 @@ export type StorageColumnInputTypes = {
       readonly clinic_type: 'Dentistry' | 'Therapy';
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly ending_email_for: CodecTypes['pg/date-string@1']['input'] | null;
+      readonly ending_email_hours: CodecTypes['pg/int4@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
       readonly paid_until: CodecTypes['pg/date-string@1']['input'] | null;
@@ -1004,6 +1012,8 @@ export namespace Models {
     clinic_type: 'Dentistry' | 'Therapy';
     created_at: CodecTypes['pg/timestamptz-string@1']['output'];
     currency: CodecTypes['pg/text@1']['output'];
+    ending_email_for: CodecTypes['pg/date-string@1']['output'] | null;
+    ending_email_hours: CodecTypes['pg/int4@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     name: CodecTypes['pg/text@1']['output'];
     paid_until: CodecTypes['pg/date-string@1']['output'] | null;
@@ -1508,6 +1518,16 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'USD'>;
                   };
+                };
+                readonly ending_email_for: {
+                  readonly nativeType: 'date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                };
+                readonly ending_email_hours: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                 };
                 readonly id: {
                   readonly nativeType: 'text';
@@ -2900,6 +2920,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly ending_email_for: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly ending_email_hours: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3034,6 +3062,8 @@ type ContractBase = Omit<
                 readonly clinic_type: { readonly column: 'clinic_type' };
                 readonly created_at: { readonly column: 'created_at' };
                 readonly currency: { readonly column: 'currency' };
+                readonly ending_email_for: { readonly column: 'ending_email_for' };
+                readonly ending_email_hours: { readonly column: 'ending_email_hours' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly paid_until: { readonly column: 'paid_until' };
