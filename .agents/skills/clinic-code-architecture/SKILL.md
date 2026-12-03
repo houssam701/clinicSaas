@@ -231,6 +231,10 @@ existing examples named below instead of inventing a new pattern.
   Pages read access with `loadMyAccess()` (cached per request) to hide buttons; the API still checks.
 
 ### Passwords, sign-in and sessions
+- Production sign-in needs `AUTH_URL` (the app's own address) or `AUTH_TRUST_HOST=true` behind a trusted
+  proxy; without it Auth.js refuses every request (`UntrustedHost`). Use `AUTH_URL`, not the old `NEXTAUTH_URL`.
+  `signIn(..., { redirect: false })` does not throw on such server errors: `/api/auth/login` treats a returned
+  `/api/auth/...` URL as a failure (503), never as a success.
 - Account emails are case-insensitive: stored trimmed and lowercase (`normalizeEmail` in
   `src/lib/email-address.ts`). The user schemas lowercase on input and `UserRepository` normalizes on every
   read and write; never compare or store an account email any other way.

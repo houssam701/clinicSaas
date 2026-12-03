@@ -31,11 +31,11 @@ export function ForgotPasswordForm() {
   if (state.sent) {
     return (
       <div className="space-y-6 text-center">
-        <div role="status" className="rounded-md border border-slate-200 bg-white p-6">
+        <div role="status">
           <HiOutlineEnvelopeOpen aria-hidden="true" className="mx-auto h-8 w-8 text-primary" />
-          <p className="mt-3 font-bold text-slate-800">Check your email</p>
-          <p className="mt-1 text-sm text-slate-600">
-            If an account uses <strong className="break-all font-semibold text-slate-800">{email}</strong>, we sent it a link to choose a new
+          <p className="mt-3 font-bold text-slate-800 dark:text-white">Check your email</p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            If an account uses <strong className="break-all font-semibold text-slate-800 dark:text-white">{email}</strong>, we sent it a link to choose a new
             password. The link works for {RESET_LINK_MINUTES} minutes.
           </p>
           <p className="mt-3 text-xs text-slate-500">Nothing after a few minutes? Check your spam folder, or ask your clinic admin.</p>
