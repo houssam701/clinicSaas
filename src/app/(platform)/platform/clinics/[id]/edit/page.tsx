@@ -20,7 +20,9 @@ export default async function EditClinicPage({
   const { id } = await params;
 
   const clinicRes = await serverApiFetch(API_PATHS.clinics.detail(id));
-  if (!clinicRes.ok) notFound();
+  // Only a missing clinic is "not found"; a 401, 403 or 500 shows the error page
+  if (clinicRes.status === 404) notFound();
+  if (!clinicRes.ok) throw new Error("Could not load clinic");
   const { clinic }: { clinic: ClinicModel } = await clinicRes.json();
 
   return (
