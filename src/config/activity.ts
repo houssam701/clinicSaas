@@ -36,6 +36,7 @@ export const ACTIVITY_ACTIONS = {
   "document.deleted": "records",
   "appointment.deleted": "records",
   "appointment.canceled": "records",
+  "dental_chart.saved": "records",
   // Security
   "password.changed": "security",
   "password.reset": "security",

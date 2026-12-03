@@ -6,6 +6,7 @@ import {
   HiOutlineArrowDownTray,
   HiOutlineArrowTopRightOnSquare,
   HiOutlineCake,
+  HiOutlineSquares2X2,
   HiOutlineCalendarDays,
   HiOutlineDocument,
   HiOutlineDocumentText,
@@ -21,6 +22,7 @@ import { isFileStorageConfigured } from "@/services/storage";
 import { serverApiFetch } from "@/lib/server-api";
 import { API_PATHS, PATHS } from "@/config/path";
 import { loadMyAccess } from "@/lib/access-page";
+import { ClinicType } from "@/types/clinics";
 import { ageFrom, formatDate, patientInitials, patientName } from "@/lib/patient-format";
 import { totalPages } from "@/lib/pagination";
 import { deletePatientAction } from "@/actions/delete-patient";
@@ -121,6 +123,7 @@ export default async function PatientPage({
   const openInv: InvPage = openInvRes.ok ? await openInvRes.json() : {};
 
   const { patient }: { patient: PatientModel } = await patientRes.json();
+  const isDentistry = access!.clinic?.clinic_type === ClinicType.Dentistry;
   // 404 on medical history means nothing has been recorded yet
   const history: MedicalHistoryModel | null = historyRes.ok ? (await historyRes.json()).medicalHistory : null;
   const historyError = !historyRes.ok && historyRes.status !== 404;
@@ -163,8 +166,17 @@ export default async function PatientPage({
               .join(" · ")}
           </p>
         </div>
-        {(can.can_edit || can.can_delete) && (
+        {(isDentistry || can.can_edit || can.can_delete) && (
           <div className="flex items-center gap-2">
+            {isDentistry && (
+              <Link
+                href={PATHS.patients.dentalChart(id)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors"
+              >
+                <HiOutlineSquares2X2 aria-hidden="true" className="h-4 w-4" />
+                Dental chart
+              </Link>
+            )}
             {can.can_edit && (
               <Link
                 href={PATHS.patients.edit(id)}

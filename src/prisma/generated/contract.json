@@ -20,6 +20,14 @@
       "model": "Clinic",
       "namespace": "public"
     },
+    "DentalChart": {
+      "model": "DentalChart",
+      "namespace": "public"
+    },
+    "DentalChartVersion": {
+      "model": "DentalChartVersion",
+      "namespace": "public"
+    },
     "Invoice": {
       "model": "Invoice",
       "namespace": "public"
@@ -594,6 +602,21 @@
                   "namespace": "public"
                 }
               },
+              "dentalCharts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clinic_id"
+                  ]
+                },
+                "to": {
+                  "model": "DentalChart",
+                  "namespace": "public"
+                }
+              },
               "invoices": {
                 "cardinality": "1:N",
                 "on": {
@@ -687,6 +710,273 @@
               },
               "namespaceId": "public",
               "table": "Clinic"
+            }
+          },
+          "DentalChart": {
+            "fields": {
+              "clinic_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "format": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "patient_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_by_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_by_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "clinic": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "clinic_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Clinic",
+                  "namespace": "public"
+                }
+              },
+              "patient": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "patient_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Patient",
+                  "namespace": "public"
+                }
+              },
+              "versions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "chart_id"
+                  ]
+                },
+                "to": {
+                  "model": "DentalChartVersion",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "clinic_id": {
+                  "column": "clinic_id"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "format": {
+                  "column": "format"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "patient_id": {
+                  "column": "patient_id"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                },
+                "updated_by_id": {
+                  "column": "updated_by_id"
+                },
+                "updated_by_name": {
+                  "column": "updated_by_name"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DentalChart"
+            }
+          },
+          "DentalChartVersion": {
+            "fields": {
+              "appointment_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "chart_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "clinic_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "format": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "saved_by_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "saved_by_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "chart": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "chart_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "DentalChart",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "appointment_id": {
+                  "column": "appointment_id"
+                },
+                "chart_id": {
+                  "column": "chart_id"
+                },
+                "clinic_id": {
+                  "column": "clinic_id"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "format": {
+                  "column": "format"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "saved_by_id": {
+                  "column": "saved_by_id"
+                },
+                "saved_by_name": {
+                  "column": "saved_by_name"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DentalChartVersion"
             }
           },
           "Invoice": {
@@ -1095,6 +1385,22 @@
                 },
                 "to": {
                   "model": "Clinic",
+                  "namespace": "public"
+                }
+              },
+              "dentalChart": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "patient_id"
+                  ]
+                },
+                "to": {
+                  "model": "DentalChart",
                   "namespace": "public"
                 }
               },
@@ -2306,6 +2612,203 @@
               },
               "uniques": []
             },
+            "DentalChart": {
+              "columns": {
+                "clinic_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "data": {
+                  "codecId": "pg/json@1",
+                  "nativeType": "json",
+                  "nullable": false
+                },
+                "format": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "patient_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "updated_by_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "updated_by_name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "clinic_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DentalChart"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Clinic"
+                  }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "patient_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DentalChart"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Patient"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "clinic_id"
+                  ],
+                  "name": "DentalChart_clinic_id_idx_4265e318",
+                  "prefix": "DentalChart_clinic_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "patient_id"
+                  ]
+                }
+              ]
+            },
+            "DentalChartVersion": {
+              "columns": {
+                "appointment_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "chart_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "clinic_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "data": {
+                  "codecId": "pg/json@1",
+                  "nativeType": "json",
+                  "nullable": false
+                },
+                "format": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "saved_by_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "saved_by_name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "chart_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DentalChartVersion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DentalChart"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "chart_id",
+                    "created_at"
+                  ],
+                  "name": "DentalChartVersion_chart_id_created_at_idx_23f538bf",
+                  "prefix": "DentalChartVersion_chart_id_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "chart_id"
+                  ],
+                  "name": "DentalChartVersion_chart_id_idx_2fa0a70f",
+                  "prefix": "DentalChartVersion_chart_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Invoice": {
               "checks": [
                 {
@@ -3253,10 +3756,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "edac9bdfaf8c252c4469244e90cf05efed837a840ed04e9cf7d2633a3433107c"
+    "storageHash": "3157cd2a51795f0b8d6b2a104c19f1b68e9db641b82c2d8b1eff30c30ad34250"
   },
   "execution": {
-    "executionHash": "b2c59020f8addeeca5bb17e981f9681a6e9bf3d9d2665da9d6bd77d912d79150",
+    "executionHash": "b74d41e7a571b81cc9a55c043b7143b36130d33b5bed71e0e7ad951be55f2d7c",
     "mutations": {
       "defaults": [
         {
@@ -3375,6 +3878,65 @@
             "column": "updated_at",
             "namespace": "public",
             "table": "Clinic"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "created_at",
+            "namespace": "public",
+            "table": "DentalChart"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "DentalChart"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "updated_at",
+            "namespace": "public",
+            "table": "DentalChart"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "created_at",
+            "namespace": "public",
+            "table": "DentalChartVersion"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "DentalChartVersion"
           }
         },
         {

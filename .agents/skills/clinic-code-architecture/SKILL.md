@@ -269,6 +269,19 @@ existing examples named below instead of inventing a new pattern.
   the server log and never blocks the action. Read through `GET /api/activity` (Admin with "Activity" view,
   own clinic; the SuperAdmin sees every clinic and platform actions).
 
+### Dental chart (dentistry clinics)
+- react-advanced-odontogram (MIT) is pinned and rendered only in `src/components/dental-chart/odontogram-view.tsx`
+  (client-only, one per page, `disablePersistence()`: charts never stay in the browser). Nothing else imports it,
+  so it can be replaced without touching pages.
+- Its CSS is never imported raw: `node scripts/build-odontogram-css.mjs` writes `src/styles/vendor/odontogram.css`
+  without its page-wide rules, plus `src/legal/odontogram-notices.ts` (license text for `/licenses`). Re-run it after
+  upgrading the library, and update `ODONTOGRAM_FORMAT` (`src/config/dental-chart.ts`). BienSync's own adjustments
+  live in `src/styles/odontogram-theme.css`, all scoped to `.biensync-odontogram`.
+- Data: `DentalChart` (one per patient, the library's JSON `{ status, plan }`) and `DentalChartVersion` (a snapshot
+  per save, optionally tied to a visit). Routes under `/api/patients/[id]/dental-chart` use `authorizeDentalChart`
+  (Patients permission + dentistry clinic). Saves send `expected_updated_at`; a different value is a 409, so nobody
+  overwrites someone else's save. Deleting a patient or a clinic removes their charts and history.
+
 ### Scheduled jobs (appointment reminders)
 - A job is an API route under `/api/cron/` (`API_PATHS.cron.*`) that any scheduler calls with
   `Authorization: Bearer <CRON_SECRET>` (compared in constant time; under 32 characters or unset = job off).
