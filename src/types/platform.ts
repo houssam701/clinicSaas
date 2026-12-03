@@ -1,6 +1,7 @@
 import type { ClinicType } from "./clinics";
 import type { UserRole } from "./users";
 import type { SubscriptionState } from "../lib/subscription";
+import type { ClinicHealthState } from "../lib/clinic-health";
 
 /** A clinic on the overview, with how many people and patients it has. */
 export interface OverviewClinic {
@@ -42,4 +43,9 @@ export interface PlatformOverview {
   };
   /** File storage: the bucket's total and clinics at 80% or more of their limit */
   storage: { used_bytes: number; files: number; almost_full: { id: string; name: string; used_bytes: number; limit_mb: number; full: boolean }[] };
+  /** Usage: clinics per state, and paid or on-trial clinics that are not using BienSync (quiet or never used) */
+  usage: {
+    counts: Record<ClinicHealthState, number>;
+    not_using: { id: string; name: string; state: "quiet" | "never_used"; days_since: number | null; subscription: "trial" | "active" }[];
+  };
 }

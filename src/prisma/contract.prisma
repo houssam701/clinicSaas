@@ -79,6 +79,7 @@ model User {
   // deleted outside deleteUser (onDelete: SetNull). Null users are roots: no ceiling above them.
   created_by_id String?
   creator       User?                      @relation(fields: [created_by_id], references: [id], onDelete: SetNull)
+  last_sign_in_at TimestamptzString? // Last successful sign-in (the Usage page: is the clinic using BienSync?)
   created_at    temporal.createdAtString()
   updated_at    temporal.updatedAtString()
 
