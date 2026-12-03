@@ -5,7 +5,7 @@ import {
   CreateAppointmentSchema,
   ListAppointmentsQuerySchema,
 } from "@/types/appointments";
-import { authenticate, canAccessClinic, checkModulePermission } from "@/services";
+import { authenticateForModule, canAccessClinic } from "@/services";
 
 /**
  * GET /api/appointments
@@ -13,10 +13,10 @@ import { authenticate, canAccessClinic, checkModulePermission } from "@/services
  * Lists appointments with pagination and optional filters.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_view on "Appointments"
  *   - SuperAdmin: can filter by ?clinic_id; otherwise sees all clinics
  *   - Admin:      always auto-scoped to their own clinic
- *   - Staff:      auto-scoped to their clinic; requires can_view on "Appointments" (Admin too)
+ *   - Staff:      auto-scoped to their clinic
  *
  * Query Params:
  *   page?:       number  (min 1, default 1)
@@ -36,20 +36,10 @@ import { authenticate, canAccessClinic, checkModulePermission } from "@/services
  */
 export async function GET(request: NextRequest) {
   // 1. Auth – all three roles can attempt a list
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Appointments", "can_view");
   if (error) return error;
 
   const caller = session.user;
-
-  // 2. Admin/Staff: check module permission (only the SuperAdmin bypasses it)
-  if (caller.role !== UserRole.SuperAdmin) {
-    const permError = await checkModulePermission(caller.id, "Appointments", "can_view");
-    if (permError) return permError;
-  }
 
   // 3. Parse & validate query params
   const sp = request.nextUrl.searchParams;
@@ -116,8 +106,8 @@ export async function GET(request: NextRequest) {
  * Auth:          Required
  * Authorization:
  *   - SuperAdmin: always allowed
- *   - Admin:      always allowed; clinic_id in body must match their own clinic
- *   - Staff:      requires can_create on "Appointments"; clinic_id auto-set to their own clinic
+ *   - Admin:      clinic_id in body must match their own clinic
+ *   - Staff:      clinic_id auto-set to their own clinic
  *
  * Body: CreateAppointmentSchema fields
  *
@@ -130,20 +120,10 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   // 1. Auth – all three roles can attempt to create
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Appointments", "can_create");
   if (error) return error;
 
   const caller = session.user;
-
-  // 2. Admin/Staff: check module permission before touching the body
-  if (caller.role !== UserRole.SuperAdmin) {
-    const permError = await checkModulePermission(caller.id, "Appointments", "can_create");
-    if (permError) return permError;
-  }
 
   // 3. Parse body
   let body: unknown;

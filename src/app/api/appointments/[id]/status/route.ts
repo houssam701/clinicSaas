@@ -1,13 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AppointmentRepository } from "@/repository/appointment-repository";
-import { UserRole } from "@/types/users";
 import { AppointmentStatus, AppointmentStatusUpdateSchema } from "@/types/appointments";
-import {
-  UUID_REGEX,
-  authenticate,
-  canAccessClinic,
-  checkModulePermission,
-} from "@/services";
+import { authenticateForModule, UUID_REGEX, canAccessClinic } from "@/services";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -27,9 +21,8 @@ const TERMINAL_STATUSES = new Set<AppointmentStatus>([
  * (e.g., mark as Completed, Canceled, or NoShow).
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_edit on "Appointments"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_edit on "Appointments"
  *
  * Body:
  *   status: "Scheduled" | "Completed" | "Canceled" | "NoShow"
@@ -48,20 +41,10 @@ const TERMINAL_STATUSES = new Set<AppointmentStatus>([
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
   // All three roles can attempt a status update
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Appointments", "can_edit");
   if (error) return error;
 
   const caller = session.user;
-
-  // Admin/Staff: require can_edit permission on "Appointments"
-  if (caller.role !== UserRole.SuperAdmin) {
-    const permError = await checkModulePermission(caller.id, "Appointments", "can_edit");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
