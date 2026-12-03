@@ -11,6 +11,7 @@ import {
   fullGrid,
   gridFromRows,
   intersect,
+  gridVersion,
   normalizeForRole,
   rowsFromGrid,
   sameGrid,
@@ -95,7 +96,7 @@ export async function isBelow(ancestorId: string, userId: string): Promise<boole
 
 export type AccessChangeResult =
   | { ok: true; grid: PermissionGrid }
-  | { ok: false; status: 400 | 403; error: string };
+  | { ok: false; status: 400 | 403 | 409; error: string };
 
 /**
  * The only way to change someone's access. Checks that the caller may edit the
@@ -106,7 +107,9 @@ export type AccessChangeResult =
 export async function applyAccessChange(
   caller: Who & { clinic_id?: string | null },
   target: Who & { clinic_id: string | null },
-  requested: PermissionGrid
+  requested: PermissionGrid,
+  /** gridVersion of the access the caller's form loaded; omitted by callers without a form */
+  expectedVersion?: string
 ): Promise<AccessChangeResult> {
   const denied = await checkTeamAccess(caller, target, "can_edit");
   if (denied) return { ok: false, status: 403, error: denied };
@@ -116,10 +119,15 @@ export async function applyAccessChange(
   }
 
   const grid = normalizeForRole(requested, target.role);
+  const current = await getGrid(target);
+  if (expectedVersion !== undefined && expectedVersion !== gridVersion(current)) {
+    return { ok: false, status: 409, error: "Someone else changed this access. Reload the page to see the latest." };
+  }
+
   if (caller.role !== UserRole.SuperAdmin) {
     // Only what is newly added must be within the caller's access; access the target
     // already holds (e.g. granted by the SuperAdmin) can be kept or removed
-    const [callerGrid, current] = await Promise.all([getGrid(caller), getGrid(target)]);
+    const callerGrid = await getGrid(caller);
     const over = exceeding(grid, unite(callerGrid, current));
     if (over.length > 0) {
       return { ok: false, status: 403, error: `You cannot grant access you do not have: ${over.join(", ")}.` };

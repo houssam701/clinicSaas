@@ -95,3 +95,13 @@ export const modulesForRole = (role: UserRole | string): readonly PermissionModu
 /** The management module that governs a target user: "Admins" for Admins, "Staff" for Staff. */
 export const teamModuleFor = (role: UserRole | string): PermissionModule =>
   role === UserRole.Admin ? "Admins" : "Staff";
+
+/**
+ * A short fingerprint of a grid, e.g. "1100.1000.0000…" (one group per module,
+ * one digit per action). The access form sends the one it loaded; the API
+ * refuses the save (409) when the stored grid no longer matches, so two people
+ * editing the same user cannot silently overwrite each other.
+ */
+export function gridVersion(grid: PermissionGrid): string {
+  return PERMISSION_MODULES.map((m) => PERMISSION_ACTIONS.map((a) => (grid[m][a] ? "1" : "0")).join("")).join(".");
+}
