@@ -3,6 +3,7 @@ import {
   HiOutlineBuildingOffice2,
   HiOutlineCalendarDays,
   HiOutlineChartBar,
+  HiOutlineClipboardDocumentList,
   HiOutlineCog6Tooth,
   HiOutlineSquares2X2,
   HiOutlineUserCircle,
@@ -22,6 +23,7 @@ const NAV_ICONS: Record<NavIconName, IconType> = {
   clinics: HiOutlineBuildingOffice2,
   team: HiOutlineUserGroup,
   settings: HiOutlineCog6Tooth,
+  activity: HiOutlineClipboardDocumentList,
   account: HiOutlineUserCircle,
 };
 

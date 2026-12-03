@@ -4,6 +4,11 @@ import { NextRequest } from "next/server";
 // The routes are tested without a database or a real login:
 // auth() and the repositories are replaced by mocks we control per test.
 vi.mock("../../src/lib/auth", () => ({ auth: vi.fn() }));
+// The activity log writes to the database; tests only check the response
+vi.mock("../../src/services/activity", async (original) => ({
+  ...(await original<typeof import("../../src/services/activity")>()),
+  recordActivity: vi.fn(),
+}));
 vi.mock("../../src/repository/user-repository", () => ({
   UserRepository: {
     findById:          vi.fn(),
@@ -20,7 +25,7 @@ vi.mock("../../src/repository/user-repository", () => ({
   },
 }));
 vi.mock("../../src/repository/clinic-repository", () => ({
-  ClinicRepository: { exists: vi.fn() },
+  ClinicRepository: { exists: vi.fn(), findById: vi.fn() },
 }));
 // Only the permission table is mocked; the real rules in services/access.ts run.
 vi.mock("../../src/repository/permission-repository", () => ({

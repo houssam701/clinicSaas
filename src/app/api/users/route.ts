@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, nameOf, recordActivity } from "@/services/activity";
 import { hashPassword } from "@/lib/password";
 import { auth } from "../../../lib/auth";
 import { UserRepository } from "../../../repository/user-repository";
@@ -216,6 +217,13 @@ export async function POST(request: NextRequest) {
   if (newUser.role === UserRole.Admin) {
     await saveGrid(newUser, fullGrid());
   }
+
+  await recordActivity(actorFrom(session), {
+    clinicId: newUser.clinic_id,
+    action: "user.created",
+    target: { type: "user", id: newUser.id },
+    summary: `Added ${newUser.role} ${nameOf(newUser)} (${newUser.email})`,
+  });
 
   return NextResponse.json({ user: newUser }, { status: 201 });
 }

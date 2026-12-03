@@ -28,6 +28,12 @@ export const platformNavigationConfig: NavigationConfig = {
       href: PATHS.platform.users.list(),
       icon: "team",
     },
+    {
+      id: "platform-activity",
+      label: "Activity",
+      href: PATHS.platform.activity(),
+      icon: "activity",
+    },
   ],
   bottomNav: [
     {

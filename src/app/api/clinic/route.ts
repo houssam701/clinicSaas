@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, clinicChanges, recordActivity } from "@/services/activity";
 import { ClinicRepository } from "@/repository/clinic-repository";
 import { ClinicSettingsSchema } from "@/types/clinics";
 import { UserRole } from "@/types/users";
@@ -85,7 +86,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 400 });
   }
 
-  if (!(await ClinicRepository.findById(own.clinicId))) {
+  const before = await ClinicRepository.findById(own.clinicId);
+  if (!before) {
     return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
   }
   if (parsed.data.name) {
@@ -105,5 +107,14 @@ export async function PATCH(request: NextRequest) {
     reminders_enabled: parsed.data.reminders_enabled,
     reminder_days_before: parsed.data.reminder_days_before,
   });
+  const changes = clinic ? clinicChanges(before, clinic) : [];
+  if (changes.length > 0) {
+    await recordActivity(actorFrom(session), {
+      clinicId: own.clinicId,
+      action: "clinic.updated",
+      target: { type: "clinic", id: own.clinicId },
+      summary: `Changed the clinic settings: ${changes.join(", ")}`,
+    });
+  }
   return NextResponse.json({ message: "Clinic updated", clinic }, { status: 200 });
 }

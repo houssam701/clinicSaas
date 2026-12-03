@@ -63,15 +63,22 @@ export class ReminderRepository {
    * For the unsubscribe page: the patient's clinic name and whether they still
    * get reminders. Null for an unknown or deleted patient.
    */
-  static async unsubscribeTarget(patientId: string): Promise<{ clinicName: string; subscribed: boolean } | null> {
+  static async unsubscribeTarget(
+    patientId: string
+  ): Promise<{ clinicName: string; clinicId: string; patientName: string; subscribed: boolean } | null> {
     const patient = await db.orm.public.Patient
-      .select("email_reminders")
+      .select("email_reminders", "clinic_id", "first_name", "last_name")
       .where((p) => p.deleted_at.isNull())
       .include("clinic", (c) => c.select("name"))
       .first({ id: patientId });
     if (!patient) return null;
     const { clinic } = patient as unknown as { clinic: { name: string } | null };
-    return { clinicName: clinic?.name ?? "the clinic", subscribed: patient.email_reminders };
+    return {
+      clinicName: clinic?.name ?? "the clinic",
+      clinicId: patient.clinic_id,
+      patientName: `${patient.first_name} ${patient.last_name}`,
+      subscribed: patient.email_reminders,
+    };
   }
 
   /** Stops reminder emails for a patient (they opted out). */

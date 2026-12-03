@@ -17,6 +17,8 @@ export const PERMISSION_MODULES = [
   "Reports",
   // The clinic itself: name, time zone, currency (View / Edit)
   "Settings",
+  // The activity log: who did what (View only)
+  "Activity",
   // Management: who may see, add, edit (incl. their access) and remove team members
   "Staff",
   "Admins",
@@ -25,7 +27,7 @@ export const PERMISSION_MODULES = [
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
 
 /** Admin-only modules (managing people, and the clinic's own settings). Never Staff. */
-export const MANAGEMENT_MODULES: readonly PermissionModule[] = ["Settings", "Staff", "Admins"];
+export const MANAGEMENT_MODULES: readonly PermissionModule[] = ["Settings", "Activity", "Staff", "Admins"];
 
 export const PERMISSION_ACTIONS = ["can_view", "can_create", "can_edit", "can_delete"] as const;
 
@@ -79,6 +81,11 @@ export const PERMISSION_MODULE_INFO: Record<PermissionModule, PermissionModuleIn
     description: "The clinic's name, time zone and currency",
     enforced: true,
     actions: ["can_view", "can_edit"],
+  },
+  Activity: {
+    description: "The activity log: money, access, settings, deletions and security events",
+    enforced: true,
+    actions: ["can_view"],
   },
   Staff: { description: "See, add, edit and remove staff, and set their access", enforced: true },
   Admins: { description: "See, add, edit and remove other admins, and set their access", enforced: true },

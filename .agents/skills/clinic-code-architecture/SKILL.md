@@ -257,6 +257,18 @@ existing examples named below instead of inventing a new pattern.
 - Email content lives in `src/emails/<name>.ts` (returns `{ subject, html, text }`): inline styles, a table
   layout, a plain-text version, and every interpolated value HTML-escaped. Never log links that grant access.
 
+### Activity log (audit trail)
+- Sensitive actions are recorded with `recordActivity(actor, { clinicId, action, target, summary })`
+  (`src/services/activity.ts`) in the API route, after the change succeeded. New kinds of action go in
+  `ACTIVITY_ACTIONS` (`src/config/activity.ts`) first. Logged today: money (treatments, payments), people and
+  access (users, roles, permissions via `applyAccessChange`), clinic settings, deletions (patients, documents,
+  appointments) and cancellations, and security (password changed or reset, reminder unsubscribes).
+- `summary` is one readable sentence of what changed (before → after), never medical details or secrets
+  (a password set by someone else is noted, never shown). The actor's name is stored as it was then.
+- The log is append-only: no update or delete exists in the app or the API. A logging failure is reported to
+  the server log and never blocks the action. Read through `GET /api/activity` (Admin with "Activity" view,
+  own clinic; the SuperAdmin sees every clinic and platform actions).
+
 ### Scheduled jobs (appointment reminders)
 - A job is an API route under `/api/cron/` (`API_PATHS.cron.*`) that any scheduler calls with
   `Authorization: Bearer <CRON_SECRET>` (compared in constant time; under 32 characters or unset = job off).

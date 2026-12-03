@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'90c2d700b528d143a491bba9e5064cff97ab682e6bc775d71f06c3918374d515'>;
+  StorageHashBase<'edac9bdfaf8c252c4469244e90cf05efed837a840ed04e9cf7d2633a3433107c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'91b5587bf051f58028874d58398f90f58383c812bc3145c06d8f4bd617aa1e66'>;
+  ExecutionHashBase<'b2c59020f8addeeca5bb17e981f9681a6e9bf3d9d2665da9d6bd77d912d79150'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -250,6 +250,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
+    readonly ActivityLog: {
+      readonly action: CodecTypes['pg/text@1']['output'];
+      readonly actor_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly actor_name: CodecTypes['pg/text@1']['output'];
+      readonly actor_role: CodecTypes['pg/text@1']['output'] | null;
+      readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly summary: CodecTypes['pg/text@1']['output'];
+      readonly target_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly target_type: CodecTypes['pg/text@1']['output'];
+    };
     readonly Appointment: {
       readonly clinic_id: CodecTypes['pg/text@1']['output'];
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -375,6 +387,18 @@ export type FieldOutputTypes = {
 };
 export type FieldInputTypes = {
   readonly public: {
+    readonly ActivityLog: {
+      readonly action: CodecTypes['pg/text@1']['input'];
+      readonly actor_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly actor_name: CodecTypes['pg/text@1']['input'];
+      readonly actor_role: CodecTypes['pg/text@1']['input'] | null;
+      readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly summary: CodecTypes['pg/text@1']['input'];
+      readonly target_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly target_type: CodecTypes['pg/text@1']['input'];
+    };
     readonly Appointment: {
       readonly clinic_id: CodecTypes['pg/text@1']['input'];
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -500,6 +524,18 @@ export type FieldInputTypes = {
 };
 export type StorageColumnTypes = {
   readonly public: {
+    readonly ActivityLog: {
+      readonly action: CodecTypes['pg/text@1']['output'];
+      readonly actor_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly actor_name: CodecTypes['pg/text@1']['output'];
+      readonly actor_role: CodecTypes['pg/text@1']['output'] | null;
+      readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly summary: CodecTypes['pg/text@1']['output'];
+      readonly target_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly target_type: CodecTypes['pg/text@1']['output'];
+    };
     readonly Appointment: {
       readonly clinic_id: CodecTypes['pg/text@1']['output'];
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -625,6 +661,18 @@ export type StorageColumnTypes = {
 };
 export type StorageColumnInputTypes = {
   readonly public: {
+    readonly ActivityLog: {
+      readonly action: CodecTypes['pg/text@1']['input'];
+      readonly actor_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly actor_name: CodecTypes['pg/text@1']['input'];
+      readonly actor_role: CodecTypes['pg/text@1']['input'] | null;
+      readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly summary: CodecTypes['pg/text@1']['input'];
+      readonly target_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly target_type: CodecTypes['pg/text@1']['input'];
+    };
     readonly Appointment: {
       readonly clinic_id: CodecTypes['pg/text@1']['input'];
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -750,6 +798,19 @@ export type StorageColumnInputTypes = {
 };
 
 export namespace Models {
+  export type public_ActivityLog = {
+    action: CodecTypes['pg/text@1']['output'];
+    actor_id: CodecTypes['pg/text@1']['output'] | null;
+    actor_name: CodecTypes['pg/text@1']['output'];
+    actor_role: CodecTypes['pg/text@1']['output'] | null;
+    clinic_id: CodecTypes['pg/text@1']['output'] | null;
+    created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    summary: CodecTypes['pg/text@1']['output'];
+    target_id: CodecTypes['pg/text@1']['output'] | null;
+    target_type: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Appointment = {
     clinic_id: CodecTypes['pg/text@1']['output'];
     created_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -919,6 +980,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    ActivityLog: Models.public_ActivityLog;
     Appointment: Models.public_Appointment;
     AuthAttempt: Models.public_AuthAttempt;
     Clinic: Models.public_Clinic;
@@ -951,6 +1013,77 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly ActivityLog: {
+              columns: {
+                readonly action: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly actor_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly actor_name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly actor_role: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly clinic_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly summary: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly target_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly target_type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ActivityLog_clinic_id_created_at_idx_6a26d4c8';
+                  readonly prefix: 'ActivityLog_clinic_id_created_at_idx';
+                  readonly columns: readonly ['clinic_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ActivityLog_created_at_idx_225d8c0f';
+                  readonly prefix: 'ActivityLog_created_at_idx';
+                  readonly columns: readonly ['created_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly Appointment: {
               columns: {
                 readonly clinic_id: {
@@ -1948,6 +2081,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly ActivityLog: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ActivityLog';
+    };
     readonly Appointment: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Appointment';
@@ -1982,6 +2119,70 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly ActivityLog: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly actor_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly actor_name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly actor_role: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clinic_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly summary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly target_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly target_type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ActivityLog';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly actor_id: { readonly column: 'actor_id' };
+                readonly actor_name: { readonly column: 'actor_name' };
+                readonly actor_role: { readonly column: 'actor_role' };
+                readonly clinic_id: { readonly column: 'clinic_id' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly summary: { readonly column: 'summary' };
+                readonly target_id: { readonly column: 'target_id' };
+                readonly target_type: { readonly column: 'target_type' };
+              };
+            };
+          };
           readonly Appointment: {
             readonly fields: {
               readonly clinic_id: {
@@ -3106,6 +3307,22 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'created_at';
+            readonly namespace: 'public';
+            readonly table: 'ActivityLog';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'id';
+            readonly namespace: 'public';
+            readonly table: 'ActivityLog';
+          };
+        },
         {
           readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {

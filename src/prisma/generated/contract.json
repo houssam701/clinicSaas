@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "ActivityLog": {
+      "model": "ActivityLog",
+      "namespace": "public"
+    },
     "Appointment": {
       "model": "Appointment",
       "namespace": "public"
@@ -144,6 +148,117 @@
           }
         },
         "models": {
+          "ActivityLog": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actor_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actor_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actor_role": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "clinic_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "summary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "target_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "target_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actor_id": {
+                  "column": "actor_id"
+                },
+                "actor_name": {
+                  "column": "actor_name"
+                },
+                "actor_role": {
+                  "column": "actor_role"
+                },
+                "clinic_id": {
+                  "column": "clinic_id"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "summary": {
+                  "column": "summary"
+                },
+                "target_id": {
+                  "column": "target_id"
+                },
+                "target_type": {
+                  "column": "target_type"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ActivityLog"
+            }
+          },
           "Appointment": {
             "fields": {
               "clinic_id": {
@@ -1794,6 +1909,86 @@
       "public": {
         "entries": {
           "table": {
+            "ActivityLog": {
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "actor_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "actor_name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "actor_role": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "clinic_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "summary": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "target_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "target_type": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "clinic_id",
+                    "created_at"
+                  ],
+                  "name": "ActivityLog_clinic_id_created_at_idx_6a26d4c8",
+                  "prefix": "ActivityLog_clinic_id_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "created_at"
+                  ],
+                  "name": "ActivityLog_created_at_idx_225d8c0f",
+                  "prefix": "ActivityLog_created_at_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Appointment": {
               "checks": [
                 {
@@ -3058,12 +3253,34 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "90c2d700b528d143a491bba9e5064cff97ab682e6bc775d71f06c3918374d515"
+    "storageHash": "edac9bdfaf8c252c4469244e90cf05efed837a840ed04e9cf7d2633a3433107c"
   },
   "execution": {
-    "executionHash": "91b5587bf051f58028874d58398f90f58383c812bc3145c06d8f4bd617aa1e66",
+    "executionHash": "b2c59020f8addeeca5bb17e981f9681a6e9bf3d9d2665da9d6bd77d912d79150",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "created_at",
+            "namespace": "public",
+            "table": "ActivityLog"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "ActivityLog"
+          }
+        },
         {
           "onCreate": {
             "id": "timestampNow",

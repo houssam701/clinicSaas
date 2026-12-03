@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PATIENT_LINK_ACTOR, recordActivity } from "@/services/activity";
 import { ReminderRepository } from "@/repository/reminder-repository";
 import { isValidUnsubscribe } from "@/services/reminder-unsubscribe";
 
@@ -52,7 +53,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const { p, s } = await readLink(request);
   if (!isValidUnsubscribe(p, s)) return NextResponse.json(NOT_FOUND, { status: 404 });
-  if (!(await ReminderRepository.unsubscribeTarget(p))) return NextResponse.json(NOT_FOUND, { status: 404 });
+  const target = await ReminderRepository.unsubscribeTarget(p);
+  if (!target) return NextResponse.json(NOT_FOUND, { status: 404 });
   await ReminderRepository.optOut(p);
+  if (target.subscribed) {
+    await recordActivity(PATIENT_LINK_ACTOR, {
+      clinicId: target.clinicId,
+      action: "reminders.unsubscribed",
+      target: { type: "patient", id: p },
+      summary: `${target.patientName} stopped appointment reminder emails from the link in a reminder`,
+    });
+  }
   return NextResponse.json({ unsubscribed: true }, { headers: { "Cache-Control": "no-store" } });
 }

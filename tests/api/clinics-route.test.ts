@@ -2,6 +2,13 @@ import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("../../src/lib/auth", () => ({ auth: vi.fn() }));
+// The activity log writes to the database; tests only check the response
+vi.mock("../../src/services/activity", async (original) => ({
+  ...(await original<typeof import("../../src/services/activity")>()),
+  recordActivity: vi.fn(),
+}));
+// Deleting a clinic also deletes its stored files; no bucket in tests
+vi.mock("../../src/services/storage", () => ({ deleteStoredFoldersQuietly: vi.fn().mockResolvedValue(0) }));
 vi.mock("../../src/repository/clinic-repository", () => ({
   ClinicRepository: {
     findById:            vi.fn(),

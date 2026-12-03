@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, nameOf, recordActivity } from "@/services/activity";
 import { PatientRepository } from "../../../../../../repository/patient-repository";
 import { PatientDocumentRepository } from "../../../../../../repository/patient-repository";
 import { UpdatePatientDocumentSchema } from "../../../../../../types/patients";
@@ -170,6 +171,13 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   }
 
   await PatientDocumentRepository.delete(documentId);
+  const owner = await PatientRepository.findById(id);
+  await recordActivity(actorFrom(session!), {
+    clinicId: owner?.clinic_id ?? session!.user.clinic_id ?? null,
+    action: "document.deleted",
+    target: { type: "document", id: documentId },
+    summary: `Deleted document “${document.name}” from ${nameOf(owner)}'s file`,
+  });
 
   // Remove an uploaded file from storage too. The record is already gone, so a
   // storage failure only leaves an unreachable file behind; it is logged, not returned.

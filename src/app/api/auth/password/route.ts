@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, recordActivity } from "@/services/activity";
 import { authenticate } from "@/services";
 import { UserRepository } from "@/repository/user-repository";
 import { ChangePasswordSchema, UserRole } from "@/types/users";
@@ -62,5 +63,11 @@ export async function POST(request: NextRequest) {
 
   await UserRepository.updateUser(user.id, { password_hash: await hashPassword(parsed.data.new_password) });
   await clearFailures(key);
+  await recordActivity(actorFrom(session), {
+    clinicId: session.user.clinic_id ?? null,
+    action: "password.changed",
+    target: { type: "user", id: user.id },
+    summary: "Changed their own password (their other devices were signed out)",
+  });
   return NextResponse.json({ message: "Password changed" }, { status: 200 });
 }

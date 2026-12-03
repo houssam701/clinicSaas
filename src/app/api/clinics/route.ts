@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, recordActivity } from "@/services/activity";
 import { auth } from "../../../lib/auth";
 import { ClinicRepository } from "../../../repository/clinic-repository";
 import { isUniqueViolation } from "../../../lib/db-errors";
@@ -125,16 +126,24 @@ export async function POST(request: NextRequest) {
 
   // 6. Persist via repository. Two requests at once (a double click) can both pass
   //    the check above; the unique index on lower(name) then rejects the second.
+  let clinic;
   try {
-    const clinic = await ClinicRepository.createClinic(parsed.data);
-    return NextResponse.json(
-      { message: "Clinic created successfully", clinic },
-      { status: 201 }
-    );
+    clinic = await ClinicRepository.createClinic(parsed.data);
   } catch (error) {
     if (isUniqueViolation(error)) return nameTaken();
     throw error;
   }
+  await recordActivity(actorFrom(session), {
+    clinicId: null,
+    action: "clinic.created",
+    target: { type: "clinic", id: clinic.id },
+    summary: `Created clinic “${clinic.name}” (${clinic.clinic_type})`,
+  });
+
+  return NextResponse.json(
+    { message: "Clinic created successfully", clinic },
+    { status: 201 }
+  );
 }
 
 /** 409 for a name another clinic already uses (case-insensitive). */

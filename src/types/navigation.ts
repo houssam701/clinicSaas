@@ -8,6 +8,7 @@ export type NavIconName =
   | "reports"
   | "clinics"
   | "settings"
+  | "activity"
   | "account"
   | "team";
 

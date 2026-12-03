@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, clinicChanges, recordActivity } from "@/services/activity";
 import { auth } from "../../../../lib/auth";
 import { ClinicRepository } from "../../../../repository/clinic-repository";
 import { isUniqueViolation } from "../../../../lib/db-errors";
@@ -136,21 +137,32 @@ export async function PATCH(
   }
 
   // 7. Update clinic (the unique index catches a name taken since the check above)
+  let updatedClinic;
   try {
-    const updatedClinic = await ClinicRepository.updateClinic(id, {
+    updatedClinic = await ClinicRepository.updateClinic(id, {
       name: parsed.data.name,
       clinic_type: parsed.data.clinic_type,
       timezone: parsed.data.timezone,
       currency: parsed.data.currency,
     });
-    return NextResponse.json(
-      { message: "Clinic updated successfully", clinic: updatedClinic },
-      { status: 200 }
-    );
   } catch (error) {
     if (isUniqueViolation(error)) return nameTaken();
     throw error;
   }
+  const changes = updatedClinic ? clinicChanges(existingClinic, updatedClinic) : [];
+  if (changes.length > 0) {
+    await recordActivity(actorFrom(session), {
+      clinicId: id,
+      action: "clinic.updated",
+      target: { type: "clinic", id },
+      summary: `Changed clinic “${existingClinic.name}” (from the platform): ${changes.join(", ")}`,
+    });
+  }
+
+  return NextResponse.json(
+    { message: "Clinic updated successfully", clinic: updatedClinic },
+    { status: 200 }
+  );
 }
 
 /** 409 for a name another clinic already uses (case-insensitive). */
@@ -226,6 +238,12 @@ export async function DELETE(
 
   // 6. Delete clinic transactionally
   await ClinicRepository.deleteClinic(id);
+  await recordActivity(actorFrom(session), {
+    clinicId: null,
+    action: "clinic.deleted",
+    target: { type: "clinic", id },
+    summary: `Deleted clinic “${existingClinic.name}” and everything in it`,
+  });
 
   return new NextResponse(null, { status: 204 });
 }

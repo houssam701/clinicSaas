@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, moneyText, recordActivity, treatmentText } from "@/services/activity";
 import { InvoiceRepository } from "@/repository/invoice-repository";
 import { UpdateInvoiceSchema } from "@/types/invoices";
 import { authorizeInvoice, invoiceFieldError } from "@/services/invoice-rules";
@@ -50,7 +51,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const { error } = await authorizeInvoice(id, "can_edit");
+  const { session, invoice: before, error } = await authorizeInvoice(id, "can_edit");
   if (error) return error;
 
   let body: unknown;
@@ -69,6 +70,22 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   if ("refused" in result) {
     if (result.refused.reason === "not_found") return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     return invoiceFieldError("total_amount", `The total cannot be less than what is already paid (${result.refused.balance}).`);
+  }
+  // What changed, in words
+  const after = result.invoice;
+  const changes: string[] = [];
+  if ((after.title ?? "") !== (before.title ?? "")) changes.push(`renamed to “${after.title ?? "Treatment"}”`);
+  if (after.total_amount !== before.total_amount) {
+    changes.push(`total ${await moneyText(before.clinic_id, before.total_amount)} → ${await moneyText(before.clinic_id, after.total_amount)}`);
+  }
+  if ((after.due_date ?? null) !== (before.due_date ?? null)) changes.push(after.due_date ? `due date ${after.due_date.slice(0, 10)}` : "due date removed");
+  if (changes.length > 0) {
+    await recordActivity(actorFrom(session), {
+      clinicId: before.clinic_id,
+      action: "invoice.updated",
+      target: { type: "invoice", id },
+      summary: `Edited treatment ${treatmentText(before)}: ${changes.join(", ")}`,
+    });
   }
   return NextResponse.json({ invoice: result.invoice }, { status: 200 });
 }
@@ -91,9 +108,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  */
 export async function DELETE(_request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const { error } = await authorizeInvoice(id, "can_delete");
+  const { session, invoice, error } = await authorizeInvoice(id, "can_delete");
   if (error) return error;
 
   await InvoiceRepository.softDelete(id);
+  await recordActivity(actorFrom(session), {
+    clinicId: invoice.clinic_id,
+    action: "invoice.deleted",
+    target: { type: "invoice", id },
+    summary: `Deleted treatment ${treatmentText(invoice)} (total ${await moneyText(invoice.clinic_id, invoice.total_amount)}, paid ${await moneyText(invoice.clinic_id, invoice.paid_amount)})`,
+  });
   return new NextResponse(null, { status: 204 });
 }
