@@ -23,8 +23,9 @@ export type AccessPageData = {
 };
 
 /**
- * The signed-in user, their clinic (null for the SuperAdmin) and what they can
- * do (everything for the SuperAdmin), from one GET /api/auth/me call. Null when
+ * The signed-in user, their clinic (null for the SuperAdmin; its clinic_type
+ * tells a page which clinic-specific fields apply) and what they can do
+ * (everything for the SuperAdmin), from one GET /api/auth/me call. Null when
  * it cannot be loaded: signed out, a server error, or the API unreachable.
  *
  * Wrapped in React's cache(), so the layout and the page share one result per

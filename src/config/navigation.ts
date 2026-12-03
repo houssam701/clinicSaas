@@ -1,6 +1,6 @@
 import type { NavigationConfig, NavItem } from "@/types/navigation";
-import { PATHS } from "@/config/path";
 import type { PermissionGrid } from "@/config/permissions";
+import { PATHS } from "@/config/path";
 
 export const navigationConfig: NavigationConfig = {
   brand: {
@@ -34,7 +34,7 @@ export const navigationConfig: NavigationConfig = {
     {
       id: "patients",
       label: "Patients",
-      href: PATHS.patients,
+      href: PATHS.patients.list(),
       icon: "patients",
       module: "Patients",
     },

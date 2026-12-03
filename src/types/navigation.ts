@@ -23,14 +23,14 @@ export interface NavBadge {
 
 export interface NavItem {
   id: string;
+  /** Shown only to users who can view this module (the SuperAdmin sees everything) */
+  module?: PermissionModule;
   label: string;
   href: string;
   icon: NavIconName;
   badge?: NavBadge;
   exact?: boolean;
   disabled?: boolean;
-  /** Shown only when the user has can_view on this module (see clinicNavigationFor) */
-  module?: PermissionModule;
 }
 
 export interface EmergencyActionConfig {

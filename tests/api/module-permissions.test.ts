@@ -9,7 +9,7 @@ vi.mock("../../src/repository/permission-repository", () => ({
   PermissionRepository: { findByUserAndModule: vi.fn() },
 }));
 vi.mock("../../src/repository/patient-repository", () => ({
-  PatientRepository: { findAll: vi.fn(), findById: vi.fn() },
+  PatientRepository: { findPage: vi.fn(), findById: vi.fn() },
 }));
 vi.mock("../../src/repository/appointment-repository", () => ({
   AppointmentRepository: { findAll: vi.fn() },
@@ -54,7 +54,7 @@ const get = (path: string) => new NextRequest(`http://localhost${path}`);
 beforeEach(() => {
   vi.resetAllMocks();
   const emptyPage = { data: [], total: 0 };
-  vi.mocked(PatientRepository.findAll).mockResolvedValue(emptyPage as never);
+  vi.mocked(PatientRepository.findPage).mockResolvedValue(emptyPage as never);
   vi.mocked(AppointmentRepository.findAll).mockResolvedValue(emptyPage as never);
   vi.mocked(InvoiceRepository.findAll).mockResolvedValue(emptyPage as never);
 });
@@ -121,6 +121,6 @@ describe("Staff lists stay inside their clinic", () => {
     signInAs(STAFF_A);
     grant("Patients", ["can_view"]);
     await listPatients(get(`/api/patients?clinic_id=${CLINIC_B}`));
-    expect(PatientRepository.findAll).toHaveBeenCalledWith(expect.objectContaining({ clinic_id: CLINIC_A }));
+    expect(PatientRepository.findPage).toHaveBeenCalledWith(expect.objectContaining({ clinic_id: CLINIC_A }));
   });
 });
