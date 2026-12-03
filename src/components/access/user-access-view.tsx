@@ -26,14 +26,14 @@ export function UserAccessView({ data, backHref, backLabel }: UserAccessViewProp
     return (
       <div className="max-w-4xl space-y-6">
         <BackLink href={backHref}>{backLabel}</BackLink>
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
           Could not load this user&apos;s permissions. Please refresh the page.
         </p>
       </div>
     );
   }
 
-  const { user, grid, ceiling, unknownModules } = data;
+  const { user, grid, ceiling, unknownModules, version } = data;
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -46,7 +46,7 @@ export function UserAccessView({ data, backHref, backLabel }: UserAccessViewProp
       </div>
 
       {unknownModules.length > 0 && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+        <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
           Some saved permissions use unknown module names ({unknownModules.join(", ")}) and are ignored.
           Your next save removes them.
         </p>
@@ -57,6 +57,7 @@ export function UserAccessView({ data, backHref, backLabel }: UserAccessViewProp
         initialGrid={grid}
         modules={modulesForRole(user.role)}
         ceiling={ceiling}
+        version={version}
       />
     </div>
   );

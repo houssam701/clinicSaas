@@ -5,6 +5,7 @@ import { PermissionRepository } from "../../../../../repository/permission-repos
 import { UserRole } from "../../../../../types/users";
 import {
   BulkReplacePermissionsSchema,
+  ExpectedVersionSchema,
   CreatePermissionSchema,
 } from "../../../../../types/permissions";
 import { UUID_REGEX } from "../../../../../services/api-guard";
@@ -101,7 +102,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  *     can_create?: boolean (default: false)
  *     can_edit?:   boolean (default: false)
  *     can_delete?: boolean (default: false)
- *   OR { permissions: [...] }
+ *   OR { permissions: [...], expected_version?: string }
+ *   expected_version: gridVersion of the access the form loaded (src/lib/permission-grid.ts)
  *
  * Responses:
  *   200  { message: string, permissions: UserPermissionModel[] }
@@ -109,6 +111,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  *   401  Unauthorized
  *   403  Forbidden / grants more than the caller has
  *   404  User not found
+ *   409  expected_version is stale: someone else changed this access since the form loaded
  */
 export async function PUT(request: NextRequest, context: RouteContext) {
   // 1. Authenticate caller
@@ -155,7 +158,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   const requested: PermissionGrid = emptyGrid();
   for (const { module_name, ...flags } of parsed.data) requested[module_name] = flags;
 
-  const result = await applyAccessChange(session.user, targetUser, requested);
+  const version = ExpectedVersionSchema.safeParse(body);
+  const result = await applyAccessChange(
+    session.user,
+    targetUser,
+    requested,
+    version.success ? version.data.expected_version : undefined
+  );
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

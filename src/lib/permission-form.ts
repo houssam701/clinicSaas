@@ -10,11 +10,23 @@ import {
   PERMISSION_ACTIONS,
   PERMISSION_MODULES,
   type PermissionAction,
+  type PermissionFlags,
   type PermissionGrid,
   type PermissionModule,
 } from "@/config/permissions";
 
 export type { PermissionFlags, PermissionGrid } from "@/config/permissions";
+
+const NONE: PermissionFlags = { can_view: false, can_create: false, can_edit: false, can_delete: false };
+
+/**
+ * Applies one checkbox change with the same rule the API enforces:
+ * create / edit / delete imply view, and removing view removes everything.
+ */
+export function toggle(flags: PermissionFlags, action: PermissionAction, checked: boolean): PermissionFlags {
+  if (action === "can_view") return checked ? { ...flags, can_view: true } : NONE;
+  return { ...flags, [action]: checked, can_view: checked ? true : flags.can_view };
+}
 
 export type PermissionsFormState = {
   error?: string;
@@ -64,6 +76,8 @@ export async function toPermissionsFormState(response: Response | null): Promise
       return { error: data.error ?? "You are not allowed to change this user's access." };
     case 404:
       return { error: "This user no longer exists." };
+    case 409:
+      return { error: data.error ?? "Someone else changed this access. Reload the page to see the latest." };
     default:
       return { error: data.error ?? "Something went wrong. Please try again." };
   }

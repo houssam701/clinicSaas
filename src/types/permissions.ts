@@ -50,6 +50,12 @@ export const CreatePermissionSchema = PermissionFlagsSchema.transform(withImplie
 // Single item in bulk replace
 export const PermissionItemSchema = PermissionFlagsSchema.transform(withImpliedView);
 
+// PUT /api/users/[id]/permissions may also send { expected_version } (gridVersion of
+// the access the form loaded); the save is refused with 409 when it no longer matches
+export const ExpectedVersionSchema = z.object({
+  expected_version: z.string().max(100).optional(),
+});
+
 // Bulk replace: PUT /api/users/[id]/permissions
 // Accepts either an array of permissions [ ... ] or an object { permissions: [ ... ] }
 export const BulkReplacePermissionsSchema = z

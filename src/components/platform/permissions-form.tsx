@@ -14,6 +14,7 @@ import {
 import {
   permissionFieldName,
   readPermissionGrid,
+  toggle,
   type PermissionFlags,
   type PermissionGrid,
   type PermissionsFormState,
@@ -21,15 +22,6 @@ import {
 import { sameGrid } from "@/lib/permission-grid";
 
 const NONE: PermissionFlags = { can_view: false, can_create: false, can_edit: false, can_delete: false };
-
-/**
- * Applies one checkbox change with the same rule the API enforces:
- * create / edit / delete imply view, and removing view removes everything.
- */
-function toggle(flags: PermissionFlags, action: PermissionAction, checked: boolean): PermissionFlags {
-  if (action === "can_view") return checked ? { ...flags, can_view: true } : NONE;
-  return { ...flags, [action]: checked, can_view: checked ? true : flags.can_view };
-}
 
 const quietButton =
   "inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20";
@@ -58,6 +50,8 @@ export interface PermissionsFormProps {
   modules: readonly PermissionModule[];
   /** What the signed-in user can give: their own access (all of it for the SuperAdmin) */
   ceiling: PermissionGrid;
+  /** gridVersion of the stored access; sent back so a save over someone else's change is refused */
+  version: string;
 }
 
 /**
@@ -68,7 +62,7 @@ export interface PermissionsFormProps {
  * held it when the page loaded (so it can be removed and restored). The API
  * enforces the same rule.
  */
-export function PermissionsForm({ action, initialGrid, modules, ceiling }: PermissionsFormProps) {
+export function PermissionsForm({ action, initialGrid, modules, ceiling, version }: PermissionsFormProps) {
   const [saved, setSaved] = useState(initialGrid);
   const [grid, setGrid] = useState(initialGrid);
   const [state, formAction] = useActionState(async (prev: PermissionsFormState, formData: FormData) => {
@@ -99,13 +93,15 @@ export function PermissionsForm({ action, initialGrid, modules, ceiling }: Permi
 
   return (
     <form action={formAction} className="space-y-4">
+      {/* From the page props, so it moves on after every save (the action revalidates the page) */}
+      <input type="hidden" name="expected_version" value={version} />
       {state.error && !dirty && (
-        <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
           {state.error}
         </div>
       )}
       {state.success && !dirty && (
-        <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
           {state.success}
         </div>
       )}

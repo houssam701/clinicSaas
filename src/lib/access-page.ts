@@ -2,7 +2,7 @@ import { cache } from "react";
 import { serverApiFetch } from "@/lib/server-api";
 import { API_PATHS } from "@/config/path";
 import { PERMISSION_MODULES, type PermissionGrid } from "@/config/permissions";
-import { fullGrid, gridFromRows } from "@/lib/permission-grid";
+import { fullGrid, gridFromRows, gridVersion } from "@/lib/permission-grid";
 import { UserRole, type PublicUser } from "@/types/users";
 import type { UserPermissionModel } from "@/types/permissions";
 
@@ -15,6 +15,8 @@ export type AccessPageData = {
   ceiling: PermissionGrid;
   /** Saved rows whose module is not in PERMISSION_MODULES (ignored by every check) */
   unknownModules: string[];
+  /** gridVersion(grid): the form sends it back so a save over someone else's change is refused */
+  version: string;
 };
 
 /**
@@ -37,26 +39,36 @@ export const loadMyAccess = cache(
 /**
  * Loads everything an access page needs through the API: the signed-in user
  * and their access (shared with the layout via loadMyAccess), the target user,
- * and the target's permissions. Returns null when the target cannot be loaded
- * (missing, or outside the caller's clinic), and "error" when permissions
- * could not be read.
+ * and the target's permissions.
+ *
+ * Returns null only when the user is not there for this caller (404, or 403:
+ * another clinic, which is hidden the same way), and "error" for anything else
+ * (an expired session, a 500, the API unreachable), so a failure never looks
+ * like "not found".
  */
 export async function loadAccessPage(userId: string): Promise<AccessPageData | null | "error"> {
-  const [mine, userRes, permissionsRes] = await Promise.all([
-    loadMyAccess(),
-    serverApiFetch(API_PATHS.users.detail(userId)),
-    serverApiFetch(API_PATHS.users.permissions(userId)),
-  ]);
-  if (!mine || !userRes.ok) return null;
-  if (!permissionsRes.ok) return "error";
+  let mine, userRes, permissionsRes;
+  try {
+    [mine, userRes, permissionsRes] = await Promise.all([
+      loadMyAccess(),
+      serverApiFetch(API_PATHS.users.detail(userId)),
+      serverApiFetch(API_PATHS.users.permissions(userId)),
+    ]);
+  } catch {
+    return "error"; // serverApiFetch throws when the API cannot be reached
+  }
+  if (userRes.status === 404 || userRes.status === 403) return null;
+  if (!mine || !userRes.ok || !permissionsRes.ok) return "error";
 
   const { user }: { user: PublicUser } = await userRes.json();
   const { permissions }: { permissions: UserPermissionModel[] } = await permissionsRes.json();
 
+  const grid = gridFromRows(permissions);
   return {
     me: mine.me,
     user,
-    grid: gridFromRows(permissions),
+    grid,
+    version: gridVersion(grid),
     ceiling: mine.grid,
     unknownModules: permissions
       .map((p) => p.module_name)

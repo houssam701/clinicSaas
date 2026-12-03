@@ -22,15 +22,18 @@ export async function updateUserPermissionsAction(
   _prevState: PermissionsFormState,
   formData: FormData
 ): Promise<PermissionsFormState> {
+  const expectedVersion = formData.get("expected_version");
   const response = await sendApiJson(
     API_PATHS.users.permissions(userId),
     "PUT",
-    { permissions: readPermissionsForm(formData) }
+    {
+      permissions: readPermissionsForm(formData),
+      ...(typeof expectedVersion === "string" && { expected_version: expectedVersion }),
+    }
   );
 
   if (response?.ok) {
     revalidatePath(PATHS.platform.users.access(userId));
-    revalidatePath(PATHS.team.access(userId));
     return { success: "Access saved. It applies from their next request." };
   }
   return toPermissionsFormState(response);

@@ -55,6 +55,7 @@ export const PATHS = {
       list: (query?: QueryParams) => withQuery("/platform/users", query),
       new: "/platform/users/new",
       edit: (id: string) => `/platform/users/${segment(id)}/edit`,
+      access: (id: string) => `/platform/users/${segment(id)}/access`,
     },
   },
 } as const;
