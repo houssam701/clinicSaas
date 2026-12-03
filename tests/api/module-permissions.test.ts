@@ -15,7 +15,7 @@ vi.mock("../../src/repository/appointment-repository", () => ({
   AppointmentRepository: { findPage: vi.fn() },
 }));
 vi.mock("../../src/repository/invoice-repository", () => ({
-  InvoiceRepository: { findAll: vi.fn() },
+  InvoiceRepository: { findPage: vi.fn() },
   PaymentRepository: {},
 }));
 
@@ -56,7 +56,7 @@ beforeEach(() => {
   const emptyPage = { data: [], total: 0 };
   vi.mocked(PatientRepository.findPage).mockResolvedValue(emptyPage as never);
   vi.mocked(AppointmentRepository.findPage).mockResolvedValue(emptyPage as never);
-  vi.mocked(InvoiceRepository.findAll).mockResolvedValue(emptyPage as never);
+  vi.mocked(InvoiceRepository.findPage).mockResolvedValue(emptyPage as never);
 });
 
 const MODULE_ROUTES: { module: PermissionModule; path: string; list: (req: NextRequest) => Promise<Response> }[] = [
