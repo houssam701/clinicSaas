@@ -5,7 +5,7 @@ import {
   CreateInvoiceSchema,
   ListInvoicesQuerySchema,
 } from "@/types/invoices";
-import { authenticate, canAccessClinic, checkModulePermission } from "@/services";
+import { authenticateForModule, canAccessClinic } from "@/services";
 
 /**
  * GET /api/invoices
@@ -13,10 +13,10 @@ import { authenticate, canAccessClinic, checkModulePermission } from "@/services
  * Lists invoices with pagination and optional filters.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_view on "Finances"
  *   - SuperAdmin: can filter by ?clinic_id; otherwise sees all clinics
  *   - Admin:      always auto-scoped to their own clinic
- *   - Staff:      auto-scoped to their clinic; requires can_view on "Invoices"
+ *   - Staff:      auto-scoped to their clinic
  *
  * Query Params:
  *   page?:           number  (min 1, default 1)
@@ -36,20 +36,10 @@ import { authenticate, canAccessClinic, checkModulePermission } from "@/services
  */
 export async function GET(request: NextRequest) {
   // 1. Auth
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_view");
   if (error) return error;
 
   const caller = session.user;
-
-  // 2. Staff: check module permission
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Invoices", "can_view");
-    if (permError) return permError;
-  }
 
   // 3. Parse & validate query params
   const sp = request.nextUrl.searchParams;
@@ -121,7 +111,7 @@ export async function GET(request: NextRequest) {
  * Authorization:
  *   - SuperAdmin: always allowed
  *   - Admin:      clinic_id in body must match their own clinic
- *   - Staff:      requires can_create on "Invoices"; clinic_id auto-set to their clinic
+ *   - Staff:      clinic_id auto-set to their clinic
  *
  * Body: CreateInvoiceSchema fields
  *
@@ -133,20 +123,10 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   // 1. Auth
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_create");
   if (error) return error;
 
   const caller = session.user;
-
-  // 2. Staff: check module permission
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Invoices", "can_create");
-    if (permError) return permError;
-  }
 
   // 3. Parse body
   let body: unknown;

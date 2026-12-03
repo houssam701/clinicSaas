@@ -1,13 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AppointmentRepository } from "@/repository/appointment-repository";
-import { UserRole } from "@/types/users";
 import { UpdateAppointmentSchema } from "@/types/appointments";
-import {
-  UUID_REGEX,
-  authenticate,
-  canAccessClinic,
-  checkModulePermission,
-} from "@/services";
+import { authenticateForModule, UUID_REGEX, canAccessClinic } from "@/services";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -19,9 +13,8 @@ interface RouteContext {
  * Returns a single appointment by UUID.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_view on "Appointments"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_view on "Appointments"
  *
  * Responses:
  *   200  { appointment: AppointmentModel }
@@ -31,20 +24,10 @@ interface RouteContext {
  *   404  Not found
  */
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Appointments", "can_view");
   if (error) return error;
 
   const caller = session.user;
-
-  // Staff permission check
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Appointments", "can_view");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
@@ -73,9 +56,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  * Reschedules / partially updates an appointment.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_edit on "Appointments"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_edit on "Appointments"
  *
  * Body: UpdateAppointmentSchema fields (at least one required)
  *
@@ -89,20 +71,10 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  *   422  Validation error
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Appointments", "can_edit");
   if (error) return error;
 
   const caller = session.user;
-
-  // Staff permission check
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Appointments", "can_edit");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
@@ -167,9 +139,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  * Deletes an appointment.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_delete on "Appointments"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_delete on "Appointments"
  *
  * Responses:
  *   204  (no body)
@@ -179,20 +150,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  *   404  Not found
  */
 export async function DELETE(_request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Appointments", "can_delete");
   if (error) return error;
 
   const caller = session.user;
-
-  // Staff permission check
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Appointments", "can_delete");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {

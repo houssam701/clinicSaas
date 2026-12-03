@@ -4,7 +4,7 @@ import { UserRole } from "@/types/users";
 import {
   ListPaymentsQuerySchema,
 } from "@/types/invoices";
-import { authenticate, checkModulePermission } from "@/services";
+import { authenticateForModule } from "@/services";
 
 /**
  * GET /api/payments
@@ -12,10 +12,10 @@ import { authenticate, checkModulePermission } from "@/services";
  * Lists all payments with pagination and optional filters.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_view on "Finances"
  *   - SuperAdmin: can filter by ?clinic_id; otherwise sees all clinics
  *   - Admin:      always auto-scoped to their own clinic
- *   - Staff:      auto-scoped to their clinic; requires can_view on "Payments"
+ *   - Staff:      auto-scoped to their clinic
  *
  * Query Params:
  *   page?:           number  (min 1, default 1)
@@ -34,20 +34,10 @@ import { authenticate, checkModulePermission } from "@/services";
  */
 export async function GET(request: NextRequest) {
   // 1. Auth
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_view");
   if (error) return error;
 
   const caller = session.user;
-
-  // 2. Staff: check module permission
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Payments", "can_view");
-    if (permError) return permError;
-  }
 
   // 3. Parse & validate query params
   const sp = request.nextUrl.searchParams;
