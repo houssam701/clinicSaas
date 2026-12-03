@@ -52,9 +52,12 @@ export default async function TeamPage({
   const usersRes = seesStaff || seesAdmins
     ? await serverApiFetch(API_PATHS.users.list({ role: roleFilter, page, limit: PAGE_SIZE }))
     : null;
-  const { users = [], total = 0 }: { users?: PublicUser[]; total?: number } = usersRes?.ok
-    ? await usersRes.json()
-    : {};
+  const {
+    users = [],
+    total = 0,
+    manageable_ids = [],
+  }: { users?: PublicUser[]; total?: number; manageable_ids?: string[] } = usersRes?.ok ? await usersRes.json() : {};
+  const manageable = new Set(manageable_ids);
   const loadError = !!usersRes && !usersRes.ok;
 
   // Past the last page (e.g. its last row was just deleted): go to the last real page
@@ -68,8 +71,10 @@ export default async function TeamPage({
     ...(seesAdmins ? [{ label: "Admins", value: UserRole.Admin }] : []),
     ...(seesStaff ? [{ label: "Staff", value: UserRole.Staff }] : []),
   ];
+  // The permission on "Staff" / "Admins", and the user is below the Admin (they added
+  // them, or someone they added did): the same rules the API applies
   const may = (target: PublicUser, action: "can_edit" | "can_delete") =>
-    !!grid?.[teamModuleFor(target.role)][action];
+    manageable.has(target.id) && !!grid?.[teamModuleFor(target.role)][action];
 
   return (
     <div className="space-y-6">
@@ -92,7 +97,7 @@ export default async function TeamPage({
       </div>
 
       {notice && (
-        <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
           {notice}
         </div>
       )}

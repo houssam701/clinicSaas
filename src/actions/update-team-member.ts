@@ -13,9 +13,10 @@ import {
 /**
  * Server Action: updateTeamMemberAction
  *
- * Bound to a user id by the team edit page. Sends the form to
- * PATCH /api/users/[id] without the clinic (an Admin cannot move people);
- * the password is only sent when a new one was typed.
+ * Bound to a user id by the team edit page. Sends the names (and the fixed
+ * role) to PATCH /api/users/[id]: never the clinic (an Admin cannot move
+ * people), the email or a password (only the user or the SuperAdmin may change
+ * those; the API refuses them from an Admin).
  */
 export async function updateTeamMemberAction(
   userId: string,
@@ -23,11 +24,8 @@ export async function updateTeamMemberAction(
   formData: FormData
 ): Promise<UserFormState> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { password, clinic_id, ...rest } = readUserForm(formData);
-  const response = await sendApiJson(API_PATHS.users.detail(userId), "PATCH", {
-    ...rest,
-    ...(password ? { password } : {}),
-  });
+  const { password, clinic_id, email, ...rest } = readUserForm(formData);
+  const response = await sendApiJson(API_PATHS.users.detail(userId), "PATCH", rest);
 
   if (response?.ok) {
     revalidatePath(PATHS.team.list());

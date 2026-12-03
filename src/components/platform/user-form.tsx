@@ -100,6 +100,11 @@ export interface UserFormProps {
   /** Where Cancel goes, from PATHS (default: the platform users list) */
   cancelHref?: string;
   initialValues?: UserFormValues;
+  /**
+   * Shows the email read-only and no password field: only the user themselves
+   * or the SuperAdmin may change them (an Admin editing a team member)
+   */
+  lockCredentials?: boolean;
 }
 
 /**
@@ -113,6 +118,7 @@ export function UserForm({
   roles = ROLE_OPTIONS.map((o) => o.value),
   cancelHref = PATHS.platform.users.list(),
   initialValues = EMPTY_VALUES,
+  lockCredentials = false,
 }: UserFormProps) {
   const [state, formAction] = useActionState(action, initialState);
   const copy = MODE_COPY[mode];
@@ -189,14 +195,21 @@ export function UserForm({
           autoComplete="off"
           value={values.email}
           onChange={set("email")}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          className={inputClass(!!errors.email)}
+          readOnly={lockCredentials}
+          aria-describedby={errors.email ? "email-error" : lockCredentials ? "credentials-hint" : undefined}
+          className={`${inputClass(!!errors.email)}${lockCredentials ? " cursor-default bg-slate-50 text-slate-500 dark:bg-slate-900 dark:text-slate-400" : ""}`}
           placeholder="amira@clinic.com"
         />
         <FieldError id="email-error" messages={errors.email} />
+        {lockCredentials && (
+          <p id="credentials-hint" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            Only they or the platform administrator can change their email or password.
+          </p>
+        )}
       </div>
 
       {/* Password */}
+      {!lockCredentials && (
       <div>
         <label htmlFor="password" className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
           {copy.passwordLabel}
@@ -229,6 +242,7 @@ export function UserForm({
           </p>
         )}
       </div>
+      )}
 
       {/* Role — one allowed role is shown, not picked */}
       {roleOptions.length === 1 ? (
