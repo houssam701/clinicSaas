@@ -60,11 +60,11 @@ export function AppointmentCalendar({
   const template = `3.5rem repeat(${columns.length}, minmax(${minColumnWidth}px, 1fr))`;
 
   return (
-    <div className="overflow-x-auto rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+    <div className="overflow-x-auto rounded-xl glass-card">
       <div className="min-w-max">
         {/* Column headers */}
         <div
-          className="grid border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur"
+          className="grid border-b border-slate-200/70 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40"
           style={{ gridTemplateColumns: template }}
         >
           <div />

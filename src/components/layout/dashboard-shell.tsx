@@ -19,7 +19,9 @@ interface DashboardShellProps {
 
 export function DashboardShell({ children, config = navigationConfig, user, showWelcome = false }: DashboardShellProps) {
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-bgColor dark:bg-slate-950 transition-colors duration-200">
+    <div className="relative isolate min-h-screen flex flex-col lg:flex-row">
+      {/* The colour field behind the glass surfaces (.app-ambient in globals.css) */}
+      <div aria-hidden="true" className="app-ambient" />
       {showWelcome && user && <WelcomeOverlay firstName={user.firstName} />}
 
       {/* Mobile Topbar & Sliding Drawer */}
@@ -27,11 +29,11 @@ export function DashboardShell({ children, config = navigationConfig, user, show
 
       {/* Desktop Persistent Sidebar (data-app-sidebar: hidden by the dental chart's Expand view) */}
       <div data-app-sidebar className="hidden lg:block shrink-0">
-        <Sidebar config={config} className="w-64 h-screen sticky top-0" />
+        <Sidebar config={config} className="w-64 h-screen sticky top-0 bg-white/45 dark:bg-slate-900/45 border-r border-white/70 dark:border-slate-700/30 shadow-[inset_-1px_0_0_rgba(15,23,42,0.05),6px_0_24px_-12px_rgba(15,23,42,0.12)] dark:shadow-[6px_0_24px_-12px_rgba(0,0,0,0.5)]" />
       </div>
 
-      {/* Main Content Area: all backgrounds strictly use bgColor / dark:bg-slate-950 (no white) */}
-      <main className="flex-1 min-w-0 bg-bgColor dark:bg-slate-950 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      {/* Main Content Area: transparent over the ambient canvas (never plain white) */}
+      <main className="flex-1 min-w-0 px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
         {/* Pages are at most 7xl wide; a page that needs the room (the dental chart)
             marks itself data-page-width="full" */}
         <div className="max-w-7xl mx-auto w-full [&:has([data-page-width=full])]:max-w-none">

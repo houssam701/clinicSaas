@@ -145,7 +145,7 @@ export function DentalChartEditor({ patientId, initialData, savedAt, savedBy, re
   return (
     <div className="space-y-3">
       {!readOnly && (
-        <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 px-4 py-3 backdrop-blur">
+        <div className="sticky top-(--app-sticky-top) z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border glass-bar px-4 py-3">
           <p className="text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
             {dirty ? (
               <span className="font-semibold text-amber-700 dark:text-amber-400">Unsaved changes</span>

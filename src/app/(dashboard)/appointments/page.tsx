@@ -42,7 +42,7 @@ import {
 import { cn } from "@/lib/utils";
 import { UserRole } from "@/types/users";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 const segment = (active: boolean) =>
   cn(
@@ -292,7 +292,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
         {can.can_create && (
           <Link
             href={PATHS.appointments.new({ date: openEnded ? today : date, staff: singleAdmin, back })}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_8px_16px_-4px_rgba(38,98,240,0.25)] hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 transition-all"
           >
             + New appointment
           </Link>

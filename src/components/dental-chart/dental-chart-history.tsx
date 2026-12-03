@@ -5,7 +5,7 @@ import { formatDay, formatTime, zonedParts } from "@/lib/time-zone";
 import { Pagination } from "@/components/ui/pagination";
 import { DENTAL_CHART_VERSIONS_PAGE_SIZE, type DentalChartVersionSummary } from "@/types/dental-chart";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 export interface DentalChartHistoryProps {
   patientId: string;

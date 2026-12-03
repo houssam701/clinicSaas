@@ -12,14 +12,33 @@ This skill defines the mandatory UI, theming, and layout patterns for all AI age
 ## 1. Background Color Rule (STRICT)
 
 > [!IMPORTANT]
-> **NO PLAIN WHITE BACKGROUNDS UNDER THE DASHBOARD!**
-> Under the dashboard layout, the canvas and page containers MUST use Tailwind's `bgColor` (`#f1f5f8`).
+> **NO PLAIN WHITE PAGE BACKGROUNDS UNDER THE DASHBOARD!**
+> Under the dashboard layout, the canvas is `.app-ambient` (built on `bgColor`, `#f1f5f8`); pages sit on it transparently.
 > Never use `bg-white` for full-page backgrounds, canvas wrappers, or sidebar containers.
 
-- **Light Mode Canvas:** `bg-bgColor` (`#f1f5f8`)
-- **Dark Mode Canvas:** `dark:bg-slate-950`
-- **Sidebar Surface:** `bg-bgColor dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800/80`
-- **Cards & Content Surfaces:** `bg-slate-200/50 dark:bg-slate-900/70 border border-slate-300/50 dark:border-slate-800/80`
+- **Canvas:** `DashboardShell` renders `.app-ambient`: the `bgColor` canvas (`#0b1120` in dark) with three soft,
+  fixed, static colour glows. The shell and `<main>` are transparent over it; never give a page a background.
+- **Glass surfaces** (utilities in `src/app/globals.css`; they handle dark mode, "reduce transparency" and
+  browsers without blur themselves, so don't add `bg-*`/`border-*`/`dark:` colours next to them):
+
+  | Utility | Use | Blur? |
+  |---|---|---|
+  | `glass-card` | Cards, tables, panels, empty states: `rounded-xl glass-card` | No (the glows behind are already soft) |
+  | `glass-bar` | Sticky/fixed bars that content scrolls under: the top bar (desktop), mobile bar, sticky toolbars | Yes |
+  | `glass-pop` | Floating layers that stay still over the page: dialogs, dropdowns | Yes |
+  | `glass-menu` | A menu opened **inside** a `glass-bar` (theme menu), and sliding panels (mobile drawer) | No, solid fill |
+
+- **Performance (STRICT):** `backdrop-filter` re-renders whatever is behind it on every scroll frame. Use it only
+  through `glass-bar` / `glass-pop`, only on the few elements that float over moving content, and never on cards,
+  rows or list items. Never blur something that slides or fades (the mobile drawer and its dimmed backdrop have
+  no blur; the closed drawer is `invisible`), and never animate the ambient layer.
+- **Shadows stay tight:** buttons get `shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)]`
+  (the primary `<Button>` grows a small blue one on hover). No large coloured glows under buttons.
+- **No `glass-pop` inside a `glass-bar`:** a blurred element only blurs what is inside its blurred parent, so the
+  page shows through sharp. Use `glass-menu` there.
+- **Sticky toolbars** inside a page stick below the floating top bar: `sticky top-(--app-sticky-top)`.
+- **Sidebar:** transparent component; the desktop shell gives it a translucent white edge (no blur). The active
+  link is a raised white pill.
 
 ---
 

@@ -64,7 +64,7 @@ export function MedicalHistoryCard({ patientId, history, lastUpdated, canEdit }:
   const formError = editing && !state.saved ? state.error : undefined;
 
   return (
-    <section className="rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+    <section className="rounded-xl glass-card">
       <header className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-6 py-4">
         <div className="flex items-center gap-3 min-w-0">
           <HiOutlineHeart aria-hidden="true" className="h-5 w-5 shrink-0 text-rose-500" />

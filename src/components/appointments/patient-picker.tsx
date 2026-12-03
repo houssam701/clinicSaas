@@ -153,7 +153,7 @@ export function PatientPicker({ name, initial, invalid, describedBy }: PatientPi
       </div>
 
       {open && (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg">
+        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl glass-pop">
           {/* Search */}
           <div className="relative border-b border-slate-200 dark:border-slate-800">
             <HiOutlineMagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

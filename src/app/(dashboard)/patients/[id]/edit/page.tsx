@@ -35,7 +35,7 @@ export default async function EditPatientPage({ params }: { params: Promise<{ id
         </p>
       </div>
 
-      <div className="rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70 p-6 sm:p-8">
+      <div className="rounded-xl glass-card p-6 sm:p-8">
         <PatientForm
           mode="edit"
           action={updatePatientAction.bind(null, id)}

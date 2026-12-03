@@ -31,7 +31,7 @@ export function PatientFinances({ patientId, invoices, total, owed, currency, ca
   const owedCents = toCents(owed);
 
   return (
-    <section className="rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+    <section className="rounded-xl glass-card">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-6 py-4">
         <div className="flex items-center gap-3">
           <HiOutlineBanknotes aria-hidden="true" className="h-5 w-5 text-primary" />

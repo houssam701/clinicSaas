@@ -28,7 +28,7 @@ import { PAYMENT_METHOD_LABELS, type InvoiceSummary, type PaymentMethod, type Vi
 import { Badge } from "@/components/ui/badge";
 import { ClinicType } from "@/types/clinics";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 /**
  * Server Component: Appointment

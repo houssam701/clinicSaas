@@ -60,7 +60,7 @@ export function MobileSidebar({ config = navigationConfig }: MobileSidebarProps)
   return (
     <>
       {/* Sticky Mobile Topbar */}
-      <div className="lg:hidden sticky top-0 z-30 w-full bg-bgColor/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between transition-colors">
+      <div className="lg:hidden sticky top-0 z-30 w-full glass-bar border-b px-4 py-3 flex items-center justify-between transition-colors">
         <SidebarBrand brand={config.brand} />
 
         <button
@@ -74,9 +74,10 @@ export function MobileSidebar({ config = navigationConfig }: MobileSidebarProps)
         </button>
       </div>
 
-      {/* Blurred Backdrop Layer outside the sidebar (Clicking closes the drawer) */}
+      {/* Dimmed layer outside the drawer (clicking closes it). No blur: a full-screen
+          blur while fading in makes the slide stutter on phones */}
       <div
-        className={`fixed inset-0 z-40 bg-slate-900/40 dark:bg-black/60 backdrop-blur-md transition-opacity duration-300 lg:hidden cursor-pointer ${
+        className={`fixed inset-0 z-40 bg-slate-900/30 dark:bg-black/50 transition-opacity duration-300 lg:hidden cursor-pointer ${
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={() => setIsOpen(false)}
@@ -86,15 +87,15 @@ export function MobileSidebar({ config = navigationConfig }: MobileSidebarProps)
       {/* Sliding Mobile Sidebar Drawer */}
       <div
         ref={drawerRef}
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-bgColor dark:bg-slate-900 shadow-2xl transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] glass-menu rounded-r-2xl border-l-0 will-change-transform transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden flex flex-col ${
+          isOpen ? "translate-x-0" : "-translate-x-full invisible"
         }`}
         role="dialog"
         aria-modal="true"
         aria-label="Mobile Navigation"
       >
         {/* Drawer Header with Close Button */}
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 px-6 pt-5 pb-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-900/[0.06] dark:border-white/[0.06] px-6 pt-5 pb-4">
           <SidebarBrand brand={config.brand} />
           <button
             type="button"
@@ -109,7 +110,7 @@ export function MobileSidebar({ config = navigationConfig }: MobileSidebarProps)
         {/* Sidebar Nav & Content: fills the drawer, and scrolls only if the links do not fit */}
         <div className="flex-1 min-h-0 overflow-y-auto">
           <Sidebar
-            className="w-full min-h-full border-r-0 shadow-none pt-3 px-6"
+            className="w-full min-h-full pt-3 px-6"
             showBrand={false}
             config={config}
             onNavigate={() => setIsOpen(false)}
