@@ -32,13 +32,6 @@ export const navigationConfig: NavigationConfig = {
       module: "Patients",
     },
     {
-      id: "doctors",
-      label: "Doctors",
-      href: PATHS.doctors,
-      icon: "doctors",
-      module: "Doctors",
-    },
-    {
       id: "finances",
       label: "Finances",
       href: PATHS.finances.list(),
@@ -57,7 +50,7 @@ export const navigationConfig: NavigationConfig = {
     {
       id: "account",
       label: "Account",
-      href: PATHS.account,
+      href: PATHS.account(),
       icon: "account",
     },
   ],
