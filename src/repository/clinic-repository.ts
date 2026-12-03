@@ -29,10 +29,20 @@ export class ClinicRepository {
    * Finds a clinic by its exact name.
    */
   static async findByName(name: string): Promise<ClinicModel | null> {
+    // Case-insensitive, like the unique index on lower(name); \ % _ are matched literally
+    const literal = name.replace(/[\\%_]/g, (ch) => `\\${ch}`);
     const clinic = await db.orm.public.Clinic
-      .where((c) => c.name.eq(name))
+      .where((c) => c.name.ilike(literal))
       .first();
     return clinic ?? null;
+  }
+
+  /** Patients of this clinic that are not deleted (deleting the clinic would erase them). */
+  static async countActivePatients(clinicId: string): Promise<number> {
+    const result = await db.orm.public.Patient
+      .where({ clinic_id: clinicId, deleted_at: null })
+      .aggregate((a) => ({ count: a.count() }));
+    return result.count;
   }
 
   /**

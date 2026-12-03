@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "../../../lib/auth";
 import { ClinicRepository } from "../../../repository/clinic-repository";
+import { isUniqueViolation } from "../../../lib/db-errors";
 import { UserRole } from "../../../types/users";
 import {
   CreateClinicSchema,
@@ -117,22 +118,31 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 5. Clinic names are unique
-  if (await ClinicRepository.findByName(parsed.data.name)) {
+  // 5. Clinic names are unique, ignoring case
+  if (await ClinicRepository.findByName(parsed.data.name)) return nameTaken();
+
+  // 6. Persist via repository. Two requests at once (a double click) can both pass
+  //    the check above; the unique index on lower(name) then rejects the second.
+  try {
+    const clinic = await ClinicRepository.createClinic(parsed.data);
     return NextResponse.json(
-      {
-        error: "A clinic with this name already exists.",
-        details: { fieldErrors: { name: ["A clinic with this name already exists."] } },
-      },
-      { status: 409 }
+      { message: "Clinic created successfully", clinic },
+      { status: 201 }
     );
+  } catch (error) {
+    if (isUniqueViolation(error)) return nameTaken();
+    throw error;
   }
+}
 
-  // 6. Persist via repository
-  const clinic = await ClinicRepository.createClinic(parsed.data);
-
+/** 409 for a name another clinic already uses (case-insensitive). */
+function nameTaken() {
   return NextResponse.json(
-    { message: "Clinic created successfully", clinic },
-    { status: 201 }
+    {
+      error: "A clinic with this name already exists.",
+      details: { fieldErrors: { name: ["A clinic with this name already exists."] } },
+    },
+    { status: 409 }
   );
 }
+

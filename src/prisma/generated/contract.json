@@ -1699,7 +1699,14 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "expression": "lower(name)",
+                  "name": "clinic_name_lower_e40b0be1",
+                  "prefix": "clinic_name_lower",
+                  "unique": true
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2511,7 +2518,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "afac4e307dc06f4fa126a47d991fab498629d7753f478018f063098a3bf7b578"
+    "storageHash": "6d62f3ef133fe8eaa3a8ca6be44830e4f3643ba488a5e84f9590073dae30f793"
   },
   "execution": {
     "executionHash": "b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8",
