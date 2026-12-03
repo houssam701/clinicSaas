@@ -15,6 +15,7 @@ vi.mock("../../src/repository/user-repository", () => ({
     emailExists:       vi.fn(),
     emailExistsExcept: vi.fn(),
     superAdminExists:  vi.fn(),
+    findCreatorId:     vi.fn(),
   },
 }));
 vi.mock("../../src/repository/clinic-repository", () => ({
@@ -78,6 +79,11 @@ function grant(module: PermissionModule, actions: PermissionAction[]) {
     m === module ? Object.fromEntries(actions.map((a) => [a, true])) : null) as never);
 }
 
+/** Who created whom (user id → creator id); anyone missing is a root user. */
+function creators(chain: Record<string, string>) {
+  vi.mocked(UserRepository.findCreatorId).mockImplementation(async (id: string) => chain[id] ?? null);
+}
+
 const routeContext = (id: string) => ({ params: Promise.resolve({ id }) });
 
 const uniqueViolation = () => Object.assign(new Error("duplicate key"), { kind: "sql_query", sqlState: "23505" });
@@ -85,6 +91,8 @@ const uniqueViolation = () => Object.assign(new Error("duplicate key"), { kind: 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(ClinicRepository.exists).mockResolvedValue(true);
+  // "Their Staff": Admin A added Staff A
+  creators({ [STAFF_A.id]: ADMIN_A.id });
 });
 
 // ─── PATCH /api/users/[id] ───────────────────────────────────────────────────
@@ -142,7 +150,7 @@ describe("PATCH /api/users/[id]", () => {
     expect(UserRepository.updateUser).not.toHaveBeenCalled();
   });
 
-  it("lets an Admin with edit permission on Staff edit a Staff user in their clinic (200)", async () => {
+  it("lets an Admin with edit permission on Staff edit a Staff member they added (200)", async () => {
     signInAs(ADMIN_A);
     grant("Staff", ["can_edit"]);
     targetIs(STAFF_A);
@@ -150,6 +158,54 @@ describe("PATCH /api/users/[id]", () => {
     const res = await PATCH(request("PATCH", { first_name: "New" }), routeContext(STAFF_A.id));
     expect(res.status).toBe(200);
     expect(UserRepository.updateUser).toHaveBeenCalledWith(STAFF_A.id, { first_name: "New" });
+  });
+
+  it("lets an Admin edit a Staff member added by an Admin they added (200)", async () => {
+    signInAs(ADMIN_A);
+    grant("Staff", ["can_edit"]);
+    creators({ "admin-c": ADMIN_A.id, "staff-c": "admin-c" });
+    targetIs({ id: "staff-c", role: UserRole.Staff, clinic_id: CLINIC_A });
+    vi.mocked(UserRepository.updateUser).mockResolvedValue({} as never);
+    const res = await PATCH(request("PATCH", { first_name: "New" }), routeContext("staff-c"));
+    expect(res.status).toBe(200);
+  });
+
+  it("forbids an Admin from editing a peer Admin they did not add, even with edit permission on Admins (403)", async () => {
+    signInAs(ADMIN_A);
+    grant("Admins", ["can_edit"]);
+    creators({ "admin-peer": SUPER_ADMIN.id, [ADMIN_A.id]: SUPER_ADMIN.id });
+    targetIs({ id: "admin-peer", role: UserRole.Admin, clinic_id: CLINIC_A });
+    const res = await PATCH(request("PATCH", { first_name: "X" }), routeContext("admin-peer"));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toMatch(/only manage team members you added/);
+    expect(UserRepository.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("forbids an Admin from setting a password for a Staff member they added (403)", async () => {
+    signInAs(ADMIN_A);
+    grant("Staff", ["can_edit"]);
+    targetIs(STAFF_A);
+    const res = await PATCH(request("PATCH", { password: "a-new-password" }), routeContext(STAFF_A.id));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toMatch(/email or password/);
+    expect(UserRepository.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("forbids an Admin from changing the email of a Staff member they added (403)", async () => {
+    signInAs(ADMIN_A);
+    grant("Staff", ["can_edit"]);
+    targetIs(STAFF_A);
+    const res = await PATCH(request("PATCH", { email: "attacker@evil.test" }), routeContext(STAFF_A.id));
+    expect(res.status).toBe(403);
+    expect(UserRepository.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("lets the SuperAdmin set a user's password (200)", async () => {
+    signInAs(SUPER_ADMIN);
+    targetIs(STAFF_A);
+    vi.mocked(UserRepository.updateUser).mockResolvedValue({} as never);
+    const res = await PATCH(request("PATCH", { password: "a-new-password" }), routeContext(STAFF_A.id));
+    expect(res.status).toBe(200);
   });
 
   it("forbids Staff from editing another user (403)", async () => {
@@ -242,7 +298,17 @@ describe("DELETE /api/users/[id]", () => {
     expect(UserRepository.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("lets an Admin with delete permission on Staff delete Staff in their clinic (204)", async () => {
+  it("forbids an Admin from deleting a Staff member the SuperAdmin added (403)", async () => {
+    signInAs(ADMIN_A);
+    grant("Staff", ["can_delete"]);
+    creators({ [STAFF_A.id]: SUPER_ADMIN.id });
+    targetIs(STAFF_A);
+    const res = await DELETE(request("DELETE"), routeContext(STAFF_A.id));
+    expect(res.status).toBe(403);
+    expect(UserRepository.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("lets an Admin with delete permission on Staff delete a Staff member they added (204)", async () => {
     signInAs(ADMIN_A);
     grant("Staff", ["can_delete"]);
     targetIs(STAFF_A);
