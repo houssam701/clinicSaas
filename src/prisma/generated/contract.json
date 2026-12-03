@@ -353,6 +353,13 @@
                   "kind": "scalar"
                 }
               },
+              "timezone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updated_at": {
                 "nullable": false,
                 "type": {
@@ -451,6 +458,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "timezone": {
+                  "column": "timezone"
                 },
                 "updated_at": {
                   "column": "updated_at"
@@ -1732,6 +1742,15 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "timezone": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "UTC"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "updated_at": {
                   "codecId": "pg/timestamptz-string@1",
                   "nativeType": "timestamptz",
@@ -2584,7 +2603,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e3dcb11ed76b102a1ae04808c39c755739fbeced86cac9ccfa257d9cc8ae745a"
+    "storageHash": "aaa1896aaf2b070cfc5585f6431a92db8cce2cbdecd70240f28143a922df2f82"
   },
   "execution": {
     "executionHash": "b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8",
