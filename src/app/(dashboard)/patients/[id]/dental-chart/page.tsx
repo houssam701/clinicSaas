@@ -161,11 +161,6 @@ export default async function DentalChartPage({
         viewingId={viewingPast ? past?.id : undefined}
         canSeeVisits={!!access!.grid.Appointments.can_view}
       />
-
-      <p className="text-xs text-slate-400">
-        Dental chart by react-advanced-odontogram (MIT License).{" "}
-        <Link href={PATHS.licenses} className="underline hover:text-primary">Open-source licenses</Link>
-      </p>
     </div>
   );
 }

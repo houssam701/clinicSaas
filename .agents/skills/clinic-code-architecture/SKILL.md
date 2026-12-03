@@ -278,7 +278,7 @@ existing examples named below instead of inventing a new pattern.
   (client-only, one per page, `disablePersistence()`: charts never stay in the browser). Nothing else imports it,
   so it can be replaced without touching pages.
 - Its CSS is never imported raw: `node scripts/build-odontogram-css.mjs` writes `src/styles/vendor/odontogram.css`
-  without its page-wide rules, plus `src/legal/odontogram-notices.ts` (license text for `/licenses`). Re-run it after
+  without its page-wide rules, plus `public/third-party-licenses.txt` (the MIT and third-party notices the license asks to ship; linked from nowhere in the interface, never delete it). Re-run it after
   upgrading the library, and update `ODONTOGRAM_FORMAT` (`src/config/dental-chart.ts`). BienSync's own adjustments
   live in `src/styles/odontogram-theme.css`, all scoped to `.biensync-odontogram`.
 - Data: `DentalChart` (one per patient, the library's JSON `{ status, plan }`) and `DentalChartVersion` (a snapshot
@@ -323,6 +323,9 @@ existing examples named below instead of inventing a new pattern.
   with `storageRoomError` (`src/services/storage-quota.ts`) at both upload steps: the declared size at
   upload-url, the real size on save (over the limit: delete the pending file, 422 `STORAGE_LIMIT`). Stored files
   are never touched.
+- Deleting removes the files too, after the database: a document (its key), a patient (its keys), a clinic
+  (both folders, `clinicStoragePrefixes`, via `deleteStoredFoldersQuietly`). `deleteFolder` refuses anything
+  broader than one clinic folder. Leftovers: `npx tsx src/prisma/clean-orphan-files.ts` (report; `--apply` deletes).
 
 ### Clinic subscriptions (paid outside the platform)
 - The SuperAdmin records each payment (`SubscriptionPayment`: amount, currency, months, method, note, period).
@@ -334,6 +337,8 @@ existing examples named below instead of inventing a new pattern.
 - **Warnings only:** an ended subscription never blocks a clinic. Admins see `<SubscriptionNotice>` from
   `ENDING_SOON_DAYS` before the end; the SuperAdmin sees ended and ending clinics on the dashboard.
 - Payments, removals, trial and storage-limit changes go to the activity log.
+- The Billing page (`PATHS.platform.billing`, `GET /api/platform/billing`) lists every clinic by state; its tab
+  filters run in SQL (`BillingRepository.clinicsPage`) with the same rules as `subscriptionStatus`: change both together.
 
 ### Dates, times and appointments
 

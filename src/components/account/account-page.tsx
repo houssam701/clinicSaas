@@ -9,11 +9,9 @@ import {
   HiOutlineShieldCheck,
   HiOutlineUser,
 } from "react-icons/hi2";
-import Link from "next/link";
 import { loadMyAccess } from "@/lib/access-page";
 import { modulesForRole } from "@/lib/permission-grid";
 import { PERMISSION_ACTIONS, PERMISSION_ACTION_LABELS, type PermissionGrid } from "@/config/permissions";
-import { PATHS } from "@/config/path";
 import { ROLE_LABEL } from "@/config/roles";
 import { UserRole } from "@/types/users";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
@@ -173,13 +171,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </h2>
         <AccessSummary role={role} grid={grid} />
       </section>
-      {/* Open-source notices (the dental chart's license asks for it) */}
-      <p className="text-xs text-slate-400">
-        BienSync uses open-source software.{" "}
-        <Link href={PATHS.licenses} className="underline hover:text-primary">
-          Open-source licenses
-        </Link>
-      </p>
 
       {/* Password */}
       <section className={card} aria-labelledby="account-password">

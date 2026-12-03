@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import {
+  HiOutlineBanknotes,
   HiOutlineBuildingOffice2,
   HiOutlineCalendarDays,
   HiOutlineChartBar,
@@ -19,6 +20,7 @@ const NAV_ICONS: Record<NavIconName, IconType> = {
   dashboard: HiOutlineSquares2X2,
   appointments: HiOutlineCalendarDays,
   storage: HiOutlineCircleStack,
+  billing: HiOutlineBanknotes,
   patients: HiOutlineUsers,
   finances: HiOutlineWallet,
   reports: HiOutlineChartBar,
