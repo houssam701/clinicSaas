@@ -183,6 +183,7 @@ export async function POST(request: NextRequest) {
     const newUser = await UserRepository.createUser({
       ...parsed.data,
       password_hash,
+      created_by_id: session.user.id,
     });
     return NextResponse.json({ user: newUser }, { status: 201 });
   } catch (error) {

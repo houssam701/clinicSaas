@@ -90,6 +90,7 @@ export async function POST(request: NextRequest) {
     ...parsed.data,
     clinic_id: callerClinicId,
     password_hash,
+    created_by_id: session.user.id,
   });
 
   return NextResponse.json({ user: newUser }, { status: 201 });

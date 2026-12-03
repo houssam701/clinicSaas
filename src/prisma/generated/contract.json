@@ -1210,6 +1210,13 @@
                   "kind": "scalar"
                 }
               },
+              "created_by_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
                 "type": {
@@ -1298,6 +1305,22 @@
                   "namespace": "public"
                 }
               },
+              "creator": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "created_by_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
               "permissions": {
                 "cardinality": "1:N",
                 "on": {
@@ -1321,6 +1344,9 @@
                 },
                 "created_at": {
                   "column": "created_at"
+                },
+                "created_by_id": {
+                  "column": "created_by_id"
                 },
                 "email": {
                   "column": "email"
@@ -2222,6 +2248,11 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
+                "created_by_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "email": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2280,6 +2311,23 @@
                     "namespaceId": "public",
                     "tableName": "Clinic"
                   }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "created_by_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
                 }
               ],
               "indexes": [
@@ -2289,6 +2337,14 @@
                   ],
                   "name": "User_clinic_id_idx_4265e318",
                   "prefix": "User_clinic_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "created_by_id"
+                  ],
+                  "name": "User_created_by_id_idx_2b1d9a03",
+                  "prefix": "User_created_by_id_idx",
                   "unique": false
                 }
               ],
@@ -2455,7 +2511,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ad88bf8a783f510367b76a59a57634a09f40b9bb18d192c920e53f35c59ca5fa"
+    "storageHash": "afac4e307dc06f4fa126a47d991fab498629d7753f478018f063098a3bf7b578"
   },
   "execution": {
     "executionHash": "b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8",

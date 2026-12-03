@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ad88bf8a783f510367b76a59a57634a09f40b9bb18d192c920e53f35c59ca5fa'>;
+  StorageHashBase<'afac4e307dc06f4fa126a47d991fab498629d7753f478018f063098a3bf7b578'>;
 export type ExecutionHash =
   ExecutionHashBase<'b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8'>;
 export type ProfileHash =
@@ -327,6 +327,7 @@ export type FieldOutputTypes = {
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly created_by_id: CodecTypes['pg/text@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly first_name: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -426,6 +427,7 @@ export type FieldInputTypes = {
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly created_by_id: CodecTypes['pg/text@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly first_name: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -525,6 +527,7 @@ export type StorageColumnTypes = {
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly created_by_id: CodecTypes['pg/text@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly first_name: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -624,6 +627,7 @@ export type StorageColumnInputTypes = {
     readonly User: {
       readonly clinic_id: CodecTypes['pg/text@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly created_by_id: CodecTypes['pg/text@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly first_name: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -753,6 +757,7 @@ export namespace Models {
   export type public_User = {
     clinic_id: CodecTypes['pg/text@1']['output'] | null;
     created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    created_by_id: CodecTypes['pg/text@1']['output'] | null;
     email: CodecTypes['pg/text@1']['output'];
     first_name: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
@@ -762,8 +767,9 @@ export namespace Models {
     updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     appointments: public_Appointment[];
     clinic: public_Clinic | null;
+    creator: public_User | null;
     permissions: public_UserPermission[];
-    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'permissions';
+    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'creator' | 'permissions';
   };
   export type public_UserPermission = {
     can_create: CodecTypes['pg/bool@1']['output'];
@@ -1402,6 +1408,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: false;
                 };
+                readonly created_by_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly email: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1447,6 +1458,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['clinic_id'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'User_created_by_id_idx_2b1d9a03';
+                  readonly prefix: 'User_created_by_id_idx';
+                  readonly columns: readonly ['created_by_id'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -1458,6 +1475,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Clinic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['created_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2310,6 +2339,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
               };
+              readonly created_by_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2366,6 +2399,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly creator: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['created_by_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly permissions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2384,6 +2426,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly clinic_id: { readonly column: 'clinic_id' };
                 readonly created_at: { readonly column: 'created_at' };
+                readonly created_by_id: { readonly column: 'created_by_id' };
                 readonly email: { readonly column: 'email' };
                 readonly first_name: { readonly column: 'first_name' };
                 readonly id: { readonly column: 'id' };
