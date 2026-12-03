@@ -9,13 +9,6 @@ export const navigationConfig: NavigationConfig = {
     logoEnd: "Sync",
     href: PATHS.dashboard,
   },
-  emergency: {
-    label: "Emergency",
-    icon: "emergency",
-    hasAlertDot: true,
-    href: PATHS.emergency,
-    description: "Urgent care & emergency call line",
-  },
   mainNav: [
     {
       id: "dashboard",
@@ -44,20 +37,6 @@ export const navigationConfig: NavigationConfig = {
       href: PATHS.doctors,
       icon: "doctors",
       module: "Doctors",
-    },
-    {
-      id: "messages",
-      label: "Messages",
-      href: PATHS.messages,
-      icon: "messages",
-      module: "Messages",
-    },
-    {
-      id: "reviews",
-      label: "Reviews",
-      href: PATHS.reviews,
-      icon: "reviews",
-      module: "Reviews",
     },
     {
       id: "finances",

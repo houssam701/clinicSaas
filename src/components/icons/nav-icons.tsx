@@ -1,13 +1,7 @@
 import type { IconType } from "react-icons";
 import {
   HiOutlineCalendarDays,
-  HiOutlineChatBubbleLeftRight,
-  HiOutlineComputerDesktop,
-  HiOutlineMicrophone,
-  HiOutlineMoon,
   HiOutlineSquares2X2,
-  HiOutlineStar,
-  HiOutlineSun,
   HiOutlineUserCircle,
   HiOutlineUserGroup,
   HiOutlineUsers,
@@ -21,15 +15,9 @@ const NAV_ICONS: Record<NavIconName, IconType> = {
   appointments: HiOutlineCalendarDays,
   patients: HiOutlineUsers,
   doctors: HiOutlineUserGroup,
-  messages: HiOutlineChatBubbleLeftRight,
-  reviews: HiOutlineStar,
   finances: HiOutlineWallet,
   account: HiOutlineUserCircle,
   team: HiOutlineUserGroup,
-  emergency: HiOutlineMicrophone,
-  sun: HiOutlineSun,
-  moon: HiOutlineMoon,
-  monitor: HiOutlineComputerDesktop,
 };
 
 /** A sidebar link's icon by name (decorative: the link carries the label). */

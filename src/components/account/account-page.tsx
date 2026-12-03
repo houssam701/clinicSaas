@@ -12,13 +12,8 @@ import {
 import { loadMyAccess } from "@/lib/access-page";
 import { modulesForRole } from "@/lib/permission-grid";
 import { PERMISSION_ACTIONS, PERMISSION_ACTION_LABELS, type PermissionGrid } from "@/config/permissions";
+import { ROLE_BADGE } from "@/config/roles";
 import { UserRole } from "@/types/users";
-
-const ROLE_BADGE: Record<UserRole, string> = {
-  [UserRole.SuperAdmin]: "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",
-  [UserRole.Admin]: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",
-  [UserRole.Staff]: "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-};
 
 const ROLE_HINT: Record<UserRole, string> = {
   [UserRole.SuperAdmin]: "Manages clinics and users across the whole platform.",
