@@ -59,7 +59,7 @@ export function ResetPasswordForm({ action }: { action: (state: ResetPasswordSta
         type="button"
         onClick={() => setShow((v) => !v)}
         aria-pressed={show}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-primary"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-primary"
       >
         {show ? <HiOutlineEyeSlash aria-hidden="true" className="h-4 w-4" /> : <HiOutlineEye aria-hidden="true" className="h-4 w-4" />}
         {show ? "Hide passwords" : "Show passwords"}

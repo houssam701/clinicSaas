@@ -18,7 +18,7 @@ export function AuthField({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-bold text-slate-700 mb-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
         {label}
       </label>
       <div className="relative">
@@ -31,8 +31,8 @@ export function AuthField({
           aria-invalid={!!error}
           aria-describedby={describedBy}
           className={cn(
-            "block w-full pl-11 pr-4 py-3 bg-slate-50 border rounded-md text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base",
-            error ? "border-red-400 focus:ring-red-200" : "border-slate-200"
+            "block w-full pl-11 pr-4 py-3 bg-white border rounded-lg text-slate-800 placeholder-slate-400 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base",
+            error ? "border-red-400 focus:ring-red-200" : "border-slate-300 dark:border-slate-700"
           )}
           {...input}
         />

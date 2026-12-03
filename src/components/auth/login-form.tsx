@@ -48,12 +48,12 @@ export function LoginForm() {
   const [state, formAction] = useActionState(loginAction, initialState);
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} className="space-y-5" noValidate>
       {/* Top-level error banner */}
       {state.error && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600"
+          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
         >
           <HiOutlineExclamationTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
           {state.error}
@@ -63,10 +63,10 @@ export function LoginForm() {
       {/* Email Address */}
       <div>
         <label
-          className="block text-sm font-bold text-slate-700 mb-2"
+          className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
           htmlFor="email"
         >
-          Email Address
+          Email
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
@@ -83,10 +83,10 @@ export function LoginForm() {
             aria-describedby={
               state.fieldErrors?.email ? "email-error" : undefined
             }
-            className={`block w-full pl-11 pr-4 py-3 bg-slate-50 border rounded-md text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base ${
+            className={`block w-full pl-11 pr-4 py-3 bg-white border rounded-lg text-slate-800 placeholder-slate-400 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base ${
               state.fieldErrors?.email
                 ? "border-red-400 focus:ring-red-200"
-                : "border-slate-200"
+                : "border-slate-300 dark:border-slate-700"
             }`}
             placeholder="name@example.com"
           />
@@ -100,16 +100,16 @@ export function LoginForm() {
 
       {/* Password */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between mb-1.5">
           <label
-            className="block text-sm font-bold text-slate-700"
+            className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
             htmlFor="password"
           >
             Password
           </label>
           <Link
             href={PATHS.forgotPassword}
-            className="text-sm font-bold text-primary hover:text-blue-700 transition-colors focus:outline-none focus-visible:underline"
+            className="text-sm font-semibold text-primary hover:text-blue-700 transition-colors focus:outline-none focus-visible:underline"
           >
             Forgot password?
           </Link>
@@ -129,10 +129,10 @@ export function LoginForm() {
             aria-describedby={
               state.fieldErrors?.password ? "password-error" : undefined
             }
-            className={`block w-full pl-11 pr-11 py-3 bg-slate-50 border rounded-md text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base ${
+            className={`block w-full pl-11 pr-11 py-3 bg-white border rounded-lg text-slate-800 placeholder-slate-400 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base ${
               state.fieldErrors?.password
                 ? "border-red-400 focus:ring-red-200"
-                : "border-slate-200"
+                : "border-slate-300 dark:border-slate-700"
             }`}
             placeholder="••••••••"
           />
