@@ -7,6 +7,7 @@ import { updateClinicSettingsAction } from "@/actions/update-clinic-settings";
 import type { ClinicModel } from "@/types/clinics";
 import { UserRole } from "@/types/users";
 import { currencyOptions, timeZoneOptions } from "@/lib/clinic-options";
+import { formatBytes, mbToBytes } from "@/lib/storage-size";
 
 const card = "rounded-xl glass-card";
 
@@ -35,7 +36,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   }
 
   const res = await serverApiFetch(API_PATHS.myClinic);
-  const clinic: ClinicModel | null = res.ok ? (await res.json()).clinic : null;
+  const { clinic = null, storage = null }: { clinic?: ClinicModel | null; storage?: { used_bytes: number; files: number } | null } = res.ok ? await res.json() : {};
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -77,6 +78,20 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               currencies={currencyOptions(clinic.currency)}
             />
           </section>
+
+          {storage && (
+            <section className={`${card} flex flex-wrap items-baseline justify-between gap-2 px-6 py-4 sm:px-8`}>
+              <span className="text-sm font-bold text-slate-700 dark:text-slate-300">File storage</span>
+              <span className="text-sm text-slate-600 dark:text-slate-300">
+                <span className="font-semibold tabular-nums">{formatBytes(storage.used_bytes)}</span>
+                {clinic.storage_limit_mb !== null ? ` of ${formatBytes(mbToBytes(clinic.storage_limit_mb))}` : ""} used
+                <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">
+                  {storage.files} uploaded file{storage.files === 1 ? "" : "s"}
+                  {clinic.storage_limit_mb !== null && ". At the limit, no more files can be uploaded."}
+                </span>
+              </span>
+            </section>
+          )}
 
           <section className={`${card} flex flex-wrap items-baseline justify-between gap-2 px-6 py-4 sm:px-8`}>
             <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Clinic type</span>

@@ -3,6 +3,7 @@ import type { PermissionModule } from "@/config/permissions";
 export type NavIconName =
   | "dashboard"
   | "appointments"
+  | "storage"
   | "patients"
   | "finances"
   | "reports"

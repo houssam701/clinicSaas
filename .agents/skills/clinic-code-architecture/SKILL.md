@@ -317,6 +317,23 @@ existing examples named below instead of inventing a new pattern.
 - Uploads land in the waiting folder `pending/{clinic}/{patient}/` (`pendingDocumentsPrefix`) and are moved
   to the patient folder (`FileStorage.move`) only when the document is saved. A bucket lifecycle rule
   (prefix `pending/`, delete after 1 day) removes abandoned uploads; never put saved files under `pending/`.
+- Storage per clinic = sum of its documents' `size_bytes` (measured in the bucket on save), grouped by
+  `PatientDocument.clinic_id` (`StorageRepository`). Every new document sets `clinic_id`; never list the bucket.
+- The limit is `Clinic.storage_limit_mb` (null = no limit), set by the SuperAdmin on the Storage page. Check it
+  with `storageRoomError` (`src/services/storage-quota.ts`) at both upload steps: the declared size at
+  upload-url, the real size on save (over the limit: delete the pending file, 422 `STORAGE_LIMIT`). Stored files
+  are never touched.
+
+### Clinic subscriptions (paid outside the platform)
+- The SuperAdmin records each payment (`SubscriptionPayment`: amount, currency, months, method, note, period).
+  `Clinic.paid_until` is always the latest `period_end` (written in the same transaction; recomputed when a
+  payment is removed). A payment starts the day after the paid period, or today when nothing is paid ahead
+  (`nextPeriod` in `src/lib/subscription.ts`).
+- New clinics get `trial_ends_at` = today + `TRIAL_DAYS` - 1. Status (`subscriptionStatus`): trial / active /
+  expired / none, compared as UTC calendar days (`platformToday`).
+- **Warnings only:** an ended subscription never blocks a clinic. Admins see `<SubscriptionNotice>` from
+  `ENDING_SOON_DAYS` before the end; the SuperAdmin sees ended and ending clinics on the dashboard.
+- Payments, removals, trial and storage-limit changes go to the activity log.
 
 ### Dates, times and appointments
 

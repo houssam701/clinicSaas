@@ -15,9 +15,11 @@ interface DashboardShellProps {
   user?: ShellUser;
   /** True on the first page after signing in */
   showWelcome?: boolean;
+  /** A notice above every page (e.g. the subscription ending), built on the server */
+  notice?: React.ReactNode;
 }
 
-export function DashboardShell({ children, config = navigationConfig, user, showWelcome = false }: DashboardShellProps) {
+export function DashboardShell({ children, config = navigationConfig, user, showWelcome = false, notice }: DashboardShellProps) {
   return (
     <div className="relative isolate min-h-screen flex flex-col lg:flex-row">
       {/* The colour field behind the glass surfaces (.app-ambient in globals.css) */}
@@ -38,6 +40,7 @@ export function DashboardShell({ children, config = navigationConfig, user, show
             marks itself data-page-width="full" */}
         <div className="max-w-7xl mx-auto w-full [&:has([data-page-width=full])]:max-w-none">
           <TopBar user={user} />
+          {notice}
           {children}
         </div>
       </main>
