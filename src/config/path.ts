@@ -39,7 +39,7 @@ export const PATHS = {
   messages: "/messages",
   reviews: "/reviews",
   finances: "/finances",
-  settings: "/settings",
+  account: "/account",
   emergency: "/emergency",
   // An Admin's own Staff and Admins (gated by the "Staff" / "Admins" permissions)
   team: {
@@ -57,7 +57,7 @@ export const PATHS = {
       new: "/platform/clinics/new",
       edit: (id: string) => `/platform/clinics/${segment(id)}/edit`,
     },
-    settings: "/platform/settings",
+    account: "/platform/account",
     users: {
       list: (query?: QueryParams) => withQuery("/platform/users", query),
       new: "/platform/users/new",
