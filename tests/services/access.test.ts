@@ -23,7 +23,7 @@ import { PermissionRepository } from "../../src/repository/permission-repository
 import { UserRepository } from "../../src/repository/user-repository";
 import { inTransaction } from "../../src/repository/transaction";
 import { applyAccessChange, checkTeamAccess, getGrid, isBelow, saveGrid } from "../../src/services/access";
-import { emptyGrid } from "../../src/lib/permission-grid";
+import { emptyGrid, gridVersion } from "../../src/lib/permission-grid";
 import type { PermissionAction, PermissionGrid, PermissionModule } from "../../src/config/permissions";
 import { UserRole } from "../../src/types/users";
 
@@ -111,6 +111,35 @@ describe("the ceiling", () => {
 
     // Removes Finances, keeps Patients edit, which the Admin does not have
     const result = await applyAccessChange(admin, staff, grid({ Patients: ["can_view", "can_edit"] }));
+
+    expect(result.ok).toBe(true);
+  });
+});
+
+// ─── Two people editing the same user ────────────────────────────────────────
+
+describe("expected version", () => {
+  it("refuses a save made from a page loaded before someone else's change (409), and saves nothing", async () => {
+    const superAdmin = addUser("super", UserRole.SuperAdmin, null);
+    const staff = addUser("staff", UserRole.Staff, "super");
+    give("staff", { Patients: ["can_view"] });
+    const loaded = gridVersion(await getGrid(staff));
+
+    give("staff", { Patients: ["can_view", "can_edit"] }); // someone else saved in between
+
+    const result = await applyAccessChange(superAdmin, staff, grid({ Patients: ["can_view"], Finances: ["can_view"] }), loaded);
+
+    expect(result).toMatchObject({ ok: false, status: 409 });
+    expect(PermissionRepository.bulkReplacePermissions).not.toHaveBeenCalled();
+  });
+
+  it("saves when the access is still what the page loaded", async () => {
+    const superAdmin = addUser("super", UserRole.SuperAdmin, null);
+    const staff = addUser("staff", UserRole.Staff, "super");
+    give("staff", { Patients: ["can_view"] });
+    const loaded = gridVersion(await getGrid(staff));
+
+    const result = await applyAccessChange(superAdmin, staff, grid({ Patients: ["can_view", "can_edit"] }), loaded);
 
     expect(result.ok).toBe(true);
   });
