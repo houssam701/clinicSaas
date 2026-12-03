@@ -8,7 +8,7 @@ import { ACTIVITY_CATEGORIES, ACTIVITY_PAGE_SIZE, type ActivityCategory } from "
 import { UserRole } from "@/types/users";
 import type { ActivityEntry } from "@/types/activity";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 /**
  * Server Component: Activity

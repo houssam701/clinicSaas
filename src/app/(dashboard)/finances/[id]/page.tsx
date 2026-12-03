@@ -18,7 +18,7 @@ import { updateInvoiceAction } from "@/actions/update-invoice";
 import { EditInvoiceForm } from "@/components/finances/edit-invoice-form";
 import { PAYMENT_METHOD_LABELS, type InvoiceDetail, type PaymentMethod } from "@/types/invoices";
 
-const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
+const card = "rounded-xl glass-card";
 
 const rowButton =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors";

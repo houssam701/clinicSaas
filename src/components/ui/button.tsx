@@ -25,7 +25,7 @@ export interface ButtonProps
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_8px_16px_-4px_rgba(38,98,240,0.25)] hover:shadow-[0_12px_20px_-4px_rgba(38,98,240,0.4)] hover:-translate-y-0.5 active:translate-y-0 focus:ring-primary/30 border border-transparent",
+    "text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)] hover:shadow-[0_3px_8px_-2px_rgba(38,98,240,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 active:translate-y-0 focus:ring-primary/30 border border-transparent",
   secondary:
     "bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200/80 hover:-translate-y-0.5 active:translate-y-0 focus:ring-slate-300",
   outline:

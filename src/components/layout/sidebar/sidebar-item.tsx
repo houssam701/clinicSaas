@@ -26,10 +26,10 @@ export function SidebarItem({ item, onNavigate }: SidebarItemProps) {
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3.5 px-3 py-2.5 rounded-md font-medium text-[15px] transition-all duration-150 select-none group focus:outline-none focus:ring-2 focus:ring-primary/40",
+        "flex items-center gap-3.5 px-3 py-2.5 rounded-lg font-medium text-[15px] transition-all duration-150 select-none group focus:outline-none focus:ring-2 focus:ring-primary/40",
         isActive
-          ? "bg-slate-200/70 dark:bg-slate-800 text-slate-900 dark:text-white font-bold shadow-xs"
-          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/40 dark:hover:bg-slate-800/50"
+          ? "bg-white/85 dark:bg-white/10 text-slate-900 dark:text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,23,42,0.06),0_4px_12px_-6px_rgba(38,98,240,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/55 dark:hover:bg-white/5"
       )}
     >
       <span

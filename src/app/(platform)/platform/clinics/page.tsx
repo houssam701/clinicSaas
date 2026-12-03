@@ -73,7 +73,7 @@ export default async function PlatformClinicsPage({
         </div>
         <Link
           href={PATHS.platform.clinics.new}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_8px_16px_-4px_rgba(38,98,240,0.25)] hover:-translate-y-0.5 transition-all"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-md text-white bg-gradient-to-r from-primary to-blue-700 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 transition-all"
         >
           + New clinic
         </Link>
@@ -153,7 +153,7 @@ export default async function PlatformClinicsPage({
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70">
+      <div className="overflow-x-auto rounded-xl glass-card">
         {loadError ? (
           <p className="p-8 text-center text-sm text-red-600">Could not load clinics. Please refresh the page.</p>
         ) : clinics.length === 0 ? (

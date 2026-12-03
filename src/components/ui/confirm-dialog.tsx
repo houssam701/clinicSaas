@@ -86,9 +86,9 @@ export function ConfirmDialog({
         if (e.target === e.currentTarget) requestClose();
       }}
       className={cn(
-        "bg-white dark:bg-slate-900 text-left shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-[2px]",
+        "glass-pop text-left backdrop:bg-slate-900/35 backdrop:backdrop-blur-[3px]",
         // Centered popup on every screen; never wider or taller than the viewport
-        "m-auto box-border w-[calc(100vw-2rem)] max-w-md max-h-[calc(100dvh-2rem)] rounded-lg p-0",
+        "m-auto box-border w-[calc(100vw-2rem)] max-w-md max-h-[calc(100dvh-2rem)] rounded-2xl p-0",
         "overflow-x-hidden overflow-y-auto overscroll-contain",
       )}
     >

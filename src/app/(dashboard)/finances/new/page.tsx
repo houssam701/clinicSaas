@@ -45,7 +45,7 @@ export default async function NewTreatmentPage({
           Record the full cost. The patient can pay it all now, in parts over time, or later.
         </p>
       </div>
-      <div className="rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70 p-6 sm:p-8">
+      <div className="rounded-xl glass-card p-6 sm:p-8">
         <InvoiceForm
           action={createInvoiceAction}
           patient={patient ? { id: patient.id, name: patientName(patient) } : null}

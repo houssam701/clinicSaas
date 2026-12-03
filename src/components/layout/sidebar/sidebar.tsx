@@ -18,7 +18,7 @@ interface SidebarProps {
 /**
  * Sidebar Component
  * 
- * Background uses bgColor (#f1f5f8 in light mode) - no white background.
+ * Transparent: the caller gives the surface (glass on desktop in DashboardShell, the drawer on phones).
  * Adheres to SOLID: Composed of single-responsibility subcomponents,
  * driven entirely by navigationConfig. The caller sets its size: pinned to the
  * screen on desktop (DashboardShell), content height in the drawer (MobileSidebar).
@@ -27,7 +27,7 @@ export function Sidebar({ className, onNavigate, showBrand = true, config = navi
   return (
     <aside
       className={cn(
-        "shrink-0 flex flex-col justify-between p-6 bg-bgColor dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[6px_0_24px_-10px_rgba(15,23,42,0.18)] dark:shadow-[6px_0_24px_-10px_rgba(0,0,0,0.6)] z-10 transition-colors duration-200 select-none",
+        "shrink-0 flex flex-col justify-between p-6 z-10 select-none",
         className
       )}
     >
@@ -51,7 +51,7 @@ export function Sidebar({ className, onNavigate, showBrand = true, config = navi
       </div>
 
       {/* Bottom Section: Account + Log out */}
-      <div className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3">
+      <div className="pt-6 border-t border-slate-900/[0.06] dark:border-white/[0.06] space-y-3">
         <SidebarNav
           items={config.bottomNav}
           ariaLabel="System Navigation"
