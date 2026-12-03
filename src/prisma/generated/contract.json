@@ -547,6 +547,20 @@
                   "kind": "scalar"
                 }
               },
+              "ending_email_for": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "ending_email_hours": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -743,6 +757,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "ending_email_for": {
+                  "column": "ending_email_for"
+                },
+                "ending_email_hours": {
+                  "column": "ending_email_hours"
                 },
                 "id": {
                   "column": "id"
@@ -2805,6 +2825,16 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "ending_email_for": {
+                  "codecId": "pg/date-string@1",
+                  "nativeType": "date",
+                  "nullable": true
+                },
+                "ending_email_hours": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -4159,7 +4189,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "60cef7495d87ed156858d32918b3569ab26db52689d9e2e3fc037e4f66e2ff29"
+    "storageHash": "59dce04fd5e3870a8b73d85782aff13d3765a296c2172100e6d5aae361fb1efc"
   },
   "execution": {
     "executionHash": "93b5aa0949d43e74e5e86202008080c10bc552b367d0f716afc223faea75982c",

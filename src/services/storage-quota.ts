@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ClinicRepository } from "../repository/clinic-repository";
 import { StorageRepository } from "../repository/storage-repository";
 import { fitsInLimit, formatBytes, mbToBytes } from "../lib/storage-size";
+import { SUPPORT_EMAIL } from "../config/support";
 
 /**
  * The clinic's storage limit (set by the SuperAdmin; null = no limit). An
@@ -28,7 +29,7 @@ export async function storageRoomError(
   const message =
     `Your clinic has used ${formatBytes(used_bytes)} of its ${formatBytes(mbToBytes(limitMb))} storage` +
     (left > 0 ? ` (${formatBytes(left)} left), so this ${formatBytes(addBytes)} file does not fit.` : ", so no more files can be added.") +
-    " Delete files you no longer need, or contact BienSync to raise the limit.";
+    ` Delete files you no longer need, or contact BienSync at ${SUPPORT_EMAIL} to raise the limit.`;
   return NextResponse.json(
     { error: message, code: "STORAGE_LIMIT", details: { fieldErrors: { [field]: [message] } } },
     { status: 422 }

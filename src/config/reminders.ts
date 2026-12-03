@@ -11,7 +11,7 @@ export const MAX_REMINDER_DAYS = 7;
 /** No reminder for a visit closer than this (booked at the last minute, or the job was down). */
 export const REMINDER_MIN_LEAD_HOURS = 2;
 
-/** At most this many emails per run; the rest go on the next run. Keeps each run short. */
+/** At most this many emails per run; the rest go on the next run. Each run also stops at JOB_TIME_BUDGET_MS (config/cron.ts). */
 export const REMINDER_BATCH_SIZE = 40;
 
 /** Pause between two emails, to stay under the provider's rate limit (Resend: 2 per second). */

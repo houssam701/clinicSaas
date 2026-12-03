@@ -6,6 +6,7 @@ import { getBaseUrl } from "../lib/api";
 import { API_PATHS, PATHS } from "../config/path";
 import { unsubscribeSignature } from "./reminder-unsubscribe";
 import { REMINDER_BATCH_SIZE, REMINDER_MIN_LEAD_HOURS, REMINDER_SEND_INTERVAL_MS } from "../config/reminders";
+import { JOB_TIME_BUDGET_MS } from "../config/cron";
 
 export interface ReminderRunResult {
   /** Reminders that were due in this run (at most the batch size) */
@@ -17,6 +18,8 @@ export interface ReminderRunResult {
   retryLater: number;
   /** Another run took them first */
   skipped: number;
+  /** Left for the next run: this run reached its time budget (still due, not claimed) */
+  deferred: number;
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -28,16 +31,28 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * (a conditional update), so overlapping runs never send twice. A temporary
  * failure gives the claim back; a permanent one (bad address) does not, so
  * nobody is emailed over and over. Patient addresses are never logged.
+ * The run stops after `budgetMs` (JOB_TIME_BUDGET_MS) so the scheduler gets
+ * its answer in time; the rest stay due for the next run.
  */
-export async function sendDueReminders(now = new Date(), sender?: EmailSender): Promise<ReminderRunResult> {
+export async function sendDueReminders(
+  now = new Date(),
+  sender?: EmailSender,
+  budgetMs = JOB_TIME_BUDGET_MS
+): Promise<ReminderRunResult> {
+  const startedAt = Date.now();
   const earliest = new Date(now.getTime() + REMINDER_MIN_LEAD_HOURS * 3_600_000);
   const due = await ReminderRepository.due(now, earliest, REMINDER_BATCH_SIZE);
-  const result: ReminderRunResult = { due: due.length, sent: 0, failedPermanently: 0, retryLater: 0, skipped: 0 };
+  const result: ReminderRunResult = { due: due.length, sent: 0, failedPermanently: 0, retryLater: 0, skipped: 0, deferred: 0 };
   if (due.length === 0) return result;
 
   const mailer = sender ?? getEmailSender();
   for (const [i, appt] of due.entries()) {
     if (!appt.patient?.email || !appt.clinic) continue;
+    // Out of time (counting the pause before this email): answer now, the rest go next run
+    if (Date.now() - startedAt + (i > 0 ? REMINDER_SEND_INTERVAL_MS : 0) > budgetMs) {
+      result.deferred = due.length - i;
+      break;
+    }
     if (!(await ReminderRepository.claim(appt.id, new Date().toISOString()))) {
       result.skipped++;
       continue;

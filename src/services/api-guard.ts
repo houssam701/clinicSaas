@@ -105,9 +105,32 @@ export async function checkModulePermission(
 }
 
 /**
+ * 403 when the caller's clinic is read-only (its subscription has ended),
+ * null otherwise. The SuperAdmin is never blocked. Every route that changes
+ * clinic data calls it: authenticateForModule does for any action but
+ * "can_view", and the team routes call it directly.
+ */
+export async function clinicReadOnlyError(user: {
+  role: UserRole | string;
+  clinic_id?: string | null;
+}): Promise<NextResponse | null> {
+  if (user.role === UserRole.SuperAdmin || !user.clinic_id) return null;
+  // Dynamic import, like checkModulePermission (repository → db → service)
+  const [{ ClinicRepository }, { isReadOnly, READ_ONLY_MESSAGE }] = await Promise.all([
+    import("../repository/clinic-repository"),
+    import("../lib/subscription"),
+  ]);
+  const clinic = await ClinicRepository.findById(user.clinic_id);
+  if (!clinic || !isReadOnly(clinic)) return null;
+  return NextResponse.json({ error: READ_ONLY_MESSAGE, code: "READ_ONLY" }, { status: 403 });
+}
+
+/**
  * Authenticates any role, then requires `action` on `moduleName` for everyone
- * except the SuperAdmin. Use it instead of authenticate() in module routes,
- * then still enforce the clinic boundary with canAccessClinic.
+ * except the SuperAdmin. Any action but "can_view" is also refused while the
+ * caller's clinic is read-only (clinicReadOnlyError). Use it instead of
+ * authenticate() in module routes, then still enforce the clinic boundary
+ * with canAccessClinic.
  *
  * @example
  *   const { session, error } = await authenticateForModule("Patients", "can_view");
@@ -121,5 +144,10 @@ export async function authenticateForModule(
   if (result.error || result.session.user.role === UserRole.SuperAdmin) return result;
 
   const permError = await checkModulePermission(result.session.user.id, moduleName, action);
-  return permError ? { session: null, error: permError } : result;
+  if (permError) return { session: null, error: permError };
+  if (action !== "can_view") {
+    const readOnly = await clinicReadOnlyError(result.session.user);
+    if (readOnly) return { session: null, error: readOnly };
+  }
+  return result;
 }

@@ -2,7 +2,8 @@ import { cache } from "react";
 import { sendApiJson, serverApiFetch } from "@/lib/server-api";
 import { API_PATHS } from "@/config/path";
 import { PERMISSION_MODULES, type PermissionGrid } from "@/config/permissions";
-import { fullGrid, gridFromRows, gridVersion } from "@/lib/permission-grid";
+import { fullGrid, gridFromRows, gridVersion, viewOnly } from "@/lib/permission-grid";
+import { isReadOnly } from "@/lib/subscription";
 import { UserRole, type PublicUser } from "@/types/users";
 import type { UserPermissionModel } from "@/types/permissions";
 import type { ClinicModel } from "@/types/clinics";
@@ -31,9 +32,12 @@ export type AccessPageData = {
  * Wrapped in React's cache(), so the layout and the page share one result per
  * request instead of each calling the API. A new request always reads fresh
  * permissions, so revoked access still applies on the next click.
+ *
+ * readOnly: the clinic's subscription has ended. The grid is then view only,
+ * so pages hide add, edit and delete (the API refuses them anyway).
  */
 export const loadMyAccess = cache(
-  async (): Promise<{ me: PublicUser; clinic: ClinicModel | null; grid: PermissionGrid } | null> => {
+  async (): Promise<{ me: PublicUser; clinic: ClinicModel | null; grid: PermissionGrid; readOnly: boolean } | null> => {
     const res = await sendApiJson(API_PATHS.auth.me, "GET");
     if (!res?.ok) return null;
     const {
@@ -41,7 +45,10 @@ export const loadMyAccess = cache(
       clinic,
       permissions,
     }: { user: PublicUser; clinic: ClinicModel | null; permissions: UserPermissionModel[] } = await res.json();
-    return { me, clinic, grid: me.role === UserRole.SuperAdmin ? fullGrid() : gridFromRows(permissions) };
+    if (me.role === UserRole.SuperAdmin) return { me, clinic, grid: fullGrid(), readOnly: false };
+    const readOnly = !!clinic && isReadOnly(clinic);
+    const grid = gridFromRows(permissions);
+    return { me, clinic, grid: readOnly ? viewOnly(grid) : grid, readOnly };
   }
 );
 

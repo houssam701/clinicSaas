@@ -68,6 +68,13 @@ export function normalizeForRole(grid: PermissionGrid, role: UserRole | string):
   return out;
 }
 
+/** The same grid with only "view" kept (a read-only clinic). */
+export function viewOnly(grid: PermissionGrid): PermissionGrid {
+  const out = emptyGrid();
+  for (const m of PERMISSION_MODULES) out[m].can_view = grid[m].can_view;
+  return out;
+}
+
 /** Cell-by-cell AND of two grids. */
 export function intersect(a: PermissionGrid, b: PermissionGrid): PermissionGrid {
   const out = emptyGrid();

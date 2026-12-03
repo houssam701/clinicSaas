@@ -1,7 +1,8 @@
 /**
  * Clinic subscriptions, paid outside the platform: the SuperAdmin records
  * each payment and BienSync tracks the trial and "paid until" dates.
- * Warnings only: an ended subscription never blocks the clinic.
+ * An ended subscription makes the clinic read-only (isReadOnly; the API
+ * refuses changes, see clinicReadOnlyError in src/services/api-guard.ts).
  * Rules: src/lib/subscription.ts.
  */
 
@@ -10,6 +11,18 @@ export const TRIAL_DAYS = 30;
 
 /** Warn this many days before a trial or paid period ends. */
 export const ENDING_SOON_DAYS = 7;
+
+/**
+ * "Ending soon" emails to the clinic's admins, this many hours before the
+ * clinic becomes read-only (the start of the day after the last covered day,
+ * UTC). Sent by GET /api/cron/subscription-reminders (run it every hour).
+ * A late run sends only the latest step that is due, never two at once.
+ */
+export const ENDING_EMAIL_HOURS = [48, 24] as const;
+export type EndingEmailStep = (typeof ENDING_EMAIL_HOURS)[number];
+
+/** At most this many clinics per run; the rest go on the next run. */
+export const ENDING_EMAIL_BATCH_SIZE = 25;
 
 /** How many months one payment can cover. */
 export const MAX_PAYMENT_MONTHS = 36;
