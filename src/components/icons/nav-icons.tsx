@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import {
+  HiOutlineBuildingOffice2,
   HiOutlineCalendarDays,
   HiOutlineChartBar,
   HiOutlineSquares2X2,
@@ -15,11 +16,11 @@ const NAV_ICONS: Record<NavIconName, IconType> = {
   dashboard: HiOutlineSquares2X2,
   appointments: HiOutlineCalendarDays,
   patients: HiOutlineUsers,
-  doctors: HiOutlineUserGroup,
   finances: HiOutlineWallet,
   reports: HiOutlineChartBar,
-  account: HiOutlineUserCircle,
+  clinics: HiOutlineBuildingOffice2,
   team: HiOutlineUserGroup,
+  account: HiOutlineUserCircle,
 };
 
 /** A sidebar link's icon by name (decorative: the link carries the label). */

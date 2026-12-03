@@ -20,20 +20,20 @@ export const platformNavigationConfig: NavigationConfig = {
       id: "platform-clinics",
       label: "Clinics",
       href: PATHS.platform.clinics.list(),
-      icon: "patients",
+      icon: "clinics",
     },
     {
       id: "platform-users",
       label: "Users",
       href: PATHS.platform.users.list(),
-      icon: "doctors",
+      icon: "team",
     },
   ],
   bottomNav: [
     {
       id: "platform-account",
       label: "Account",
-      href: PATHS.platform.account,
+      href: PATHS.platform.account(),
       icon: "account",
     },
   ],

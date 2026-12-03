@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import * as argon2 from "argon2";
+import { hashPassword } from "@/lib/password";
 import { auth } from "../../../lib/auth";
 import { UserRepository } from "../../../repository/user-repository";
 import { ClinicRepository } from "../../../repository/clinic-repository";
@@ -192,12 +192,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 7. Hash password with Argon2id (memory-hard, OWASP top recommendation)
-  const password_hash = await argon2.hash(parsed.data.password, {
-    type:        argon2.argon2id,
-    memoryCost:  65536, // 64 MB
-    timeCost:    3,
-    parallelism: 4,
-  });
+  const password_hash = await hashPassword(parsed.data.password);
 
   // 8. Persist via repository — raw password never touches the DB layer.
   //    Two requests at once (e.g. a double-click) can both pass step 6; the

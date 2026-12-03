@@ -14,6 +14,8 @@ import { modulesForRole } from "@/lib/permission-grid";
 import { PERMISSION_ACTIONS, PERMISSION_ACTION_LABELS, type PermissionGrid } from "@/config/permissions";
 import { ROLE_LABEL } from "@/config/roles";
 import { UserRole } from "@/types/users";
+import { ChangePasswordForm } from "@/components/account/change-password-form";
+import { changePasswordAction } from "@/actions/change-password";
 
 const ROLE_HINT: Record<UserRole, string> = {
   [UserRole.SuperAdmin]: "Manages clinics and users across the whole platform.",
@@ -72,10 +74,12 @@ function AccessSummary({ role, grid }: { role: UserRole; grid: PermissionGrid })
  * Server Component: Account
  *
  * The signed-in user's own profile and access, from loadMyAccess (GET
- * /api/auth/me, shared with the layout: one call per request). Shared by the
- * clinic workspace (/account) and the platform (/platform/account).
+ * /api/auth/me, shared with the layout: one call per request), with a form to
+ * change their own password (?password=changed: done). Shared by the clinic
+ * workspace (/account) and the platform (/platform/account).
  */
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
+  const { password } = await searchParams;
   const data = await loadMyAccess();
 
   if (!data) {
@@ -166,6 +170,29 @@ export default async function AccountPage() {
           What you can do
         </h2>
         <AccessSummary role={role} grid={grid} />
+      </section>
+
+      {/* Password */}
+      <section className={card} aria-labelledby="account-password">
+        <h2
+          id="account-password"
+          className="border-b border-slate-200 dark:border-slate-800 px-6 py-4 text-sm font-bold text-slate-700 dark:text-slate-300"
+        >
+          Password
+        </h2>
+        <div className="space-y-4 p-6">
+          {password === "changed" && (
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
+              <HiOutlineCheckCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              Password changed. You are still signed in here; your other devices were signed out.
+            </p>
+          )}
+          {/* The SuperAdmin's Account page is the platform one */}
+          <ChangePasswordForm action={changePasswordAction.bind(null, role === UserRole.SuperAdmin ? "platform" : "clinic")} />
+        </div>
       </section>
     </div>
   );
