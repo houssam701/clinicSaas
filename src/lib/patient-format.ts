@@ -2,12 +2,12 @@
  * Display helpers for patient pages. Pure functions, no React, no IO.
  */
 
-type Named = { first_name: string; last_name: string };
+import { personInitials, personName } from "./person-name";
 
-export const patientName = (p: Named) => `${p.first_name} ${p.last_name}`;
+/** Capitalized full name (see personName); also used for team members. */
+export const patientName = personName;
 
-export const patientInitials = (p: Named) =>
-  `${p.first_name[0] ?? ""}${p.last_name[0] ?? ""}`.toUpperCase();
+export const patientInitials = personInitials;
 
 /** "15 Jun 1985" from a YYYY-MM-DD date or an ISO timestamp. */
 export function formatDate(value: string, month: "short" | "long" = "short"): string {

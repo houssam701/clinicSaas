@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from "next/server";
+import { capitalizeName } from "@/lib/person-name";
 import { UserRepository } from "@/repository/user-repository";
 import { PasswordResetRepository } from "@/repository/password-reset-repository";
 import { RequestPasswordResetSchema } from "@/types/users";
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
       await PasswordResetRepository.pruneExpired(new Date(now - 24 * 3_600_000).toISOString());
 
       const link = `${getBaseUrl()}${PATHS.resetPassword({ token })}`;
-      await getEmailSender().send(passwordResetEmail({ to: user.email, firstName: user.first_name, link, minutes: RESET_LINK_MINUTES }));
+      await getEmailSender().send(passwordResetEmail({ to: user.email, firstName: capitalizeName(user.first_name), link, minutes: RESET_LINK_MINUTES }));
     } catch (error) {
       // Logged for the operator; the link itself is never logged
       console.error("[password-reset] could not send the reset email:", error instanceof Error ? error.message : error);
