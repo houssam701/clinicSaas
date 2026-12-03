@@ -161,7 +161,7 @@ export function UserForm({
             onChange={set("first_name")}
             aria-describedby={errors.first_name ? "first_name-error" : undefined}
             className={inputClass(!!errors.first_name)}
-            placeholder="Amira"
+            placeholder="First name"
           />
           <FieldError id="first_name-error" messages={errors.first_name} />
         </div>
@@ -177,7 +177,7 @@ export function UserForm({
             onChange={set("last_name")}
             aria-describedby={errors.last_name ? "last_name-error" : undefined}
             className={inputClass(!!errors.last_name)}
-            placeholder="Hassan"
+            placeholder="Last name"
           />
           <FieldError id="last_name-error" messages={errors.last_name} />
         </div>
@@ -198,7 +198,7 @@ export function UserForm({
           readOnly={lockCredentials}
           aria-describedby={errors.email ? "email-error" : lockCredentials ? "credentials-hint" : undefined}
           className={`${inputClass(!!errors.email)}${lockCredentials ? " cursor-default bg-slate-50 text-slate-500 dark:bg-slate-900 dark:text-slate-400" : ""}`}
-          placeholder="amira@clinic.com"
+          placeholder="name@example.com"
         />
         <FieldError id="email-error" messages={errors.email} />
         {lockCredentials && (
