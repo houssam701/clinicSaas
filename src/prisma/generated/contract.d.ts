@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'842ce757ef146eaa331bde6eb1a433bd20f206ee4bd5def77977e34f93e950ce'>;
+  StorageHashBase<'afac4e307dc06f4fa126a47d991fab498629d7753f478018f063098a3bf7b578'>;
 export type ExecutionHash =
   ExecutionHashBase<'b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8'>;
 export type ProfileHash =
@@ -767,8 +767,9 @@ export namespace Models {
     updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     appointments: public_Appointment[];
     clinic: public_Clinic | null;
+    creator: public_User | null;
     permissions: public_UserPermission[];
-    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'permissions';
+    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'creator' | 'permissions';
   };
   export type public_UserPermission = {
     can_create: CodecTypes['pg/bool@1']['output'];
@@ -1474,6 +1475,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Clinic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['created_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2383,6 +2396,15 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['clinic_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly creator: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['created_by_id'];
                   readonly targetFields: readonly ['id'];
                 };
               };

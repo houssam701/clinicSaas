@@ -1305,6 +1305,22 @@
                   "namespace": "public"
                 }
               },
+              "creator": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "created_by_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
               "permissions": {
                 "cardinality": "1:N",
                 "on": {
@@ -2295,6 +2311,23 @@
                     "namespaceId": "public",
                     "tableName": "Clinic"
                   }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "created_by_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
                 }
               ],
               "indexes": [
@@ -2478,7 +2511,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "842ce757ef146eaa331bde6eb1a433bd20f206ee4bd5def77977e34f93e950ce"
+    "storageHash": "afac4e307dc06f4fa126a47d991fab498629d7753f478018f063098a3bf7b578"
   },
   "execution": {
     "executionHash": "b1966046a8c8f9506ea34c852271609f898197dc54e6eb3477191f0a804493c8",

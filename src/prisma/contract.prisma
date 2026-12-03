@@ -58,7 +58,11 @@ model User {
   last_name     String
   email         String                     @unique
   password_hash String
-  created_by_id String? // Who created this user; access removed from them is removed from this user too
+  // Who created this user. Access removed from the creator is removed from this user too.
+  // Null means no user created them: the seed, a setup script, or a creator whose row was
+  // deleted outside deleteUser (onDelete: SetNull). Null users are roots: no ceiling above them.
+  created_by_id String?
+  creator       User?                      @relation(fields: [created_by_id], references: [id], onDelete: SetNull)
   created_at    temporal.createdAtString()
   updated_at    temporal.updatedAtString()
 
