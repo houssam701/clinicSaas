@@ -222,7 +222,11 @@ existing examples named below instead of inventing a new pattern.
   - `saveGrid` runs the save and the whole cascade in one transaction (`inTransaction` from
     `src/repository/transaction.ts`; repository methods take the `tx` to join it).
 
-- Clinic sidebar links tied to a module set `module` on the `NavItem` (`src/config/navigation.ts`);
+- Admin-only modules (`MANAGEMENT_MODULES`: Settings, Staff, Admins) are never given to Staff, and routes for
+  them also check the Admin role itself. "Settings" (View / Edit) covers the clinic's own name, time zone and
+  currency through `GET/PATCH /api/clinic`; the clinic type stays SuperAdmin-only (it decides clinical fields).
+- Clinic sidebar links tied to a module set `module` on the `NavItem` (`src/config/navigation.ts`), in both
+  `mainNav` and `bottomNav`;
   `clinicNavigationFor({ grid, showTeam })` hides them when the user cannot view that module.
   Pages read access with `loadMyAccess()` (cached per request) to hide buttons; the API still checks.
 
@@ -252,6 +256,17 @@ existing examples named below instead of inventing a new pattern.
   to the server log; production throws instead of silently dropping them.
 - Email content lives in `src/emails/<name>.ts` (returns `{ subject, html, text }`): inline styles, a table
   layout, a plain-text version, and every interpolated value HTML-escaped. Never log links that grant access.
+
+### Scheduled jobs (appointment reminders)
+- A job is an API route under `/api/cron/` (`API_PATHS.cron.*`) that any scheduler calls with
+  `Authorization: Bearer <CRON_SECRET>` (compared in constant time; under 32 characters or unset = job off).
+  It answers with counts only, never personal data.
+- Keep each run light: indexed queries, a batch cap (`REMINDER_BATCH_SIZE`), pacing under the provider's rate
+  limit; whatever is left waits for the next run.
+- Claim each item with a conditional update (`reminder_sent_at` null → now) before acting, so overlapping
+  runs never repeat work. Give the claim back on a temporary failure; keep it on a permanent one (no loops).
+- Reminders follow the clinic's `reminders_enabled` / `reminder_days_before` (Settings page). Moving an
+  appointment clears `reminder_sent_at`. Emails never include the reason for the visit.
 
 ### File storage (provider-independent)
 

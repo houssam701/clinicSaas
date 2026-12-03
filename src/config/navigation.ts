@@ -48,6 +48,13 @@ export const navigationConfig: NavigationConfig = {
   ],
   bottomNav: [
     {
+      id: "settings",
+      label: "Settings",
+      href: PATHS.settings(),
+      icon: "settings",
+      module: "Settings",
+    },
+    {
       id: "account",
       label: "Account",
       href: PATHS.account(),
@@ -64,9 +71,10 @@ export const teamNavItem: NavItem = {
 };
 
 /**
- * The clinic sidebar for the signed-in user: only the modules they can view
- * (the API refuses the rest anyway), and Team before Account when allowed.
- * Without a grid (it could not be loaded) only the items without a module show.
+ * The clinic sidebar for the signed-in user: links tied to a module are kept
+ * only when they can view it (in both lists), and Team is added first in the
+ * bottom list when allowed. Without a grid (it could not be loaded) only the
+ * items without a module show.
  */
 export function clinicNavigationFor({
   grid,
