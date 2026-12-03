@@ -149,7 +149,7 @@ export function ClinicSettingsForm({ action, initial: given, readOnly = false, t
           <span>
             <span className="block text-sm font-semibold text-slate-800 dark:text-white">Email patients before their appointment</span>
             <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-              Only patients with an email address. The email gives the day, the time and who the visit is with, never the reason for the visit.
+              Only patients with an email address and &ldquo;Send appointment reminders by email&rdquo; ticked on their profile. The email gives the day, the time and who the visit is with, never the reason for the visit.
             </span>
           </span>
           <input

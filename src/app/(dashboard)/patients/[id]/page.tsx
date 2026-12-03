@@ -221,7 +221,7 @@ export default async function PatientPage({
                   {patient.email}
                 </a>
                 <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-                  {patient.email_reminders ? "Gets appointment reminders" : "No reminder emails (opted out)"}
+                  {patient.email_reminders ? "Gets appointment reminders" : "No reminder emails"}
                 </span>
               </>
             ) : (
