@@ -2,6 +2,7 @@ import { z } from "../lib/zod";
 import { PaginationQuerySchema } from "./pagination";
 import type { FieldOutputTypes } from "../prisma/generated/contract";
 import { isValidCurrency, isValidTimeZone } from "../lib/time-zone";
+import { MAX_REMINDER_DAYS } from "../config/reminders";
 
 /** An IANA time zone such as "Asia/Beirut". */
 const TimeZoneSchema = z.string().trim().refine(isValidTimeZone, "Choose a valid time zone.");
@@ -47,6 +48,26 @@ export const UpdateClinicSchema = z
     { message: "Provide a clinic name, type, time zone or currency to update." }
   );
 
+// PATCH /api/clinic: an Admin updates their own clinic. The type is not here:
+// it decides which clinical fields exist, so only the SuperAdmin changes it.
+export const ClinicSettingsSchema = z
+  .object({
+    name: z.string().trim().min(1, "Clinic name is required.").max(120, "Use at most 120 characters.").optional(),
+    timezone: TimeZoneSchema.optional(),
+    currency: CurrencySchema.optional(),
+    // Appointment reminder emails to patients
+    reminders_enabled: z.boolean().optional(),
+    reminder_days_before: z
+      .number()
+      .int()
+      .min(1, "Choose between 1 and 7 days.")
+      .max(MAX_REMINDER_DAYS, "Choose between 1 and 7 days.")
+      .optional(),
+  })
+  .refine((d) => Object.values(d).some((v) => v !== undefined), {
+    message: "Provide a setting to update.",
+  });
+
 export const DeleteClinicSchema = z.object({
   id: z.string().uuid("Clinic is not a valid ID."),
 });
@@ -74,4 +95,6 @@ export type UpdateClinicData = {
   clinic_type?: ClinicType;
   timezone?: string;
   currency?: string;
+  reminders_enabled?: boolean;
+  reminder_days_before?: number;
 };
