@@ -121,6 +121,9 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
     | Log out | `HiOutlineArrowRightOnRectangle` |
     | Print / receipt | `HiOutlinePrinter` |
     | Loading spinner (Heroicons has none) | `CgSpinner` from `react-icons/cg`, with `animate-spin` |
+    | File storage (sidebar, storage tiles) | `HiOutlineCircleStack` |
+- **Subscription status — `<SubscriptionBadge>`** (`src/components/platform/subscription-badge.tsx`): Trial (blue),
+  Paid (green), Expired (red), Not set (gray); ending within a week is the amber tag "… · ends in 3 days".
 - **Statuses — `<Badge>`, kept quiet (STRICT):**
   - A status (appointment, treatment) is `<Badge tone=…>` from `src/components/ui/badge.tsx`: a 6px coloured dot beside a label in the normal text colour. No pill, no ring, no tinted block: those read as generated UI.
   - `variant="tag"` (pale tint, dark text of the same hue, 4px corners) only for the one thing on a screen that needs attention, e.g. "Owes $450.00".
