@@ -26,6 +26,7 @@ import { RecordPaymentForm } from "@/components/finances/record-payment-form";
 import { recordVisitPaymentAction } from "@/actions/record-visit-payment";
 import { PAYMENT_METHOD_LABELS, type InvoiceSummary, type PaymentMethod, type VisitPayment } from "@/types/invoices";
 import { Badge } from "@/components/ui/badge";
+import { ClinicType } from "@/types/clinics";
 
 const card = "rounded-md border border-slate-300/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/70";
 
@@ -65,6 +66,7 @@ export default async function AppointmentPage({
       ? [...admins, { ...appointment.staff, role: "" }]
       : admins;
   const status = appointment.status as AppointmentStatus;
+  const isDentistry = access!.clinic?.clinic_type === ClinicType.Dentistry;
   const patient = appointment.patient ? patientName(appointment.patient) : "Unknown patient";
   const start = zonedParts(new Date(appointment.scheduled_time), zone);
   const end = new Date(new Date(appointment.scheduled_time).getTime() + appointment.duration_minutes * 60000);
@@ -121,6 +123,14 @@ export default async function AppointmentPage({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-colors"
             >
               Patient file
+            </Link>
+          )}
+          {isDentistry && access!.grid.Patients.can_view && appointment.patient && (
+            <Link
+              href={PATHS.patients.dentalChart(appointment.patient.id, { appointment: appointment.id })}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-colors"
+            >
+              Dental chart
             </Link>
           )}
           {can.can_delete && (

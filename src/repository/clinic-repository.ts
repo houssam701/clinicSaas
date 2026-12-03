@@ -146,6 +146,10 @@ export class ClinicRepository {
       // 3. Delete all appointments belonging to this clinic
       await tx.orm.public.Appointment.where({ clinic_id: id }).deleteAndCount();
 
+      // 4a. Dental charts and their history
+      await tx.orm.public.DentalChartVersion.where({ clinic_id: id }).deleteAndCount();
+      await tx.orm.public.DentalChart.where({ clinic_id: id }).deleteAndCount();
+
       // 4. Clean up patient documents and medical history before removing patients
       const patients = await tx.orm.public.Patient
         .where({ clinic_id: id })

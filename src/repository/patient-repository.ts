@@ -138,6 +138,13 @@ export class PatientRepository {
       // 2. Remove uploaded documents
       await tx.orm.public.PatientDocument.where({ patient_id: id }).deleteAndCount();
 
+      // 2b. Remove the dental chart and its history (clinical records, like the above)
+      const chart = await tx.orm.public.DentalChart.select("id").first({ patient_id: id });
+      if (chart) {
+        await tx.orm.public.DentalChartVersion.where({ chart_id: chart.id }).deleteAndCount();
+        await tx.orm.public.DentalChart.where({ id: chart.id }).deleteAndCount();
+      }
+
       // 3. Unlink and delete appointments
       const appointments = await tx.orm.public.Appointment
         .where({ patient_id: id })

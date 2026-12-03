@@ -1,0 +1,237 @@
+/*
+ * BienSync's adjustments to the dental chart (react-advanced-odontogram).
+ * Everything is scoped to .biensync-odontogram, so nothing here touches the
+ * rest of the app. Loaded after src/styles/vendor/odontogram.css.
+ */
+
+.biensync-odontogram {
+  position: relative;
+  /* Layout decisions use the chart's own width (the app sidebar takes room) */
+  container-type: inline-size;
+  /* BienSync primary instead of the library's blue */
+  --accent: #2662f0;
+  --odon-select-rgb: 38, 98, 240;
+}
+
+/* ── "Expand" view (ExpandToggle sets html[data-chart-expanded] on the chart
+      page only, and removes it when leaving): the chart gets the whole width ── */
+html[data-chart-expanded] [data-app-sidebar],
+html[data-chart-expanded] [data-app-topbar] {
+  display: none !important;
+}
+
+html[data-chart-expanded] main {
+  padding: 1rem 1.25rem !important;
+}
+
+/* ── Top bar: no library branding or app-level controls (theme and language
+      come from BienSync). Only Export and Import stay, in the tabs row. ── */
+.biensync-odontogram .topbar .brand,
+.biensync-odontogram .topbar-actions > button.btn-theme:first-child, /* Intro */
+.biensync-odontogram #languageMenu,
+.biensync-odontogram #languageMenu + button.btn-theme, /* Dark mode */
+.biensync-odontogram .topbar-group:has(#btnSettingsMenu),
+.biensync-odontogram .topbar-group:has(#btnCreditsMenu),
+.biensync-odontogram #btnGithubLink {
+  display: none !important;
+}
+
+.biensync-odontogram .topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.biensync-odontogram .topbar-actions {
+  gap: 0.5rem;
+}
+
+/* Export / Import menus open to the right: the buttons now sit on the left,
+   and the library's right-aligned menu would open off-screen behind the sidebar */
+.biensync-odontogram .topbar .dropdown-menu {
+  left: 0;
+  right: auto;
+  margin-top: 0.25rem;
+}
+
+.biensync-odontogram .topbar .btn-theme {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+}
+
+/* ── Right panel: one tidy layout for every "label + dropdown" row ── */
+.biensync-odontogram select {
+  min-width: 0;
+}
+
+.biensync-odontogram .panel .card .row:has(> select):not(.status-extra-row),
+.biensync-odontogram .panel .card .row > label:has(> select) {
+  display: grid;
+  grid-template-columns: 7.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.biensync-odontogram .panel .card .row:has(> label > select) {
+  display: block;
+  width: 100%;
+}
+
+.biensync-odontogram .panel .card .row > span:first-child,
+.biensync-odontogram .panel .card .row > label > span:first-child {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.biensync-odontogram .panel select {
+  width: 100%;
+}
+
+/* "Add: [dropdown] [OK]" on one line (more specific than the row rule above) */
+.biensync-odontogram .panel .card > .row.status-extra-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.biensync-odontogram .panel .card > .row.status-extra-row > .btn {
+  width: auto;
+  padding-inline: 0.9rem;
+}
+
+/* Chart header: title, Status/Plan and the quick buttons wrap instead of being cut off */
+.biensync-odontogram .chart-header,
+.biensync-odontogram .chart-actions {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+/* ── Layout by the chart's real width. Side by side, the 16 teeth need about
+      680px next to the 360px panel; with less, the panel goes below the
+      chart (the library only does this under a 1100px *screen*). ── */
+@container (max-width: 1060px) {
+  .biensync-odontogram .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .biensync-odontogram .chart-column,
+  .biensync-odontogram .panel {
+    grid-column: auto;
+  }
+  /* Below the chart: no inner scroll box, the page scrolls */
+  .biensync-odontogram .panel-body {
+    max-height: none;
+    overflow: visible;
+  }
+  /* Order: tabs, the teeth, the controls, then the written summary (so editing
+     a tooth never means scrolling past the summary) */
+  .biensync-odontogram .chart-column {
+    display: contents;
+  }
+  .biensync-odontogram .layout > .perio-launch-bar {
+    order: 0;
+  }
+  .biensync-odontogram .chart-column > .chart {
+    order: 1;
+  }
+  .biensync-odontogram .layout > .panel {
+    order: 2;
+  }
+  .biensync-odontogram .chart-column > :not(.chart) {
+    order: 3;
+  }
+}
+
+/* Below the chart with room to spare: the panel's cards in two columns */
+@container (min-width: 720px) and (max-width: 1060px) {
+  .biensync-odontogram .panel-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* ── Teeth: when the 16 columns do not fit (phones), swipe them sideways inside
+      the chart. The library hides the overflow, which cut teeth off. ── */
+.biensync-odontogram .tooth-grid {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tables in the summary scroll instead of being cut */
+.biensync-odontogram table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ── Phones and narrow tablets ── */
+@container (max-width: 640px) {
+  /* Export / Import: a normal row above the tabs (floating over the tabs row only fits on wide screens) */
+  .biensync-odontogram .topbar {
+    position: static;
+    margin-bottom: 0.5rem;
+  }
+  /* The view tabs wrap (a tab hidden off the edge is worse than a second line) */
+  .biensync-odontogram .perio-launch-bar {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .biensync-odontogram .perio-launch-bar button {
+    white-space: nowrap;
+  }
+  /* Panel rows: the label above its dropdown, which then gets the full width */
+  .biensync-odontogram .panel .card .row:has(> select):not(.status-extra-row),
+  .biensync-odontogram .panel .card .row > label:has(> select) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+/* ── BienSync look: square-ish corners, plain inputs ── */
+.biensync-odontogram .card,
+.biensync-odontogram .panel,
+.biensync-odontogram .chart {
+  border-radius: 8px;
+}
+
+.biensync-odontogram .btn {
+  border-radius: 6px;
+}
+
+.biensync-odontogram select {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+.biensync-odontogram select:hover {
+  border-color: rgba(38, 98, 240, 0.4);
+}
+
+.biensync-odontogram select:focus {
+  border-color: #2662f0;
+  box-shadow: 0 0 0 4px rgba(38, 98, 240, 0.2);
+}
+
+.dark .biensync-odontogram select {
+  background-color: #0f172a;
+  border-color: #334155;
+}

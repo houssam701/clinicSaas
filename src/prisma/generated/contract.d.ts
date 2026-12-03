@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'edac9bdfaf8c252c4469244e90cf05efed837a840ed04e9cf7d2633a3433107c'>;
+  StorageHashBase<'3157cd2a51795f0b8d6b2a104c19f1b68e9db641b82c2d8b1eff30c30ad34250'>;
 export type ExecutionHash =
-  ExecutionHashBase<'b2c59020f8addeeca5bb17e981f9681a6e9bf3d9d2665da9d6bd77d912d79150'>;
+  ExecutionHashBase<'b74d41e7a571b81cc9a55c043b7143b36130d33b5bed71e0e7ad951be55f2d7c'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -291,6 +291,28 @@ export type FieldOutputTypes = {
       readonly timezone: CodecTypes['pg/text@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly DentalChart: {
+      readonly clinic_id: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly data: CodecTypes['pg/json@1']['output'];
+      readonly format: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly patient_id: CodecTypes['pg/text@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly updated_by_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly updated_by_name: CodecTypes['pg/text@1']['output'];
+    };
+    readonly DentalChartVersion: {
+      readonly appointment_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly chart_id: CodecTypes['pg/text@1']['output'];
+      readonly clinic_id: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly data: CodecTypes['pg/json@1']['output'];
+      readonly format: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly saved_by_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly saved_by_name: CodecTypes['pg/text@1']['output'];
+    };
     readonly Invoice: {
       readonly appointment_id: CodecTypes['pg/text@1']['output'] | null;
       readonly clinic_id: CodecTypes['pg/text@1']['output'];
@@ -427,6 +449,28 @@ export type FieldInputTypes = {
       readonly reminders_enabled: CodecTypes['pg/bool@1']['input'];
       readonly timezone: CodecTypes['pg/text@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly DentalChart: {
+      readonly clinic_id: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly data: CodecTypes['pg/json@1']['input'];
+      readonly format: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly patient_id: CodecTypes['pg/text@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly updated_by_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly updated_by_name: CodecTypes['pg/text@1']['input'];
+    };
+    readonly DentalChartVersion: {
+      readonly appointment_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly chart_id: CodecTypes['pg/text@1']['input'];
+      readonly clinic_id: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly data: CodecTypes['pg/json@1']['input'];
+      readonly format: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly saved_by_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly saved_by_name: CodecTypes['pg/text@1']['input'];
     };
     readonly Invoice: {
       readonly appointment_id: CodecTypes['pg/text@1']['input'] | null;
@@ -565,6 +609,28 @@ export type StorageColumnTypes = {
       readonly timezone: CodecTypes['pg/text@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly DentalChart: {
+      readonly clinic_id: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly data: CodecTypes['pg/json@1']['output'];
+      readonly format: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly patient_id: CodecTypes['pg/text@1']['output'];
+      readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly updated_by_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly updated_by_name: CodecTypes['pg/text@1']['output'];
+    };
+    readonly DentalChartVersion: {
+      readonly appointment_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly chart_id: CodecTypes['pg/text@1']['output'];
+      readonly clinic_id: CodecTypes['pg/text@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly data: CodecTypes['pg/json@1']['output'];
+      readonly format: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly saved_by_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly saved_by_name: CodecTypes['pg/text@1']['output'];
+    };
     readonly Invoice: {
       readonly appointment_id: CodecTypes['pg/text@1']['output'] | null;
       readonly clinic_id: CodecTypes['pg/text@1']['output'];
@@ -701,6 +767,28 @@ export type StorageColumnInputTypes = {
       readonly reminders_enabled: CodecTypes['pg/bool@1']['input'];
       readonly timezone: CodecTypes['pg/text@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly DentalChart: {
+      readonly clinic_id: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly data: CodecTypes['pg/json@1']['input'];
+      readonly format: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly patient_id: CodecTypes['pg/text@1']['input'];
+      readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly updated_by_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly updated_by_name: CodecTypes['pg/text@1']['input'];
+    };
+    readonly DentalChartVersion: {
+      readonly appointment_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly chart_id: CodecTypes['pg/text@1']['input'];
+      readonly clinic_id: CodecTypes['pg/text@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly data: CodecTypes['pg/json@1']['input'];
+      readonly format: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly saved_by_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly saved_by_name: CodecTypes['pg/text@1']['input'];
     };
     readonly Invoice: {
       readonly appointment_id: CodecTypes['pg/text@1']['input'] | null;
@@ -847,11 +935,41 @@ export namespace Models {
     timezone: CodecTypes['pg/text@1']['output'];
     updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     appointments: public_Appointment[];
+    dentalCharts: public_DentalChart[];
     invoices: public_Invoice[];
     patients: public_Patient[];
     payments: public_Payment[];
     users: public_User[];
-    readonly [RelationKeys]?: 'appointments' | 'invoices' | 'patients' | 'payments' | 'users';
+    readonly [RelationKeys]?:
+      'appointments' | 'dentalCharts' | 'invoices' | 'patients' | 'payments' | 'users';
+  };
+  export type public_DentalChart = {
+    clinic_id: CodecTypes['pg/text@1']['output'];
+    created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    data: CodecTypes['pg/json@1']['output'];
+    format: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    patient_id: CodecTypes['pg/text@1']['output'];
+    updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    updated_by_id: CodecTypes['pg/text@1']['output'] | null;
+    updated_by_name: CodecTypes['pg/text@1']['output'];
+    clinic: public_Clinic;
+    patient: public_Patient;
+    versions: public_DentalChartVersion[];
+    readonly [RelationKeys]?: 'clinic' | 'patient' | 'versions';
+  };
+  export type public_DentalChartVersion = {
+    appointment_id: CodecTypes['pg/text@1']['output'] | null;
+    chart_id: CodecTypes['pg/text@1']['output'];
+    clinic_id: CodecTypes['pg/text@1']['output'];
+    created_at: CodecTypes['pg/timestamptz-string@1']['output'];
+    data: CodecTypes['pg/json@1']['output'];
+    format: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    saved_by_id: CodecTypes['pg/text@1']['output'] | null;
+    saved_by_name: CodecTypes['pg/text@1']['output'];
+    chart: public_DentalChart;
+    readonly [RelationKeys]?: 'chart';
   };
   export type public_Invoice = {
     appointment_id: CodecTypes['pg/text@1']['output'] | null;
@@ -897,11 +1015,12 @@ export namespace Models {
     updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     appointments: public_Appointment[];
     clinic: public_Clinic;
+    dentalChart: public_DentalChart | null;
     documents: public_PatientDocument[];
     invoices: public_Invoice[];
     medicalHistory: public_SharedMedicalHistory | null;
     readonly [RelationKeys]?:
-      'appointments' | 'clinic' | 'documents' | 'invoices' | 'medicalHistory';
+      'appointments' | 'clinic' | 'dentalChart' | 'documents' | 'invoices' | 'medicalHistory';
   };
   export type public_PatientDocument = {
     document_type: CodecTypes['pg/text@1']['output'] | null;
@@ -984,6 +1103,8 @@ export declare const models: {
     Appointment: Models.public_Appointment;
     AuthAttempt: Models.public_AuthAttempt;
     Clinic: Models.public_Clinic;
+    DentalChart: Models.public_DentalChart;
+    DentalChartVersion: Models.public_DentalChartVersion;
     Invoice: Models.public_Invoice;
     PasswordResetToken: Models.public_PasswordResetToken;
     Patient: Models.public_Patient;
@@ -1334,6 +1455,170 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly DentalChart: {
+              columns: {
+                readonly clinic_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+                readonly data: {
+                  readonly nativeType: 'json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                };
+                readonly format: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly patient_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updated_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+                readonly updated_by_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly updated_by_name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['patient_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'DentalChart_clinic_id_idx_4265e318';
+                  readonly prefix: 'DentalChart_clinic_id_idx';
+                  readonly columns: readonly ['clinic_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DentalChart';
+                    readonly columns: readonly ['clinic_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Clinic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DentalChart';
+                    readonly columns: readonly ['patient_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Patient';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DentalChartVersion: {
+              columns: {
+                readonly appointment_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly chart_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly clinic_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+                readonly data: {
+                  readonly nativeType: 'json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                };
+                readonly format: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly saved_by_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly saved_by_name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DentalChartVersion_chart_id_created_at_idx_23f538bf';
+                  readonly prefix: 'DentalChartVersion_chart_id_created_at_idx';
+                  readonly columns: readonly ['chart_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DentalChartVersion_chart_id_idx_2fa0a70f';
+                  readonly prefix: 'DentalChartVersion_chart_id_idx';
+                  readonly columns: readonly ['chart_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DentalChartVersion';
+                    readonly columns: readonly ['chart_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DentalChart';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Invoice: {
               columns: {
@@ -2094,6 +2379,14 @@ type ContractBase = Omit<
       readonly model: 'AuthAttempt';
     };
     readonly Clinic: { readonly namespace: 'public' & NamespaceId; readonly model: 'Clinic' };
+    readonly DentalChart: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DentalChart';
+    };
+    readonly DentalChartVersion: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DentalChartVersion';
+    };
     readonly Invoice: { readonly namespace: 'public' & NamespaceId; readonly model: 'Invoice' };
     readonly PasswordResetToken: {
       readonly namespace: 'public' & NamespaceId;
@@ -2403,6 +2696,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['clinic_id'];
                 };
               };
+              readonly dentalCharts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DentalChart';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clinic_id'];
+                };
+              };
               readonly invoices: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2458,6 +2762,176 @@ type ContractBase = Omit<
                 readonly reminders_enabled: { readonly column: 'reminders_enabled' };
                 readonly timezone: { readonly column: 'timezone' };
                 readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly DentalChart: {
+            readonly fields: {
+              readonly clinic_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly data: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly format: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly patient_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly updated_by_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updated_by_name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly clinic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Clinic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clinic_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly patient: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Patient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['patient_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly versions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DentalChartVersion';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['chart_id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DentalChart';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clinic_id: { readonly column: 'clinic_id' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly data: { readonly column: 'data' };
+                readonly format: { readonly column: 'format' };
+                readonly id: { readonly column: 'id' };
+                readonly patient_id: { readonly column: 'patient_id' };
+                readonly updated_at: { readonly column: 'updated_at' };
+                readonly updated_by_id: { readonly column: 'updated_by_id' };
+                readonly updated_by_name: { readonly column: 'updated_by_name' };
+              };
+            };
+          };
+          readonly DentalChartVersion: {
+            readonly fields: {
+              readonly appointment_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly chart_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clinic_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly data: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly format: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly saved_by_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly saved_by_name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly chart: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DentalChart';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['chart_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DentalChartVersion';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly appointment_id: { readonly column: 'appointment_id' };
+                readonly chart_id: { readonly column: 'chart_id' };
+                readonly clinic_id: { readonly column: 'clinic_id' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly data: { readonly column: 'data' };
+                readonly format: { readonly column: 'format' };
+                readonly id: { readonly column: 'id' };
+                readonly saved_by_id: { readonly column: 'saved_by_id' };
+                readonly saved_by_name: { readonly column: 'saved_by_name' };
               };
             };
           };
@@ -2734,6 +3208,18 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['clinic_id'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly dentalChart: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DentalChart';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['patient_id'];
                 };
               };
               readonly documents: {
@@ -3387,6 +3873,47 @@ type ContractBase = Omit<
             readonly column: 'updated_at';
             readonly namespace: 'public';
             readonly table: 'Clinic';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'created_at';
+            readonly namespace: 'public';
+            readonly table: 'DentalChart';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'id';
+            readonly namespace: 'public';
+            readonly table: 'DentalChart';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'updated_at';
+            readonly namespace: 'public';
+            readonly table: 'DentalChart';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'created_at';
+            readonly namespace: 'public';
+            readonly table: 'DentalChartVersion';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'id';
+            readonly namespace: 'public';
+            readonly table: 'DentalChartVersion';
           };
         },
         {
