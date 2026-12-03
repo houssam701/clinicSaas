@@ -179,6 +179,8 @@ export type MedicalHistoryData = {
 
 export type CreateDocumentData = {
   patient_id:     string;
+  /** The patient's clinic (storage per clinic) */
+  clinic_id:      string;
   name:           string;
   document_type?: string;
   // A link…

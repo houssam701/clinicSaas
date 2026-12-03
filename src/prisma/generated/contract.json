@@ -52,6 +52,10 @@
       "model": "SharedMedicalHistory",
       "namespace": "public"
     },
+    "SubscriptionPayment": {
+      "model": "SubscriptionPayment",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -557,6 +561,13 @@
                   "kind": "scalar"
                 }
               },
+              "paid_until": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
               "reminder_days_before": {
                 "nullable": false,
                 "type": {
@@ -571,10 +582,24 @@
                   "kind": "scalar"
                 }
               },
+              "storage_limit_mb": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "timezone": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "trial_ends_at": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
@@ -614,6 +639,21 @@
                 },
                 "to": {
                   "model": "DentalChart",
+                  "namespace": "public"
+                }
+              },
+              "documents": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clinic_id"
+                  ]
+                },
+                "to": {
+                  "model": "PatientDocument",
                   "namespace": "public"
                 }
               },
@@ -662,6 +702,21 @@
                   "namespace": "public"
                 }
               },
+              "subscriptionPayments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clinic_id"
+                  ]
+                },
+                "to": {
+                  "model": "SubscriptionPayment",
+                  "namespace": "public"
+                }
+              },
               "users": {
                 "cardinality": "1:N",
                 "on": {
@@ -695,14 +750,23 @@
                 "name": {
                   "column": "name"
                 },
+                "paid_until": {
+                  "column": "paid_until"
+                },
                 "reminder_days_before": {
                   "column": "reminder_days_before"
                 },
                 "reminders_enabled": {
                   "column": "reminders_enabled"
                 },
+                "storage_limit_mb": {
+                  "column": "storage_limit_mb"
+                },
                 "timezone": {
                   "column": "timezone"
+                },
+                "trial_ends_at": {
+                  "column": "trial_ends_at"
                 },
                 "updated_at": {
                   "column": "updated_at"
@@ -1499,6 +1563,13 @@
           },
           "PatientDocument": {
             "fields": {
+              "clinic_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "document_type": {
                 "nullable": true,
                 "type": {
@@ -1571,6 +1642,22 @@
               }
             },
             "relations": {
+              "clinic": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "clinic_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Clinic",
+                  "namespace": "public"
+                }
+              },
               "patient": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1590,6 +1677,9 @@
             },
             "storage": {
               "fields": {
+                "clinic_id": {
+                  "column": "clinic_id"
+                },
                 "document_type": {
                   "column": "document_type"
                 },
@@ -1901,6 +1991,158 @@
               },
               "namespaceId": "public",
               "table": "SharedMedicalHistory"
+            }
+          },
+          "SubscriptionPayment": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "clinic_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "method": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "months": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "note": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paid_on": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "period_end": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "period_start": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "recorded_by_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "clinic": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "clinic_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Clinic",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "clinic_id": {
+                  "column": "clinic_id"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "method": {
+                  "column": "method"
+                },
+                "months": {
+                  "column": "months"
+                },
+                "note": {
+                  "column": "note"
+                },
+                "paid_on": {
+                  "column": "paid_on"
+                },
+                "period_end": {
+                  "column": "period_end"
+                },
+                "period_start": {
+                  "column": "period_start"
+                },
+                "recorded_by_id": {
+                  "column": "recorded_by_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SubscriptionPayment"
             }
           },
           "User": {
@@ -2563,6 +2805,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "paid_until": {
+                  "codecId": "pg/date-string@1",
+                  "nativeType": "date",
+                  "nullable": true
+                },
                 "reminder_days_before": {
                   "codecId": "pg/int4@1",
                   "default": {
@@ -2581,6 +2828,11 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "storage_limit_mb": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "timezone": {
                   "codecId": "pg/text@1",
                   "default": {
@@ -2589,6 +2841,11 @@
                   },
                   "nativeType": "text",
                   "nullable": false
+                },
+                "trial_ends_at": {
+                  "codecId": "pg/date-string@1",
+                  "nativeType": "date",
+                  "nullable": true
                 },
                 "updated_at": {
                   "codecId": "pg/timestamptz-string@1",
@@ -3154,6 +3411,11 @@
             },
             "PatientDocument": {
               "columns": {
+                "clinic_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "document_type": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3221,9 +3483,33 @@
                     "namespaceId": "public",
                     "tableName": "Patient"
                   }
+                },
+                {
+                  "source": {
+                    "columns": [
+                      "clinic_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PatientDocument"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Clinic"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "clinic_id"
+                  ],
+                  "name": "PatientDocument_clinic_id_idx_4265e318",
+                  "prefix": "PatientDocument_clinic_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "patient_id"
@@ -3473,6 +3759,108 @@
                   ]
                 }
               ]
+            },
+            "SubscriptionPayment": {
+              "columns": {
+                "amount": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "clinic_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "method": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "months": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "paid_on": {
+                  "codecId": "pg/date-string@1",
+                  "nativeType": "date",
+                  "nullable": false
+                },
+                "period_end": {
+                  "codecId": "pg/date-string@1",
+                  "nativeType": "date",
+                  "nullable": false
+                },
+                "period_start": {
+                  "codecId": "pg/date-string@1",
+                  "nativeType": "date",
+                  "nullable": false
+                },
+                "recorded_by_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "clinic_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SubscriptionPayment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Clinic"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "clinic_id"
+                  ],
+                  "name": "SubscriptionPayment_clinic_id_idx_4265e318",
+                  "prefix": "SubscriptionPayment_clinic_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "User": {
               "checks": [
@@ -3756,10 +4144,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "93a2ffe0fb151cb577056509cd2a67d69bcaef2ff470cd338bc60fc301932bbb"
+    "storageHash": "383a728823a47134932bc168d9f37c9ff2cd5679d537395b3738d91a3775aae2"
   },
   "execution": {
-    "executionHash": "b74d41e7a571b81cc9a55c043b7143b36130d33b5bed71e0e7ad951be55f2d7c",
+    "executionHash": "93b5aa0949d43e74e5e86202008080c10bc552b367d0f716afc223faea75982c",
     "mutations": {
       "defaults": [
         {
@@ -4118,6 +4506,28 @@
             "column": "last_updated",
             "namespace": "public",
             "table": "SharedMedicalHistory"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "created_at",
+            "namespace": "public",
+            "table": "SubscriptionPayment"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "SubscriptionPayment"
           }
         },
         {

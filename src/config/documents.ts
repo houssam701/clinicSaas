@@ -66,12 +66,8 @@ export function documentMimeType(fileName: string, browserType: string): Documen
 /** The main extension for a content type, used in storage keys. */
 export const extensionFor = (type: DocumentMimeType) => DOCUMENT_FILE_TYPES[type].extensions[0];
 
-/** "1.4 MB", "820 KB", "512 B" */
-export function formatBytes(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${bytes} B`;
-}
+/** "1.4 MB", "820 KB", "512 B" (one helper for every size shown, up to TB) */
+export { formatBytes } from "../lib/storage-size";
 
 /**
  * Folder in the bucket for one patient's saved files. Keys never contain the

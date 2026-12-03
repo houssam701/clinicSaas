@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { actorFrom, clinicChanges, recordActivity } from "@/services/activity";
 import { ClinicRepository } from "@/repository/clinic-repository";
+import { StorageRepository } from "@/repository/storage-repository";
 import { ClinicSettingsSchema } from "@/types/clinics";
 import { UserRole } from "@/types/users";
 import { authenticateForModule } from "@/services";
@@ -30,7 +31,7 @@ function ownClinic(session: AuthenticatedSession): { clinicId: string } | { erro
  * Authorization: Admin (role) with can_view on "Settings"
  *
  * Responses:
- *   200  { clinic: ClinicModel }
+ *   200  { clinic: ClinicModel, storage: { used_bytes, files } } (uploaded documents; the limit is clinic.storage_limit_mb)
  *   401  Unauthorized
  *   403  Forbidden (no permission, or a SuperAdmin: use /api/clinics/[id])
  *   404  Clinic not found
@@ -41,9 +42,9 @@ export async function GET() {
   const own = ownClinic(session);
   if ("error" in own) return own.error;
 
-  const clinic = await ClinicRepository.findById(own.clinicId);
+  const [clinic, storage] = await Promise.all([ClinicRepository.findById(own.clinicId), StorageRepository.usageOf(own.clinicId)]);
   if (!clinic) return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
-  return NextResponse.json({ clinic }, { status: 200 });
+  return NextResponse.json({ clinic, storage: { used_bytes: storage.used_bytes, files: storage.files } }, { status: 200 });
 }
 
 /**

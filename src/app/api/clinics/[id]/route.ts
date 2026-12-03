@@ -71,6 +71,8 @@ export async function GET(
  *   clinic_type? string
  *   timezone?    string (IANA, e.g. "Asia/Beirut")
  *   currency?    string (ISO 4217, e.g. "USD")
+ *   trial_ends_at?    YYYY-MM-DD | null (last day of the free trial)
+ *   storage_limit_mb? integer | null (upload limit in MB; null = no limit)
  *
  * Responses:
  *   200  { message: "Clinic updated successfully", clinic: ClinicModel }
@@ -144,6 +146,8 @@ export async function PATCH(
       clinic_type: parsed.data.clinic_type,
       timezone: parsed.data.timezone,
       currency: parsed.data.currency,
+      trial_ends_at: parsed.data.trial_ends_at,
+      storage_limit_mb: parsed.data.storage_limit_mb,
     });
   } catch (error) {
     if (isUniqueViolation(error)) return nameTaken();

@@ -22,6 +22,9 @@ export const ACTIVITY_ACTIONS = {
   "invoice.deleted": "money",
   "payment.recorded": "money",
   "payment.removed": "money",
+  // A clinic's BienSync subscription, recorded by the SuperAdmin
+  "subscription.payment_recorded": "money",
+  "subscription.payment_removed": "money",
   // People & access
   "user.created": "access",
   "user.updated": "access",

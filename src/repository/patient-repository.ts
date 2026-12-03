@@ -253,7 +253,7 @@ export class MedicalHistoryRepository {
 // ─── Patient Document Repository ─────────────────────────────────────────────
 
 const DOCUMENT_COLUMNS = [
-  "id", "patient_id", "name", "file_url", "storage_key", "file_name",
+  "id", "patient_id", "clinic_id", "name", "file_url", "storage_key", "file_name",
   "mime_type", "size_bytes", "document_type", "uploaded_at",
 ] as const;
 

@@ -4,11 +4,14 @@ import type { FieldOutputTypes } from "../prisma/generated/contract";
 import { isValidCurrency, isValidTimeZone } from "../lib/time-zone";
 import { MAX_REMINDER_DAYS } from "../config/reminders";
 
+/** 100 TB: a sanity bound, not a product limit */
+const STORAGE_LIMIT_MAX_MB = 100 * 1024 * 1024;
+
 /** An IANA time zone such as "Asia/Beirut". */
 const TimeZoneSchema = z.string().trim().refine(isValidTimeZone, "Choose a valid time zone.");
 
 /** An ISO 4217 currency code such as "USD". */
-const CurrencySchema = z.string().trim().toUpperCase().refine(isValidCurrency, "Choose a valid currency.");
+export const CurrencySchema = z.string().trim().toUpperCase().refine(isValidCurrency, "Choose a valid currency.");
 
 // ─── Enum ─────────────────────────────────────────────────────────────────────
 // Matches contract.prisma ClinicType enum and Prisma 8 generated types
@@ -42,11 +45,19 @@ export const UpdateClinicSchema = z
       .optional(),
     timezone: TimeZoneSchema.optional(),
     currency: CurrencySchema.optional(),
+    // Subscription and storage: the SuperAdmin only (null clears)
+    trial_ends_at: z.iso.date({ error: "Use a date like 2026-12-31." }).nullable().optional(),
+    storage_limit_mb: z
+      .number({ error: "Enter the limit in GB." })
+      .int()
+      .min(0, "The limit cannot be negative.")
+      .max(STORAGE_LIMIT_MAX_MB, "The limit is too large.")
+      .nullable()
+      .optional(),
   })
-  .refine(
-    (data) => data.name !== undefined || data.clinic_type !== undefined || data.timezone !== undefined || data.currency !== undefined,
-    { message: "Provide a clinic name, type, time zone or currency to update." }
-  );
+  .refine((data) => Object.values(data).some((v) => v !== undefined), {
+    message: "Provide a clinic name, type, time zone, currency, trial end or storage limit to update.",
+  });
 
 // PATCH /api/clinic: an Admin updates their own clinic. The type is not here:
 // it decides which clinical fields exist, so only the SuperAdmin changes it.
@@ -91,6 +102,8 @@ export type CreateClinicData = {
 };
 
 export type UpdateClinicData = {
+  trial_ends_at?: string | null;
+  storage_limit_mb?: number | null;
   name?: string;
   clinic_type?: ClinicType;
   timezone?: string;
