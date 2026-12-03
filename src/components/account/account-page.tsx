@@ -12,7 +12,7 @@ import {
 import { loadMyAccess } from "@/lib/access-page";
 import { modulesForRole } from "@/lib/permission-grid";
 import { PERMISSION_ACTIONS, PERMISSION_ACTION_LABELS, type PermissionGrid } from "@/config/permissions";
-import { ROLE_BADGE } from "@/config/roles";
+import { ROLE_LABEL } from "@/config/roles";
 import { UserRole } from "@/types/users";
 
 const ROLE_HINT: Record<UserRole, string> = {
@@ -115,9 +115,7 @@ export default async function AccountPage() {
             {user.first_name} {user.last_name}
           </h2>
           <p className="break-all text-sm text-slate-500 dark:text-slate-400">{user.email}</p>
-          <span className={`mt-2 inline-block px-2 py-0.5 rounded-md text-xs font-bold ${ROLE_BADGE[role]}`}>
-            {role}
-          </span>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{ROLE_LABEL[role]}</p>
         </div>
       </section>
 

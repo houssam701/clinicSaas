@@ -62,7 +62,8 @@ beforeEach(() => {
 const MODULE_ROUTES: { module: PermissionModule; path: string; list: (req: NextRequest) => Promise<Response> }[] = [
   { module: "Patients",     path: "/api/patients",     list: listPatients },
   { module: "Appointments", path: "/api/appointments", list: listAppointments },
-  { module: "Finances",     path: "/api/invoices",     list: listInvoices },
+  // One patient's invoices: the clinic-wide list is a report (see below)
+  { module: "Finances",     path: `/api/invoices?patient_id=${PATIENT_ID}`, list: listInvoices },
 ];
 
 describe.each(MODULE_ROUTES)("GET $path ($module)", ({ module, path, list }) => {
@@ -95,6 +96,14 @@ describe.each(MODULE_ROUTES)("GET $path ($module)", ({ module, path, list }) => 
     grant("Staff", []);
     expect((await list(get(path))).status).toBe(200);
     expect(PermissionRepository.findByUserAndModule).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/invoices without a patient (a report)", () => {
+  it("refuses Staff with Finances view but no Reports view (403)", async () => {
+    signInAs(STAFF_A);
+    grant("Finances", ["can_view"]);
+    expect((await listInvoices(get("/api/invoices"))).status).toBe(403);
   });
 });
 
