@@ -41,6 +41,13 @@ export const PATHS = {
   finances: "/finances",
   settings: "/settings",
   emergency: "/emergency",
+  // An Admin's own Staff and Admins (gated by the "Staff" / "Admins" permissions)
+  team: {
+    list: (query?: QueryParams) => withQuery("/team", query),
+    new: "/team/new",
+    edit: (id: string) => `/team/${segment(id)}/edit`,
+    access: (id: string) => `/team/${segment(id)}/access`,
+  },
 
   // Platform administration (SuperAdmin)
   platform: {

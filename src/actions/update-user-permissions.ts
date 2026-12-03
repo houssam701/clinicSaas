@@ -34,6 +34,7 @@ export async function updateUserPermissionsAction(
 
   if (response?.ok) {
     revalidatePath(PATHS.platform.users.access(userId));
+    revalidatePath(PATHS.team.access(userId));
     return { success: "Access saved. It applies from their next request." };
   }
   return toPermissionsFormState(response);
