@@ -1,13 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { InvoiceRepository, PaymentRepository } from "@/repository/invoice-repository";
-import { UserRole } from "@/types/users";
 import { UpdatePaymentSchema } from "@/types/invoices";
-import {
-  UUID_REGEX,
-  authenticate,
-  canAccessClinic,
-  checkModulePermission,
-} from "@/services";
+import { authenticateForModule, UUID_REGEX, canAccessClinic } from "@/services";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -19,9 +13,8 @@ interface RouteContext {
  * Returns a single payment by UUID.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_view on "Finances"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_view on "Payments"
  *
  * Responses:
  *   200  { data: PaymentModel }
@@ -31,19 +24,10 @@ interface RouteContext {
  *   404  Not found
  */
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_view");
   if (error) return error;
 
   const caller = session.user;
-
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Payments", "can_view");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
@@ -73,9 +57,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  * Automatically recalculates the parent invoice status after the update.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_edit on "Finances"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_edit on "Payments"
  *
  * Responses:
  *   200  { data: PaymentModel }
@@ -87,19 +70,10 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  *   422  Validation error
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_edit");
   if (error) return error;
 
   const caller = session.user;
-
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Payments", "can_edit");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
@@ -167,9 +141,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  * Voids/soft-deletes a payment and recalculates the parent invoice status.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_delete on "Finances"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_delete on "Payments"
  *
  * Responses:
  *   204  (no body)
@@ -179,19 +152,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  *   404  Not found
  */
 export async function DELETE(_request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_delete");
   if (error) return error;
 
   const caller = session.user;
-
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Payments", "can_delete");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {

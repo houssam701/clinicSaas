@@ -1,13 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { InvoiceRepository, PaymentRepository } from "@/repository/invoice-repository";
-import { UserRole } from "@/types/users";
 import { CreatePaymentSchema } from "@/types/invoices";
-import {
-  UUID_REGEX,
-  authenticate,
-  canAccessClinic,
-  checkModulePermission,
-} from "@/services";
+import { authenticateForModule, UUID_REGEX, canAccessClinic } from "@/services";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -19,9 +13,8 @@ interface RouteContext {
  * Lists all payments recorded against a specific invoice.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_view on "Finances"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_view on "Payments"
  *
  * Responses:
  *   200  { data: PaymentModel[], meta: PaginationMeta }
@@ -31,19 +24,10 @@ interface RouteContext {
  *   404  Invoice not found
  */
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_view");
   if (error) return error;
 
   const caller = session.user;
-
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Payments", "can_view");
-    if (permError) return permError;
-  }
 
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
@@ -83,9 +67,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  * Returns 409 if the payment amount would exceed the remaining balance.
  *
  * Auth:          Required
- * Authorization: SuperAdmin, Admin, or Staff
+ * Authorization: SuperAdmin, or Admin/Staff with can_create on "Finances"
  *   - Admin/Staff: auto-scoped to their clinic
- *   - Staff:       requires can_create on "Payments"
  *
  * Body: CreatePaymentSchema fields (invoice_id and clinic_id are taken from the route / session)
  *
@@ -99,19 +82,10 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  *   422  Validation error
  */
 export async function POST(request: NextRequest, context: RouteContext) {
-  const { session, error } = await authenticate([
-    UserRole.SuperAdmin,
-    UserRole.Admin,
-    UserRole.Staff,
-  ]);
+  const { session, error } = await authenticateForModule("Finances", "can_create");
   if (error) return error;
 
   const caller = session.user;
-
-  if (caller.role === UserRole.Staff) {
-    const permError = await checkModulePermission(caller.id, "Payments", "can_create");
-    if (permError) return permError;
-  }
 
   const { id: invoiceId } = await context.params;
   if (!UUID_REGEX.test(invoiceId)) {
