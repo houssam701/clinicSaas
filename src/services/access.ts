@@ -18,6 +18,7 @@ import {
   unite,
 } from "../lib/permission-grid";
 import { PermissionRepository } from "../repository/permission-repository";
+import { inTransaction, type Queryable, type Tx } from "../repository/transaction";
 import { UserRepository } from "../repository/user-repository";
 import { UserRole } from "../types/users";
 
@@ -34,9 +35,9 @@ export { emptyGrid, fullGrid, teamModuleFor };
 type Who = { id: string; role: UserRole | string };
 
 /** What this user can actually do. */
-export async function getGrid(user: Who): Promise<PermissionGrid> {
+export async function getGrid(user: Who, q?: Queryable): Promise<PermissionGrid> {
   if (user.role === UserRole.SuperAdmin) return fullGrid();
-  return gridFromRows(await PermissionRepository.findByUserId(user.id));
+  return gridFromRows(await PermissionRepository.findByUserId(user.id, q));
 }
 
 export async function can(user: Who, module: PermissionModule, action: PermissionAction): Promise<boolean> {
@@ -47,24 +48,29 @@ export async function can(user: Who, module: PermissionModule, action: Permissio
 
 /**
  * Stores a user's access, then trims everyone they created (recursively) so
- * nobody below them keeps access they no longer have.
+ * nobody below them keeps access they no longer have. One transaction: if any
+ * step fails, nothing is saved, so a parent never loses access while their
+ * children keep it.
  */
 export async function saveGrid(target: Who, grid: PermissionGrid): Promise<void> {
-  await PermissionRepository.bulkReplacePermissions(target.id, rowsFromGrid(normalizeForRole(grid, target.role)));
-  await cascade(target.id, normalizeForRole(grid, target.role), new Set([target.id]));
+  const normalized = normalizeForRole(grid, target.role);
+  await inTransaction(async (tx) => {
+    await PermissionRepository.bulkReplacePermissions(target.id, rowsFromGrid(normalized), tx);
+    await cascade(target.id, normalized, new Set([target.id]), tx);
+  });
 }
 
-async function cascade(creatorId: string, ceiling: PermissionGrid, visited: Set<string>): Promise<void> {
-  for (const child of await UserRepository.findCreatedBy(creatorId)) {
+async function cascade(creatorId: string, ceiling: PermissionGrid, visited: Set<string>, tx: Tx): Promise<void> {
+  for (const child of await UserRepository.findCreatedBy(creatorId, tx)) {
     if (child.role === UserRole.SuperAdmin || visited.has(child.id)) continue;
     visited.add(child.id);
 
-    const current = await getGrid(child);
+    const current = await getGrid(child, tx);
     const trimmed = normalizeForRole(intersect(current, ceiling), child.role);
     if (!sameGrid(current, trimmed)) {
-      await PermissionRepository.bulkReplacePermissions(child.id, rowsFromGrid(trimmed));
+      await PermissionRepository.bulkReplacePermissions(child.id, rowsFromGrid(trimmed), tx);
     }
-    await cascade(child.id, trimmed, visited);
+    await cascade(child.id, trimmed, visited, tx);
   }
 }
 

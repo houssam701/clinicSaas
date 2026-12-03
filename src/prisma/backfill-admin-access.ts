@@ -8,6 +8,12 @@ import { PERMISSION_MODULES } from "../config/permissions";
  * access, keeping what they could do before. Safe to run again: Admins who
  * already have rows are skipped.
  *
+ * Required on deploy: run it right after npm run db:update, before the new code
+ * serves requests, or every existing Admin is refused everywhere.
+ *
+ * Each Admin is done in one transaction: if the script stops halfway, that
+ * Admin has all rows or none, so the next run finishes them.
+ *
  *   npx tsx src/prisma/backfill-admin-access.ts
  */
 async function main() {
@@ -17,21 +23,25 @@ async function main() {
   let updated = 0;
 
   for (const admin of admins) {
-    const existing = await db.orm.public.UserPermission
-      .where({ user_id: admin.id })
-      .aggregate((a) => ({ count: a.count() }));
-    if (existing.count > 0) continue;
+    const granted = await db.transaction(async (tx) => {
+      const existing = await tx.orm.public.UserPermission
+        .where({ user_id: admin.id })
+        .aggregate((a) => ({ count: a.count() }));
+      if (existing.count > 0) return false;
 
-    for (const module_name of PERMISSION_MODULES) {
-      await db.orm.public.UserPermission.create({
-        user_id: admin.id,
-        module_name,
-        can_view: true,
-        can_create: true,
-        can_edit: true,
-        can_delete: true,
-      });
-    }
+      for (const module_name of PERMISSION_MODULES) {
+        await tx.orm.public.UserPermission.create({
+          user_id: admin.id,
+          module_name,
+          can_view: true,
+          can_create: true,
+          can_edit: true,
+          can_delete: true,
+        });
+      }
+      return true;
+    });
+    if (!granted) continue;
     updated++;
     console.log(`✅ Full access granted to ${admin.email}`);
   }
