@@ -46,7 +46,10 @@ model Clinic {
   patients     Patient[]
   appointments Appointment[]
   invoices     Invoice[]
-  payments     Payment[]  
+  payments     Payment[]
+
+  // One clinic per name, ignoring case ("Smile Dental" = "smile dental")
+  @@index(expression: "lower(name)", unique: true, name: "clinic_name_lower")
 }
 
 model User {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "../../../../lib/auth";
 import { ClinicRepository } from "../../../../repository/clinic-repository";
+import { isUniqueViolation } from "../../../../lib/db-errors";
 import { UserRole } from "../../../../types/users";
 import { DeleteClinicSchema, UpdateClinicSchema } from "../../../../types/clinics";
 
@@ -74,6 +75,7 @@ export async function GET(
  *   401  Unauthorized
  *   403  Forbidden
  *   404  Clinic not found
+ *   409  Another clinic already has this name
  */
 export async function PATCH(
   request: NextRequest,
@@ -125,17 +127,39 @@ export async function PATCH(
     return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
   }
 
-  // 6. Update clinic
-  const updatedClinic = await ClinicRepository.updateClinic(id, {
-    name: parsed.data.name,
-    clinic_type: parsed.data.clinic_type,
-  });
+  // 6. Clinic names are unique, ignoring case
+  if (parsed.data.name) {
+    const sameName = await ClinicRepository.findByName(parsed.data.name);
+    if (sameName && sameName.id !== id) return nameTaken();
+  }
 
+  // 7. Update clinic (the unique index catches a name taken since the check above)
+  try {
+    const updatedClinic = await ClinicRepository.updateClinic(id, {
+      name: parsed.data.name,
+      clinic_type: parsed.data.clinic_type,
+    });
+    return NextResponse.json(
+      { message: "Clinic updated successfully", clinic: updatedClinic },
+      { status: 200 }
+    );
+  } catch (error) {
+    if (isUniqueViolation(error)) return nameTaken();
+    throw error;
+  }
+}
+
+/** 409 for a name another clinic already uses (case-insensitive). */
+function nameTaken() {
   return NextResponse.json(
-    { message: "Clinic updated successfully", clinic: updatedClinic },
-    { status: 200 }
+    {
+      error: "A clinic with this name already exists.",
+      details: { fieldErrors: { name: ["A clinic with this name already exists."] } },
+    },
+    { status: 409 }
   );
 }
+
 
 /**
  * DELETE /api/clinics/[id]
@@ -184,7 +208,19 @@ export async function DELETE(
     return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
   }
 
-  // 5. Delete clinic transactionally
+  // 5. Deleting a clinic erases its patients, medical records, invoices and payments
+  //    for good: refuse while it still has patients
+  const patients = await ClinicRepository.countActivePatients(id);
+  if (patients > 0) {
+    return NextResponse.json(
+      {
+        error: `This clinic still has ${patients} patient${patients === 1 ? "" : "s"}. Deleting it would erase their records for good, so remove or move them first.`,
+      },
+      { status: 409 }
+    );
+  }
+
+  // 6. Delete clinic transactionally
   await ClinicRepository.deleteClinic(id);
 
   return new NextResponse(null, { status: 204 });

@@ -21,6 +21,10 @@ export interface ConfirmDialogProps {
   error?: string;
   tone?: "danger" | "primary";
   icon?: IconType;
+  /** Extra content under the description, e.g. a "type the name to confirm" field */
+  children?: ReactNode;
+  /** Keeps the confirm button disabled, e.g. until the name is typed */
+  confirmDisabled?: boolean;
 }
 
 const TONE = {
@@ -49,6 +53,8 @@ export function ConfirmDialog({
   error,
   tone = "danger",
   icon: Icon = HiOutlineExclamationTriangle,
+  children,
+  confirmDisabled = false,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -112,10 +118,12 @@ export function ConfirmDialog({
           </div>
         </div>
 
+        {children && <div className="mt-4">{children}</div>}
+
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600"
+            className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
           >
             {error}
           </p>
@@ -135,6 +143,7 @@ export function ConfirmDialog({
             variant={styles.button}
             size="md"
             onClick={onConfirm}
+            disabled={confirmDisabled}
             isLoading={isPending}
             loadingText={pendingLabel}
             className="w-full min-h-11 sm:w-auto"
