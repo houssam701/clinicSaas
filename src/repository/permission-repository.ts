@@ -1,4 +1,5 @@
 import { db } from "../prisma/db";
+import type { Queryable, Tx } from "./transaction";
 import type {
   UserPermissionModel,
   CreatePermissionData,
@@ -11,8 +12,8 @@ export class PermissionRepository {
   /**
    * Returns all permissions assigned to a given user, ordered by module_name.
    */
-  static async findByUserId(userId: string): Promise<UserPermissionModel[]> {
-    const permissions = await db.orm.public.UserPermission
+  static async findByUserId(userId: string, q: Queryable = db): Promise<UserPermissionModel[]> {
+    const permissions = await q.orm.public.UserPermission
       .where({ user_id: userId })
       .orderBy((p) => p.module_name.asc())
       .all();
@@ -96,9 +97,11 @@ export class PermissionRepository {
       can_create?: boolean;
       can_edit?: boolean;
       can_delete?: boolean;
-    }>
+    }>,
+    /** Join this transaction instead of opening a new one */
+    outer?: Tx
   ): Promise<UserPermissionModel[]> {
-    return await db.transaction(async (tx) => {
+    const work = async (tx: Tx) => {
       // 1. Delete all current permissions for this user
       await tx.orm.public.UserPermission.where({ user_id: userId }).deleteAndCount();
 
@@ -121,7 +124,8 @@ export class PermissionRepository {
         .all();
 
       return updated;
-    });
+    };
+    return outer ? await work(outer) : await db.transaction(work);
   }
 
   /**

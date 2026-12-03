@@ -107,7 +107,7 @@ export function LoginForm() {
           </label>
           {/* No self-service reset yet: tell users who can help instead of a dead link */}
           <span className="text-xs text-slate-500">
-            Forgot it? Ask your clinic admin.
+            Forgot it? Ask the platform administrator.
           </span>
         </div>
         <div className="relative">

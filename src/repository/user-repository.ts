@@ -1,4 +1,5 @@
 import { db } from "../prisma/db";
+import type { Queryable } from "./transaction";
 import type { UsersModel, PublicUser, CreateUserInput, UpdateUserData } from "../types/users";
 import { UserRole } from "../types/users";
 import { pageOffset, type PaginatedResult, type PaginationInput } from "../types/pagination";
@@ -160,11 +161,17 @@ export class UserRepository {
   }
 
   /** Users this user created (id and role only), for the access cascade. */
-  static async findCreatedBy(creatorId: string): Promise<Pick<PublicUser, "id" | "role">[]> {
-    return await db.orm.public.User
+  static async findCreatedBy(creatorId: string, q: Queryable = db): Promise<Pick<PublicUser, "id" | "role">[]> {
+    return await q.orm.public.User
       .select("id", "role")
       .where({ created_by_id: creatorId })
       .all();
+  }
+
+  /** Who created this user: their id, or null for a root user (or an unknown id). */
+  static async findCreatorId(id: string): Promise<string | null> {
+    const row = await db.orm.public.User.select("created_by_id").first({ id });
+    return row?.created_by_id ?? null;
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ type Repos = {
   db: typeof import("@/prisma/db").db;
   UserRepository: typeof import("@/repository/user-repository").UserRepository;
   PermissionRepository: typeof import("@/repository/permission-repository").PermissionRepository;
+  access: typeof import("@/services/access");
 };
 
 describe.skipIf(!TEST_DATABASE_URL)("user and permission repositories (real database)", () => {
@@ -27,12 +28,13 @@ describe.skipIf(!TEST_DATABASE_URL)("user and permission repositories (real data
   beforeAll(async () => {
     // db.ts reads DATABASE_URL when it is first imported, so set it before importing
     process.env.DATABASE_URL = TEST_DATABASE_URL;
-    const [{ db }, { UserRepository }, { PermissionRepository }] = await Promise.all([
+    const [{ db }, { UserRepository }, { PermissionRepository }, access] = await Promise.all([
       import("@/prisma/db"),
       import("@/repository/user-repository"),
       import("@/repository/permission-repository"),
+      import("@/services/access"),
     ]);
-    repos = { db, UserRepository, PermissionRepository };
+    repos = { db, UserRepository, PermissionRepository, access };
 
     const clinic = await db.orm.public.Clinic.create({ name: `Test clinic ${run}`, clinic_type: "Dentistry" });
     clinicId = clinic.id;
@@ -138,5 +140,23 @@ describe.skipIf(!TEST_DATABASE_URL)("user and permission repositories (real data
 
     expect(saved.map((p) => p.module_name)).toEqual(["Appointments", "Patients"]);
     expect(await permissionCount(user.id)).toBe(2);
+  });
+
+  it("saveGrid trims the whole chain below the user, in one transaction", async () => {
+    const admin = await makeUser(null);
+    const child = await makeUser(admin.id);
+    const grandchild = await makeUser(child.id);
+    for (const user of [admin, child, grandchild]) {
+      await repos.db.orm.public.UserPermission.create({ user_id: user.id, module_name: "Patients", can_view: true, can_edit: true });
+    }
+
+    const next = repos.access.emptyGrid();
+    next.Patients.can_view = true;
+    await repos.access.saveGrid({ id: admin.id, role: "Admin" }, next);
+
+    for (const user of [admin, child, grandchild]) {
+      const patients = await repos.PermissionRepository.findByUserAndModule(user.id, "Patients");
+      expect(patients).toMatchObject({ can_view: true, can_edit: false });
+    }
   });
 });
