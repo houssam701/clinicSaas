@@ -12,7 +12,7 @@ vi.mock("../../src/repository/patient-repository", () => ({
   PatientRepository: { findPage: vi.fn(), findById: vi.fn() },
 }));
 vi.mock("../../src/repository/appointment-repository", () => ({
-  AppointmentRepository: { findAll: vi.fn() },
+  AppointmentRepository: { findPage: vi.fn() },
 }));
 vi.mock("../../src/repository/invoice-repository", () => ({
   InvoiceRepository: { findAll: vi.fn() },
@@ -55,7 +55,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   const emptyPage = { data: [], total: 0 };
   vi.mocked(PatientRepository.findPage).mockResolvedValue(emptyPage as never);
-  vi.mocked(AppointmentRepository.findAll).mockResolvedValue(emptyPage as never);
+  vi.mocked(AppointmentRepository.findPage).mockResolvedValue(emptyPage as never);
   vi.mocked(InvoiceRepository.findAll).mockResolvedValue(emptyPage as never);
 });
 
