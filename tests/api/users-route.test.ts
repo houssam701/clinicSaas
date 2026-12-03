@@ -16,6 +16,7 @@ vi.mock("../../src/repository/user-repository", () => ({
     emailExistsExcept: vi.fn(),
     superAdminExists:  vi.fn(),
     findCreatorId:     vi.fn(),
+    findCreatedBy:     vi.fn(),
   },
 }));
 vi.mock("../../src/repository/clinic-repository", () => ({
@@ -35,7 +36,8 @@ import { UserRepository } from "../../src/repository/user-repository";
 import { ClinicRepository } from "../../src/repository/clinic-repository";
 import { PermissionRepository } from "../../src/repository/permission-repository";
 import type { PermissionAction, PermissionModule } from "../../src/config/permissions";
-import { POST } from "../../src/app/api/users/route";
+import { GET as LIST, POST } from "../../src/app/api/users/route";
+import { GET as GET_PERMISSIONS } from "../../src/app/api/users/[id]/permissions/route";
 import { GET, PATCH, DELETE } from "../../src/app/api/users/[id]/route";
 import { UserRole } from "../../src/types/users";
 
@@ -82,6 +84,8 @@ function grant(module: PermissionModule, actions: PermissionAction[]) {
 /** Who created whom (user id → creator id); anyone missing is a root user. */
 function creators(chain: Record<string, string>) {
   vi.mocked(UserRepository.findCreatorId).mockImplementation(async (id: string) => chain[id] ?? null);
+  vi.mocked(UserRepository.findCreatedBy).mockImplementation((async (id: string) =>
+    Object.entries(chain).filter(([, creator]) => creator === id).map(([child]) => ({ id: child, role: UserRole.Staff }))) as never);
 }
 
 const routeContext = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -266,6 +270,60 @@ describe("GET /api/users/[id]", () => {
     targetIs({ ...STAFF_B, clinic_id: CLINIC_A });
     const res = await GET(request("GET"), routeContext(STAFF_B.id));
     expect(res.status).toBe(403);
+  });
+
+  it("forbids an Admin without view permission on Staff from viewing a Staff member (403)", async () => {
+    signInAs(ADMIN_A);
+    grant("Admins", ["can_view"]); // Admins only, not Staff
+    targetIs(STAFF_A);
+    const res = await GET(request("GET"), routeContext(STAFF_A.id));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toMatch(/do not have permission to view staff/);
+  });
+
+  it("forbids an Admin without view permission on Staff from reading a Staff member's access (403)", async () => {
+    signInAs(ADMIN_A);
+    grant("Admins", ["can_view"]);
+    targetIs(STAFF_A);
+    const res = await GET_PERMISSIONS(request("GET"), { params: Promise.resolve({ id: "44444444-4444-4444-8444-444444444444" }) });
+    expect(res.status).toBe(403);
+    expect(PermissionRepository.findByUserId).not.toHaveBeenCalled();
+  });
+
+  it("tells the page an Admin may manage a Staff member they added, with edit permission", async () => {
+    signInAs(ADMIN_A);
+    grant("Staff", ["can_view", "can_edit"]);
+    targetIs(STAFF_A);
+    const res = await GET(request("GET"), routeContext(STAFF_A.id));
+    expect(res.status).toBe(200);
+    expect((await res.json()).can_manage).toBe(true);
+  });
+
+  it("lets an Admin view a peer Admin, but says they cannot manage them", async () => {
+    signInAs(ADMIN_A);
+    grant("Admins", ["can_view", "can_edit"]);
+    creators({ "admin-peer": SUPER_ADMIN.id });
+    targetIs({ id: "admin-peer", role: UserRole.Admin, clinic_id: CLINIC_A });
+    const res = await GET(request("GET"), routeContext("admin-peer"));
+    expect(res.status).toBe(200);
+    expect((await res.json()).can_manage).toBe(false);
+  });
+});
+
+describe("GET /api/users (Admin)", () => {
+  it("lists the clinic's team and marks only the users below the Admin as manageable", async () => {
+    signInAs(ADMIN_A);
+    grant("Staff", ["can_view"]);
+    creators({ [STAFF_A.id]: ADMIN_A.id, "staff-other": SUPER_ADMIN.id });
+    vi.mocked(UserRepository.findPage).mockResolvedValue({
+      data: [STAFF_A, { id: "staff-other", role: UserRole.Staff, clinic_id: CLINIC_A }],
+      total: 2,
+    } as never);
+    const res = await LIST(new NextRequest("http://localhost/api/users"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.users).toHaveLength(2);
+    expect(body.manageable_ids).toEqual([STAFF_A.id]);
   });
 });
 

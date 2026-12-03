@@ -17,6 +17,8 @@ export type AccessPageData = {
   unknownModules: string[];
   /** gridVersion(grid): the form sends it back so a save over someone else's change is refused */
   version: string;
+  /** Whether the signed-in user may change this user's access (GET /api/users/[id] can_manage) */
+  canManage: boolean;
 };
 
 /**
@@ -60,7 +62,7 @@ export async function loadAccessPage(userId: string): Promise<AccessPageData | n
   if (userRes.status === 404 || userRes.status === 403) return null;
   if (!mine || !userRes.ok || !permissionsRes.ok) return "error";
 
-  const { user }: { user: PublicUser } = await userRes.json();
+  const { user, can_manage }: { user: PublicUser; can_manage?: boolean } = await userRes.json();
   const { permissions }: { permissions: UserPermissionModel[] } = await permissionsRes.json();
 
   const grid = gridFromRows(permissions);
@@ -69,6 +71,7 @@ export async function loadAccessPage(userId: string): Promise<AccessPageData | n
     user,
     grid,
     version: gridVersion(grid),
+    canManage: !!can_manage,
     ceiling: mine.grid,
     unknownModules: permissions
       .map((p) => p.module_name)

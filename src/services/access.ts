@@ -79,6 +79,27 @@ async function cascade(creatorId: string, ceiling: PermissionGrid, visited: Set<
 }
 
 /**
+ * Ids of everyone below this user in the created_by chain (the people an Admin
+ * may manage). One query per level of the tree.
+ */
+export async function idsBelow(userId: string): Promise<Set<string>> {
+  const below = new Set<string>();
+  let level = [userId];
+  while (level.length > 0) {
+    const next: string[] = [];
+    for (const id of level) {
+      for (const child of await UserRepository.findCreatedBy(id)) {
+        if (child.id === userId || below.has(child.id)) continue;
+        below.add(child.id);
+        next.push(child.id);
+      }
+    }
+    level = next;
+  }
+  return below;
+}
+
+/**
  * Is `userId` below `ancestorId` in the created_by chain (created by them, or
  * by someone they created, and so on)? Walks up from the user; the visited set
  * stops a loop in bad data from running forever.

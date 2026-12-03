@@ -5,7 +5,7 @@ import { UserRepository } from "../../../repository/user-repository";
 import { ClinicRepository } from "../../../repository/clinic-repository";
 import { isUniqueViolation } from "../../../lib/db-errors";
 import { CreateUserSchema, ListUsersQuerySchema, UserRole } from "../../../types/users";
-import { can, fullGrid, saveGrid } from "../../../services/access";
+import { can, fullGrid, idsBelow, saveGrid } from "../../../services/access";
 
 /**
  * GET /api/users
@@ -26,7 +26,8 @@ import { can, fullGrid, saveGrid } from "../../../services/access";
  *   role?:      "SuperAdmin" | "Admin" | "Staff" (SuperAdmin only)
  *
  * Responses:
- *   200  { users: PublicUser[], total: number, page: number, limit: number }
+ *   200  { users: PublicUser[], total: number, page: number, limit: number,
+ *          manageable_ids?: string[] }  (Admin only: the listed users below them, whom they may manage)
  *   400  Invalid query parameters
  *   401  Not authenticated
  *   403  Forbidden
@@ -98,15 +99,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const result = await UserRepository.findPage({
-    clinic_id:     callerClinicId,
-    // Both visible → no role filter (a clinic never contains the SuperAdmin)
-    role:          requestedRole ?? (visibleRoles.length === 1 ? visibleRoles[0] : undefined),
-    excludeUserId: session.user.id,
-    page,
-    limit,
-  });
-  return NextResponse.json({ users: result.data, total: result.total, page, limit }, { status: 200 });
+  const [result, below] = await Promise.all([
+    UserRepository.findPage({
+      clinic_id:     callerClinicId,
+      // Both visible → no role filter (a clinic never contains the SuperAdmin)
+      role:          requestedRole ?? (visibleRoles.length === 1 ? visibleRoles[0] : undefined),
+      excludeUserId: session.user.id,
+      page,
+      limit,
+    }),
+    idsBelow(session.user.id),
+  ]);
+  const manageable_ids = result.data.filter((u) => below.has(u.id)).map((u) => u.id);
+  return NextResponse.json({ users: result.data, total: result.total, page, limit, manageable_ids }, { status: 200 });
 }
 
 /**

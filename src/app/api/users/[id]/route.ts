@@ -41,21 +41,24 @@ export async function GET(
   }
 
   const callerRole = session.user.role;
-  const callerClinicId = session.user.clinic_id;
 
-  // Access control
+  // Access control. can_manage tells the pages whether the caller may edit this
+  // user (details and access), so they can hide what the API would refuse.
   if (callerRole === UserRole.SuperAdmin) {
-    return NextResponse.json({ user: targetUser }, { status: 200 });
+    return NextResponse.json({ user: targetUser, can_manage: true }, { status: 200 });
   }
 
   if (callerRole === UserRole.Admin) {
-    if (!callerClinicId || targetUser.clinic_id !== callerClinicId) {
-      return NextResponse.json(
-        { error: "Forbidden: Cannot access users from another clinic" },
-        { status: 403 }
-      );
+    if (targetUser.id === session.user.id) {
+      return NextResponse.json({ user: targetUser, can_manage: false }, { status: 200 });
     }
-    return NextResponse.json({ user: targetUser }, { status: 200 });
+    // Same clinic and can_view on "Staff" / "Admins" for the target's role
+    const denied = await checkTeamAccess(session.user, targetUser, "can_view");
+    if (denied) {
+      return NextResponse.json({ error: `Forbidden: ${denied}` }, { status: 403 });
+    }
+    const canManage = (await checkTeamAccess(session.user, targetUser, "can_edit")) === null;
+    return NextResponse.json({ user: targetUser, can_manage: canManage }, { status: 200 });
   }
 
   if (callerRole === UserRole.Staff) {
@@ -65,7 +68,7 @@ export async function GET(
         { status: 403 }
       );
     }
-    return NextResponse.json({ user: targetUser }, { status: 200 });
+    return NextResponse.json({ user: targetUser, can_manage: false }, { status: 200 });
   }
 
   return NextResponse.json({ error: "Forbidden" }, { status: 403 });
