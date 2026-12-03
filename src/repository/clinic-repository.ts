@@ -1,4 +1,7 @@
 import { db } from "../prisma/db";
+import { TRIAL_DAYS } from "../config/subscriptions";
+import { platformToday } from "../lib/subscription";
+import { addDays } from "../lib/time-zone";
 import type {
   ClinicModel,
   ClinicType,
@@ -20,7 +23,7 @@ export class ClinicRepository {
    */
   static async findById(id: string): Promise<ClinicModel | null> {
     const clinic = await db.orm.public.Clinic
-      .select("id", "name", "clinic_type", "timezone", "currency", "reminders_enabled", "reminder_days_before", "created_at", "updated_at")
+      .select("id", "name", "clinic_type", "timezone", "currency", "reminders_enabled", "reminder_days_before", "trial_ends_at", "paid_until", "storage_limit_mb", "created_at", "updated_at")
       .first({ id });
     return clinic ?? null;
   }
@@ -59,6 +62,16 @@ export class ClinicRepository {
    * Same filters as findAll, one page at a time.
    * The page rows and the total count run in parallel.
    */
+  /** Every clinic's id, name and storage limit (for platform-wide storage figures). */
+  static async storageLimits(): Promise<{ id: string; name: string; storage_limit_mb: number | null }[]> {
+    return db.orm.public.Clinic.select("id", "name", "storage_limit_mb").all();
+  }
+
+  /** Every clinic's subscription dates (for the overview's "needs attention"). */
+  static async subscriptionDates(): Promise<{ id: string; name: string; trial_ends_at: string | null; paid_until: string | null }[]> {
+    return db.orm.public.Clinic.select("id", "name", "trial_ends_at", "paid_until").all();
+  }
+
   static async findPage(
     filter: ClinicListFilter & PaginationInput
   ): Promise<PaginatedResult<ClinicModel>> {
@@ -84,6 +97,9 @@ export class ClinicRepository {
       "currency",
       "reminders_enabled",
       "reminder_days_before",
+      "trial_ends_at",
+      "paid_until",
+      "storage_limit_mb",
       "created_at",
       "updated_at"
     );
@@ -108,10 +124,14 @@ export class ClinicRepository {
    */
   static async createClinic(data: CreateClinicData): Promise<ClinicModel> {
     const clinic = await db.orm.public.Clinic
-      .select("id", "name", "clinic_type", "timezone", "currency", "reminders_enabled", "reminder_days_before", "created_at", "updated_at")
+      .select("id", "name", "clinic_type", "timezone", "currency", "reminders_enabled", "reminder_days_before", "trial_ends_at", "paid_until", "storage_limit_mb", "created_at", "updated_at")
       .create({
         name: data.name,
         clinic_type: data.clinic_type,
+        timezone: data.timezone,
+        currency: data.currency,
+        // Every new clinic starts on a free trial (the SuperAdmin can change its end)
+        trial_ends_at: addDays(platformToday(), TRIAL_DAYS - 1),
       });
     return clinic;
   }
@@ -125,7 +145,7 @@ export class ClinicRepository {
   ): Promise<ClinicModel | null> {
     const updated = await db.orm.public.Clinic
       .where({ id })
-      .select("id", "name", "clinic_type", "timezone", "currency", "reminders_enabled", "reminder_days_before", "created_at", "updated_at")
+      .select("id", "name", "clinic_type", "timezone", "currency", "reminders_enabled", "reminder_days_before", "trial_ends_at", "paid_until", "storage_limit_mb", "created_at", "updated_at")
       .update(data);
     return updated ?? null;
   }
@@ -174,6 +194,9 @@ export class ClinicRepository {
       }
 
       await tx.orm.public.User.where({ clinic_id: id }).deleteAndCount();
+
+      // 5b. Its subscription payments
+      await tx.orm.public.SubscriptionPayment.where({ clinic_id: id }).deleteAndCount();
 
       // 6. Delete the clinic itself
       await tx.orm.public.Clinic.where({ id }).delete();

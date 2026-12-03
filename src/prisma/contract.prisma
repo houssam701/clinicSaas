@@ -44,6 +44,11 @@ model Clinic {
   // Appointment reminder emails to patients: off until an admin turns them on
   reminders_enabled    Boolean @default(false)
   reminder_days_before Int     @default(1) // 1–7: the reminder goes out this many days before the visit
+  // Subscription (paid outside the platform; the SuperAdmin records it). Warnings only, nothing is blocked
+  trial_ends_at        DateString? // Last day of the free trial
+  paid_until           DateString? // Last paid day: the latest period_end of its subscription payments
+  // File storage limit in MB for uploaded documents; null = no limit (the SuperAdmin sets it)
+  storage_limit_mb     Int?
   created_at  temporal.createdAtString()
   updated_at  temporal.updatedAtString()
 
@@ -52,7 +57,9 @@ model Clinic {
   appointments Appointment[]
   invoices     Invoice[]
   payments     Payment[]
-  dentalCharts DentalChart[]  
+  dentalCharts DentalChart[]
+  documents    PatientDocument[]
+  subscriptionPayments SubscriptionPayment[]
 
   // One clinic per name, ignoring case ("Smile Dental" = "smile dental")
   @@index(expression: "lower(name)", unique: true, name: "clinic_name_lower")
@@ -230,9 +237,13 @@ model PatientDocument {
   mime_type     String? // Content type of an upload, as stored in the bucket
   size_bytes    Int? // Size of an upload, as stored in the bucket
   document_type String?
+  // The patient's clinic, so storage per clinic is one query (patients never change clinic)
+  clinic_id     String?
+  clinic        Clinic?                    @relation(fields: [clinic_id], references: [id])
   uploaded_at   temporal.createdAtString()
 
   @@index([patient_id])
+  @@index([clinic_id])
 }
 
 model Appointment {
@@ -302,4 +313,23 @@ model Payment {
   @@index([clinic_id])
   @@index([invoice_id])
   @@index([appointment_id])
+}
+
+// A subscription payment the SuperAdmin records (money received outside the platform)
+model SubscriptionPayment {
+  id             String                     @id @default(uuid())
+  clinic_id      String
+  clinic         Clinic                     @relation(fields: [clinic_id], references: [id])
+  amount         Numeric(12, 2)
+  currency       String // ISO 4217 code of the amount
+  months         Int // How many months it pays for
+  paid_on        DateString // When the money was received
+  method         String // Cash, Bank transfer, Card, Cheque, Other
+  note           String?
+  period_start   DateString // First day this payment covers
+  period_end     DateString // Last day this payment covers
+  recorded_by_id String? // The SuperAdmin who recorded it
+  created_at     temporal.createdAtString()
+
+  @@index([clinic_id])
 }

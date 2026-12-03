@@ -1,6 +1,7 @@
 import { ActivityRepository } from "../repository/activity-repository";
 import type { ActivityAction } from "../config/activity";
 import type { AuthenticatedSession } from "./api-guard";
+import { formatBytes, mbToBytes } from "../lib/storage-size";
 
 /** Who did it, as it was at the time (names change, accounts get deleted). */
 export interface Actor {
@@ -75,6 +76,8 @@ type ClinicSettingsShape = {
   currency: string;
   reminders_enabled: boolean;
   reminder_days_before: number;
+  trial_ends_at?: string | null;
+  storage_limit_mb?: number | null;
 };
 
 /** "time zone UTC → Asia/Beirut, reminders turned on" (only what changed). */
@@ -87,6 +90,13 @@ export function clinicChanges(before: ClinicSettingsShape, after: ClinicSettings
   if (after.reminders_enabled !== before.reminders_enabled) out.push(`appointment reminders turned ${after.reminders_enabled ? "on" : "off"}`);
   if (after.reminder_days_before !== before.reminder_days_before) {
     out.push(`reminders ${before.reminder_days_before} → ${after.reminder_days_before} day(s) before`);
+  }
+  if ((after.trial_ends_at ?? null) !== (before.trial_ends_at ?? null)) {
+    out.push(`trial end ${before.trial_ends_at ?? "none"} → ${after.trial_ends_at ?? "none"}`);
+  }
+  if ((after.storage_limit_mb ?? null) !== (before.storage_limit_mb ?? null)) {
+    const limit = (mb?: number | null) => (mb === null || mb === undefined ? "no limit" : formatBytes(mbToBytes(mb)));
+    out.push(`storage limit ${limit(before.storage_limit_mb)} → ${limit(after.storage_limit_mb)}`);
   }
   return out;
 }

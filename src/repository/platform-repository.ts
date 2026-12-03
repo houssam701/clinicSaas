@@ -11,7 +11,7 @@ const RECENT = 5;
  * the database; only the few recent rows are loaded.
  */
 export class PlatformRepository {
-  static async overview(monthStart: string): Promise<PlatformOverview> {
+  static async overview(monthStart: string, nextMonthStart: string): Promise<Omit<PlatformOverview, "subscriptions" | "storage">> {
     const noAdmin = () =>
       db.orm.public.Clinic.where((c) => c.users.none((u) => u.role.eq(UserRole.Admin)));
 
@@ -23,7 +23,11 @@ export class PlatformRepository {
         db.orm.public.Clinic.groupBy("clinic_type").aggregate((a) => ({ count: a.count() })),
         db.orm.public.Clinic.where((c) => c.created_at.gte(monthStart)).aggregate((a) => ({ count: a.count() })),
         db.orm.public.Patient.where((p) => p.created_at.gte(monthStart)).aggregate((a) => ({ count: a.count() })),
-        db.orm.public.Appointment.where((a) => a.scheduled_time.gte(monthStart)).aggregate((a) => ({ count: a.count() })),
+        // This month only (not the appointments already booked for later months)
+        db.orm.public.Appointment
+          .where((a) => a.scheduled_time.gte(monthStart))
+          .where((a) => a.scheduled_time.lt(nextMonthStart))
+          .aggregate((a) => ({ count: a.count() })),
         noAdmin().aggregate((a) => ({ count: a.count() })),
         noAdmin().select("id", "name").orderBy((c) => c.created_at.desc()).limit(RECENT).all(),
         db.orm.public.Clinic
