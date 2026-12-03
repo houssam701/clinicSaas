@@ -1,5 +1,6 @@
 import type { NavigationConfig, NavItem } from "@/types/navigation";
 import { PATHS } from "@/config/path";
+import type { PermissionGrid } from "@/config/permissions";
 
 export const navigationConfig: NavigationConfig = {
   brand: {
@@ -28,36 +29,42 @@ export const navigationConfig: NavigationConfig = {
       label: "Appointments",
       href: PATHS.appointments,
       icon: "appointments",
+      module: "Appointments",
     },
     {
       id: "patients",
       label: "Patients",
       href: PATHS.patients,
       icon: "patients",
+      module: "Patients",
     },
     {
       id: "doctors",
       label: "Doctors",
       href: PATHS.doctors,
       icon: "doctors",
+      module: "Doctors",
     },
     {
       id: "messages",
       label: "Messages",
       href: PATHS.messages,
       icon: "messages",
+      module: "Messages",
     },
     {
       id: "reviews",
       label: "Reviews",
       href: PATHS.reviews,
       icon: "reviews",
+      module: "Reviews",
     },
     {
       id: "finances",
       label: "Finances",
       href: PATHS.finances,
       icon: "finances",
+      module: "Finances",
     },
   ],
   bottomNav: [
@@ -77,8 +84,22 @@ export const teamNavItem: NavItem = {
   icon: "team",
 };
 
-/** The clinic sidebar for the signed-in user: Team is added before Account when allowed. */
-export function clinicNavigationFor({ showTeam }: { showTeam: boolean }): NavigationConfig {
-  if (!showTeam) return navigationConfig;
-  return { ...navigationConfig, bottomNav: [teamNavItem, ...navigationConfig.bottomNav] };
+/**
+ * The clinic sidebar for the signed-in user: only the modules they can view
+ * (the API refuses the rest anyway), and Team before Account when allowed.
+ * Without a grid (it could not be loaded) only the items without a module show.
+ */
+export function clinicNavigationFor({
+  grid,
+  showTeam,
+}: {
+  grid: PermissionGrid | undefined;
+  showTeam: boolean;
+}): NavigationConfig {
+  const canSee = (item: NavItem) => !item.module || !!grid?.[item.module].can_view;
+  return {
+    ...navigationConfig,
+    mainNav: navigationConfig.mainNav.filter(canSee),
+    bottomNav: [...(showTeam ? [teamNavItem] : []), ...navigationConfig.bottomNav.filter(canSee)],
+  };
 }

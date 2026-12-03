@@ -1,3 +1,5 @@
+import type { PermissionModule } from "@/config/permissions";
+
 export type NavIconName =
   | "dashboard"
   | "appointments"
@@ -27,6 +29,8 @@ export interface NavItem {
   badge?: NavBadge;
   exact?: boolean;
   disabled?: boolean;
+  /** Shown only when the user has can_view on this module (see clinicNavigationFor) */
+  module?: PermissionModule;
 }
 
 export interface EmergencyActionConfig {
