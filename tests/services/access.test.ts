@@ -123,8 +123,8 @@ describe("management modules", () => {
     const superAdmin = addUser("super", UserRole.SuperAdmin, null);
     const staff = addUser("staff", UserRole.Staff, "super");
 
-    for (const module of ["Staff", "Admins"] as const) {
-      const result = await applyAccessChange(superAdmin, staff, grid({ [module]: ["can_view"] }));
+    for (const managementModule of ["Staff", "Admins"] as const) {
+      const result = await applyAccessChange(superAdmin, staff, grid({ [managementModule]: ["can_view"] }));
       expect(result).toMatchObject({ ok: false, status: 400 });
     }
     expect(PermissionRepository.bulkReplacePermissions).not.toHaveBeenCalled();
