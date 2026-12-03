@@ -168,6 +168,12 @@ export class UserRepository {
       .all();
   }
 
+  /** Who created this user: their id, or null for a root user (or an unknown id). */
+  static async findCreatorId(id: string): Promise<string | null> {
+    const row = await db.orm.public.User.select("created_by_id").first({ id });
+    return row?.created_by_id ?? null;
+  }
+
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
   /** Returns true if an account with this email already exists. */

@@ -28,6 +28,9 @@ import { UserRole } from "../types/users";
  *   - Ceiling: nobody can give anyone access they do not have themselves.
  *   - Cascade: access removed from a user is removed from everyone they created.
  *   - Management modules (Staff, Admins) are for Admins only.
+ *   - An Admin manages (edits, deletes, changes access of) only users below them:
+ *     people they created, or that those people created. Users with no creator
+ *     (created_by_id null: seed or setup script) are managed by the SuperAdmin only.
  */
 
 export { emptyGrid, fullGrid, teamModuleFor };
@@ -74,6 +77,22 @@ async function cascade(creatorId: string, ceiling: PermissionGrid, visited: Set<
   }
 }
 
+/**
+ * Is `userId` below `ancestorId` in the created_by chain (created by them, or
+ * by someone they created, and so on)? Walks up from the user; the visited set
+ * stops a loop in bad data from running forever.
+ */
+export async function isBelow(ancestorId: string, userId: string): Promise<boolean> {
+  const visited = new Set<string>([userId]);
+  let current = await UserRepository.findCreatorId(userId);
+  while (current && !visited.has(current)) {
+    if (current === ancestorId) return true;
+    visited.add(current);
+    current = await UserRepository.findCreatorId(current);
+  }
+  return false;
+}
+
 export type AccessChangeResult =
   | { ok: true; grid: PermissionGrid }
   | { ok: false; status: 400 | 403; error: string };
@@ -116,6 +135,10 @@ export async function applyAccessChange(
  * to change details or access, "can_delete" to remove)? Returns an error
  * message, or null when allowed. Clinic boundaries and the SuperAdmin are
  * checked here too, so routes only call this.
+ *
+ * Viewing needs can_view and the same clinic. Editing and deleting also need
+ * the target to be below the caller (isBelow), so an Admin cannot take over a
+ * peer Admin, or a user the SuperAdmin gave more access than the Admin has.
  */
 export async function checkTeamAccess(
   caller: Who & { clinic_id?: string | null },
@@ -126,10 +149,17 @@ export async function checkTeamAccess(
   if (caller.role === UserRole.SuperAdmin) return null;
   if (caller.role !== UserRole.Admin) return "Only admins can manage team members.";
   if (!caller.clinic_id || caller.clinic_id !== target.clinic_id) return "This user belongs to another clinic.";
-  if (caller.id === target.id) return "You cannot change your own access.";
+  if (caller.id === target.id) {
+    if (action === "can_view") return null;
+    return action === "can_delete" ? "You cannot delete yourself." : "You cannot change your own access.";
+  }
 
   const teamModule = teamModuleFor(target.role);
-  return (await can(caller, teamModule, action))
-    ? null
-    : `You do not have permission to ${action.replace("can_", "")} ${teamModule.toLowerCase()}.`;
+  if (!(await can(caller, teamModule, action))) {
+    return `You do not have permission to ${action.replace("can_", "")} ${teamModule.toLowerCase()}.`;
+  }
+  if (action !== "can_view" && !(await isBelow(caller.id, target.id))) {
+    return "You can only manage team members you added, or that they added.";
+  }
+  return null;
 }

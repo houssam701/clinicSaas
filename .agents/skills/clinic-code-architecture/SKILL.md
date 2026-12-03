@@ -204,6 +204,13 @@ existing examples named below instead of inventing a new pattern.
     everyone below them. Every user insert must set `created_by_id`.
   - New Admin: full access (made by the SuperAdmin) or the creator's access (made by an Admin);
     new Staff: none. Admins cannot change roles or their own access.
+  - An Admin edits, deletes or changes the access of only users below them (`isBelow`: created
+    by them, or by someone they created). Viewing needs `can_view` and the same clinic only.
+    Users with `created_by_id` null (seed, scripts) are managed by the SuperAdmin.
+  - Nobody but the user themselves or the SuperAdmin changes a user's email or password: it would
+    let an Admin sign in as them and use access above the ceiling.
+  - `saveGrid` runs the save and the whole cascade in one transaction (`inTransaction` from
+    `src/repository/transaction.ts`; repository methods take the `tx` to join it).
 
 ### Prisma 8 bulk writes
 

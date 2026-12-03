@@ -77,8 +77,10 @@ export async function GET(
  * Updates an existing user's information:
  *   - SuperAdmin: Can update any field on any user, but cannot create a second SuperAdmin
  *                 or remove the role from the only one.
- *   - Admin: Can update their own info, and Staff/Admins in their clinic when they have can_edit on
- *            "Staff"/"Admins"; cannot change clinic_id or anyone's role.
+ *   - Admin: Can update their own info, and Staff/Admins in their clinic who are below them
+ *            (created by them, or by someone they created) when they have can_edit on
+ *            "Staff"/"Admins". Cannot change clinic_id, anyone's role, or another user's
+ *            email or password (that would let them sign in as that user).
  *   - Staff: Can only update their own first_name, last_name, or password.
  *
  * Responses:
@@ -147,11 +149,21 @@ export async function PATCH(
       );
     }
   } else if (callerRole === UserRole.Admin) {
-    // Their own profile, or a team member they have can_edit on ("Staff" / "Admins")
+    // Their own profile, or a team member below them they have can_edit on ("Staff" / "Admins")
     if (targetUser.id !== session.user.id) {
       const denied = await checkTeamAccess(session.user, targetUser, "can_edit");
       if (denied) {
         return NextResponse.json({ error: `Forbidden: ${denied}` }, { status: 403 });
+      }
+
+      // Setting someone else's email or password would let the Admin sign in as
+      // them and use all of their access, past the ceiling
+      const changesEmail = parsed.data.email !== undefined && parsed.data.email !== targetUser.email;
+      if (changesEmail || parsed.data.password) {
+        return NextResponse.json(
+          { error: "Forbidden: Only the user themselves or the SuperAdmin can change their email or password" },
+          { status: 403 }
+        );
       }
     }
 
