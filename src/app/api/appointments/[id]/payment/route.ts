@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { actorFrom, moneyText, nameOf, recordActivity, treatmentText } from "@/services/activity";
+import { PAYMENT_METHOD_LABELS, type PaymentMethod } from "@/types/invoices";
 import { AppointmentRepository } from "@/repository/appointment-repository";
 import { ClinicRepository } from "@/repository/clinic-repository";
 import { InvoiceRepository } from "@/repository/invoice-repository";
@@ -78,6 +80,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
       if (result.refused.reason === "not_found") return invoiceFieldError("invoice_id", "This treatment no longer exists.");
       return invoiceFieldError("amount", `Only ${result.refused.balance} is left to pay on this treatment.`);
     }
+    await recordActivity(actorFrom(session), {
+      clinicId: appointment.clinic_id,
+      action: "payment.recorded",
+      target: { type: "payment", id: result.payment.id },
+      summary: `Recorded a payment of ${await moneyText(appointment.clinic_id, result.payment.amount)} (${PAYMENT_METHOD_LABELS[result.payment.payment_method as PaymentMethod] ?? result.payment.payment_method}) at a visit, on ${treatmentText(invoice)}`,
+    });
     return NextResponse.json({ payment: result.payment, invoice_id, status: result.status }, { status: 201 });
   }
 
@@ -90,6 +98,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
     appointment_id: id,
     title: `Visit on ${formatDay(day)}`,
     payment,
+  });
+  await recordActivity(actorFrom(session), {
+    clinicId: appointment.clinic_id,
+    action: "payment.recorded",
+    target: { type: "payment", id: created.payment.id },
+    summary: `Recorded a visit payment of ${await moneyText(appointment.clinic_id, created.payment.amount)} (${PAYMENT_METHOD_LABELS[created.payment.payment_method as PaymentMethod] ?? created.payment.payment_method}) from ${nameOf(appointment.patient)}`,
   });
   return NextResponse.json(
     { payment: created.payment, invoice_id: created.invoice.id, status: InvoiceStatus.Paid },

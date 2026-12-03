@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { accountActor, recordActivity } from "@/services/activity";
+import { UserRepository } from "@/repository/user-repository";
 import { PasswordResetRepository } from "@/repository/password-reset-repository";
 import { ResetPasswordSchema } from "@/types/users";
 import { hashPassword } from "@/lib/password";
@@ -42,5 +44,14 @@ export async function POST(request: NextRequest) {
   }
 
   await clearFailures(attemptKeys.login(email));
+  const user = await UserRepository.findByEmail(email);
+  if (user) {
+    await recordActivity(accountActor(user), {
+      clinicId: user.clinic_id,
+      action: "password.reset",
+      target: { type: "user", id: user.id },
+      summary: "Reset their password with an email link (all devices were signed out)",
+    });
+  }
   return NextResponse.json({ message: "Password changed" }, { status: 200 });
 }

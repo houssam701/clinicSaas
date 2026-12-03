@@ -1,6 +1,8 @@
 import {
   MANAGEMENT_MODULES,
   PERMISSION_ACTIONS,
+  PERMISSION_ACTION_LABELS,
+  PERMISSION_MODULES,
   type PermissionAction,
   type PermissionGrid,
   type PermissionModule,
@@ -22,6 +24,7 @@ import { PermissionRepository } from "../repository/permission-repository";
 import { inTransaction, type Queryable, type Tx } from "../repository/transaction";
 import { UserRepository } from "../repository/user-repository";
 import { UserRole } from "../types/users";
+import { recordActivity } from "./activity";
 
 /**
  * Access rules, in one place (the pure grid math is in src/lib/permission-grid.ts):
@@ -122,12 +125,12 @@ export type AccessChangeResult =
 /**
  * The only way to change someone's access. Checks that the caller may edit the
  * target, that Staff get no management modules, and the ceiling (an Admin can
- * grant only what they have). Then saves and cascades. Used by every
- * /api/users/[id]/permissions route.
+ * grant only what they have). Then saves and cascades, and records what
+ * changed in the activity log. Used by every /api/users/[id]/permissions route.
  */
 export async function applyAccessChange(
-  caller: Who & { clinic_id?: string | null },
-  target: Who & { clinic_id: string | null },
+  caller: Who & { clinic_id?: string | null; name?: string | null; email?: string | null },
+  target: Who & { clinic_id: string | null; first_name?: string; last_name?: string },
   requested: PermissionGrid,
   /** gridVersion of the access the caller's form loaded; omitted by callers without a form */
   expectedVersion?: string
@@ -140,8 +143,8 @@ export async function applyAccessChange(
   }
 
   const grid = normalizeForRole(requested, target.role);
-  const current = await getGrid(target);
-  if (expectedVersion !== undefined && expectedVersion !== gridVersion(current)) {
+  const before = await getGrid(target);
+  if (expectedVersion !== undefined && expectedVersion !== gridVersion(before)) {
     return { ok: false, status: 409, error: "Someone else changed this access. Reload the page to see the latest." };
   }
 
@@ -149,14 +152,40 @@ export async function applyAccessChange(
     // Only what is newly added must be within the caller's access; access the target
     // already holds (e.g. granted by the SuperAdmin) can be kept or removed
     const callerGrid = await getGrid(caller);
-    const over = exceeding(grid, unite(callerGrid, current));
+    const over = exceeding(grid, unite(callerGrid, before));
     if (over.length > 0) {
       return { ok: false, status: 403, error: `You cannot grant access you do not have: ${over.join(", ")}.` };
     }
   }
 
   await saveGrid(target, grid);
+
+  const changes = accessChanges(before, grid);
+  if (changes.length > 0) {
+    const who = target.first_name ? `${target.first_name} ${target.last_name ?? ""}`.trim() : "a user";
+    await recordActivity(
+      { id: caller.id, name: caller.name || caller.email || "Unknown user", role: caller.role },
+      {
+        clinicId: target.clinic_id,
+        action: "access.changed",
+        target: { type: "user", id: target.id },
+        summary: `Changed the access of ${who} (${target.role}): ${changes.join("; ")}`,
+      }
+    );
+  }
   return { ok: true, grid };
+}
+
+/** "Finances: + Edit, − Delete" per module that changed. */
+function accessChanges(before: PermissionGrid, after: PermissionGrid): string[] {
+  const out: string[] = [];
+  for (const m of PERMISSION_MODULES) {
+    const parts = PERMISSION_ACTIONS.flatMap((a) =>
+      before[m][a] === after[m][a] ? [] : [`${after[m][a] ? "+" : "−"} ${PERMISSION_ACTION_LABELS[a]}`]
+    );
+    if (parts.length) out.push(`${m}: ${parts.join(", ")}`);
+  }
+  return out;
 }
 
 /**
