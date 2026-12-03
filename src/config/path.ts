@@ -39,15 +39,8 @@ export const PATHS = {
   messages: "/messages",
   reviews: "/reviews",
   finances: "/finances",
-  account: "/account",
+  settings: "/settings",
   emergency: "/emergency",
-  // An Admin's own Staff and Admins (gated by the "Staff" / "Admins" permissions)
-  team: {
-    list: (query?: QueryParams) => withQuery("/team", query),
-    new: "/team/new",
-    edit: (id: string) => `/team/${segment(id)}/edit`,
-    access: (id: string) => `/team/${segment(id)}/access`,
-  },
 
   // Platform administration (SuperAdmin)
   platform: {
@@ -57,12 +50,11 @@ export const PATHS = {
       new: "/platform/clinics/new",
       edit: (id: string) => `/platform/clinics/${segment(id)}/edit`,
     },
-    account: "/platform/account",
+    settings: "/platform/settings",
     users: {
       list: (query?: QueryParams) => withQuery("/platform/users", query),
       new: "/platform/users/new",
       edit: (id: string) => `/platform/users/${segment(id)}/edit`,
-      access: (id: string) => `/platform/users/${segment(id)}/access`,
     },
   },
 } as const;
