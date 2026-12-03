@@ -894,6 +894,13 @@
                   "kind": "scalar"
                 }
               },
+              "email_reminders": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "first_name": {
                 "nullable": false,
                 "type": {
@@ -1039,6 +1046,9 @@
                 },
                 "email": {
                   "column": "email"
+                },
+                "email_reminders": {
+                  "column": "email_reminders"
                 },
                 "first_name": {
                   "column": "first_name"
@@ -2364,6 +2374,15 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "email_reminders": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "first_name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3039,7 +3058,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "be817f1f7126e217a45d596d8c138307c4e3da15a361dd440e91f4eb8c8df82f"
+    "storageHash": "90c2d700b528d143a491bba9e5064cff97ab682e6bc775d71f06c3918374d515"
   },
   "execution": {
     "executionHash": "91b5587bf051f58028874d58398f90f58383c812bc3145c06d8f4bd617aa1e66",
