@@ -55,6 +55,22 @@ export function isFileStorageConfigured(): boolean {
  * Best-effort removal for cleanup after the database is already updated:
  * never throws (also when storage is not configured), only logs.
  */
+export async function deleteStoredFoldersQuietly(prefixes: string[], context: string): Promise<number> {
+  if (!isFileStorageConfigured()) return 0; // nothing can be stored without a bucket
+  let deleted = 0;
+  for (const prefix of prefixes) {
+    try {
+      deleted += await getFileStorage().deleteFolder(prefix);
+    } catch (error) {
+      console.error(`[storage] could not delete the folder ${prefix} (${context})`, error);
+    }
+  }
+  return deleted;
+}
+
+/**
+ * Best-effort removal of files by key (see deleteStoredFoldersQuietly).
+ */
 export async function deleteStoredFilesQuietly(keys: string[], context: string): Promise<void> {
   if (keys.length === 0) return;
   try {

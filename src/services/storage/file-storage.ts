@@ -43,4 +43,13 @@ export interface FileStorage {
 
   /** Deletes the objects; keys that do not exist are ignored. */
   delete(keys: string[]): Promise<void>;
+
+  /** Every object whose key starts with `prefix` (all pages). */
+  list(prefix: string): Promise<{ key: string; size: number; lastModified: Date | null }[]>;
+
+  /**
+   * Deletes every object under a folder and returns how many. The prefix must
+   * be a folder at least two levels deep ("clinics/<id>/"): never the root.
+   */
+  deleteFolder(prefix: string): Promise<number>;
 }

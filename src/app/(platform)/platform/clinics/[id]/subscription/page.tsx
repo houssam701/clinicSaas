@@ -99,7 +99,7 @@ export default async function ClinicSubscriptionPage({
           </section>
 
           {/* Record a payment */}
-          <section className={`${card} p-6 sm:p-8`}>
+          <section id="record-payment" className={`${card} scroll-mt-28 p-6 sm:p-8`}>
             <h2 className="mb-5 text-lg font-bold text-slate-800 dark:text-white">Record a payment</h2>
             <RecordPaymentForm
               action={recordSubscriptionPaymentAction.bind(null, id)}

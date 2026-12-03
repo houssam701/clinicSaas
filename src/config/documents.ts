@@ -74,7 +74,16 @@ export { formatBytes } from "../lib/storage-size";
  * original file name (that lives in the database), only a random id.
  */
 export const patientDocumentsPrefix = (clinicId: string, patientId: string) =>
-  `clinics/${clinicId}/patients/${patientId}/`;
+  `${CLINICS_ROOT}${clinicId}/patients/${patientId}/`;
+
+/** Where every clinic's saved files live: clinics/{clinicId}/... */
+export const CLINICS_ROOT = "clinics/";
+
+/**
+ * Every folder that can hold one clinic's files (saved and waiting). Deleting
+ * the clinic deletes these folders, whatever is in them.
+ */
+export const clinicStoragePrefixes = (clinicId: string) => [`${CLINICS_ROOT}${clinicId}/`, `${PENDING_ROOT}${clinicId}/`];
 
 /**
  * The waiting folder: every upload lands here first and is moved to the

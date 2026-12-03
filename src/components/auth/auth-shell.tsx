@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Logo } from "@/components/shared/Logo";
 import { PATHS } from "@/config/path";
 
@@ -40,11 +39,8 @@ export function AuthShell({
         </div>
       </main>
 
-      <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 pb-6 text-xs text-slate-400 dark:text-slate-500">
-        <span>&copy; {new Date().getFullYear()} BienSync</span>
-        <Link href={PATHS.licenses} className="hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline focus:outline-none">
-          Open-source licenses
-        </Link>
+      <footer className="px-4 pb-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        &copy; {new Date().getFullYear()} BienSync
       </footer>
     </div>
   );

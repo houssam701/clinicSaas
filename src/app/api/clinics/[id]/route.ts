@@ -5,6 +5,8 @@ import { ClinicRepository } from "../../../../repository/clinic-repository";
 import { isUniqueViolation } from "../../../../lib/db-errors";
 import { UserRole } from "../../../../types/users";
 import { DeleteClinicSchema, UpdateClinicSchema } from "../../../../types/clinics";
+import { clinicStoragePrefixes } from "../../../../config/documents";
+import { deleteStoredFoldersQuietly } from "../../../../services/storage";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -188,7 +190,7 @@ function nameTaken() {
  * Authorized for SuperAdmin only.
  *
  * Responses:
- *   204  No Content (clinic deleted successfully)
+ *   204  No Content (clinic deleted, then its stored files: folders clinics/{id}/ and pending/{id}/)
  *   400  Invalid clinic ID format
  *   401  Unauthorized
  *   403  Forbidden
@@ -240,13 +242,16 @@ export async function DELETE(
     );
   }
 
-  // 6. Delete clinic transactionally
+  // 6. Delete clinic transactionally, then its files: both of its folders in the
+  //    bucket, whatever is in them (also files left by an earlier failed delete).
+  //    A storage failure is logged; the files stay for the cleanup script.
   await ClinicRepository.deleteClinic(id);
+  const filesDeleted = await deleteStoredFoldersQuietly(clinicStoragePrefixes(id), `clinic ${id} deleted`);
   await recordActivity(actorFrom(session), {
     clinicId: null,
     action: "clinic.deleted",
     target: { type: "clinic", id },
-    summary: `Deleted clinic “${existingClinic.name}” and everything in it`,
+    summary: `Deleted clinic “${existingClinic.name}” and everything in it (${filesDeleted} stored file${filesDeleted === 1 ? "" : "s"} removed)`,
   });
 
   return new NextResponse(null, { status: 204 });
