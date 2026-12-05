@@ -27,6 +27,8 @@ const PAYMENT_FIELDS = [
 ] as const;
 
 const PERSON_FIELDS = ["id", "first_name", "last_name"] as const;
+/** One invoice's page also needs the patient's phone (to send the receipt on WhatsApp) */
+const DETAIL_PERSON_FIELDS = [...PERSON_FIELDS, "phone"] as const;
 
 /** A validated amount string ("150.00") as the Numeric(12, 2) column type. */
 const asMoney = (amount: string) => amount as unknown as Numeric<12, 2>;
@@ -103,10 +105,10 @@ export class InvoiceRepository {
     const row = await db.orm.public.Invoice
       .select(...INVOICE_FIELDS)
       .where((i) => i.deleted_at.isNull())
-      .include("patient", (p) => p.select(...PERSON_FIELDS))
+      .include("patient", (p) => p.select(...DETAIL_PERSON_FIELDS))
       .include("payments", (p) => p.select(...PAYMENT_FIELDS).orderBy((x) => x.payment_date.desc()))
       .first({ id });
-    return row ? withTotals(row as unknown as InvoiceRow) : null;
+    return row ? (withTotals(row as unknown as InvoiceRow) as InvoiceDetail) : null;
   }
 
   /**

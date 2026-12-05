@@ -33,8 +33,14 @@ export type InvoiceSummary = InvoiceModel & {
 /** A payment taken at a visit, with the treatment it went to. */
 export type VisitPayment = PaymentModel & { invoice: { id: string; title: string | null } | null };
 
-/** An invoice with its (non-deleted) payments, newest first. */
-export type InvoiceDetail = InvoiceSummary & { payments: PaymentModel[] };
+/**
+ * An invoice with its (non-deleted) payments, newest first. The patient also
+ * carries their phone, so a receipt can be sent to them on WhatsApp.
+ */
+export type InvoiceDetail = Omit<InvoiceSummary, "patient"> & {
+  patient: (NonNullable<InvoiceSummary["patient"]> & { phone: string | null }) | null;
+  payments: PaymentModel[];
+};
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   [PaymentMethod.Cash]: "Cash",

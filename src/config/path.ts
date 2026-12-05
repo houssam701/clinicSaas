@@ -5,6 +5,7 @@
  * component, page, action or config: add it here and import it.
  *   - PATHS:     pages the user navigates to (href, redirect, revalidatePath)
  *   - API_PATHS: internal API routes (sendApiJson, serverApiFetch)
+ *   - EXTERNAL_URLS: links to other sites (WhatsApp, ...)
  *
  * Paths with an id or filters are functions, so ids are always encoded and
  * empty filters are dropped.
@@ -202,4 +203,16 @@ export const API_PATHS = {
     // The payments taken at this appointment
     payments: (id: string) => `/api/appointments/${segment(id)}/payments`,
   },
+} as const;
+
+// ─── Other sites ──────────────────────────────────────────────────────────────
+
+export const EXTERNAL_URLS = {
+  /**
+   * A WhatsApp chat with `text` already typed. `phone` is the international
+   * number in digits only (no "+", no spaces); without it, WhatsApp asks
+   * which chat to send to. Spaces are encoded as %20, not "+" (WhatsApp may
+   * show a "+" as typed).
+   */
+  whatsappChat: (phone: string | null, text: string) => `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`,
 } as const;
