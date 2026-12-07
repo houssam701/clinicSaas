@@ -10,6 +10,7 @@ import { todayIn, zonedTimeToUtc } from "@/lib/time-zone";
 import { totalPages } from "@/lib/pagination";
 import { FilterForm } from "@/components/ui/filter-form";
 import { Pagination } from "@/components/ui/pagination";
+import { ClickableRow } from "@/components/ui/clickable-row";
 import { InvoiceStatusBadge, PaidBar, INVOICE_STATUS_LABELS } from "@/components/finances/invoice-status";
 import { InvoiceStatus, type InvoiceSummary } from "@/types/invoices";
 import { DEFAULT_PAGE_SIZE } from "@/types/pagination";
@@ -257,9 +258,9 @@ export default async function FinancesPage({
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {invoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <ClickableRow key={inv.id} href={PATHS.finances.detail(inv.id)} className="group hover:bg-slate-50 dark:hover:bg-slate-800/40">
                   <td className="px-5 py-3.5">
-                    <Link href={PATHS.finances.detail(inv.id)} prefetch={false} className="font-semibold text-slate-800 dark:text-white hover:text-primary">
+                    <Link href={PATHS.finances.detail(inv.id)} prefetch={false} className="font-semibold text-slate-800 dark:text-white hover:text-primary group-hover:text-primary">
                       {inv.title ?? "Treatment"}
                     </Link>
                     <PaidBar paidCents={toCents(inv.paid_amount)} totalCents={toCents(inv.total_amount)} className="mt-1.5 w-32" />
@@ -271,7 +272,7 @@ export default async function FinancesPage({
                   </td>
                   <td className="px-5 py-3.5"><InvoiceStatusBadge status={inv.status} /></td>
                   <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">{formatDate(inv.created_at)}</td>
-                </tr>
+                </ClickableRow>
               ))}
             </tbody>
           </table>

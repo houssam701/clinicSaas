@@ -24,7 +24,7 @@ export function TopBar({ user }: { user?: ShellUser }) {
       <div className="min-w-0">
         {user && (
           <>
-            <p className={`${brandFont.className} truncate text-lg leading-tight tracking-tight text-blue-900 dark:text-blue-100`}>
+            <p className={`${brandFont.className} truncate text-lg leading-tight tracking-tight text-primary dark:text-primary-400`}>
               {user.place}
             </p>
             <p className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-slate-500 dark:text-slate-400">

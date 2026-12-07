@@ -91,6 +91,19 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
   - Active links must indicate current page using `usePathname()` with bold text, subtle highlight, and `aria-current="page"`.
   - Buttons and interactive items must provide distinct hover and active states (`transition-all duration-150`).
   - Accessible touch targets (minimum 44x44px for buttons on mobile).
+- **Motion (cheap by design):**
+  - Animate only `opacity`, `translate`, `scale`, `rotate`: never width, height, top/left, margins or shadows.
+  - **Tailwind v4 gotcha:** `translate-x-*`, `scale-*`, `rotate-*` set the CSS `translate` / `scale` / `rotate`
+    properties, not `transform`. Transition those names (`transition-[translate]`), or nothing animates.
+  - Shared animations live in the Motion block of `src/app/globals.css`: `page-enter` (every page fades up, via
+    `app/(dashboard)/template.tsx` and `app/(platform)/template.tsx`), `menu-pop` (small menus opened in place),
+    and the mobile drawer's staggered links. All are off under `prefers-reduced-motion`.
+  - Keyframes use `backwards` fill, so nothing stays applied after they finish: a leftover transform on a page
+    would make it the container of its `position: fixed` children.
+  - Never animate a blurred surface (`glass-bar`, `glass-pop`) or the ambient layer. Keep durations short
+    (150–420 ms) and play them once, not in loops.
+  - The mobile drawer slides with `translate`, closes on a left swipe (inline styles through refs, no React
+    re-render while dragging), and moves focus in and back out.
 - **Pointer Cursor:**
   - Tailwind v4 resets buttons to `cursor: default`. A base rule in `src/app/globals.css` gives every clickable element (buttons, links, selects, labels, radios, checkboxes) `cursor: pointer`, and disabled ones `cursor: not-allowed`.
   - Do not add `cursor-pointer` to each button; keep that base rule. A custom clickable element must be a `<button>`, `<a>`, or have `role="button"` so it is covered.

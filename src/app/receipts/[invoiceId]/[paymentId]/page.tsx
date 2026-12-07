@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HiArrowLeft, HiCheckCircle } from "react-icons/hi2";
+import { FaWhatsapp } from "react-icons/fa6";
 import { serverApiFetch } from "@/lib/server-api";
-import { API_PATHS, PATHS } from "@/config/path";
+import { API_PATHS, EXTERNAL_URLS, PATHS } from "@/config/path";
 import { loadMyAccess } from "@/lib/access-page";
 import { requirePageRole } from "@/services/page-guard";
 import { patientName } from "@/lib/patient-format";
+import { capitalizeName } from "@/lib/person-name";
+import { whatsappNumber } from "@/lib/whatsapp";
 import { formatDay, formatTime, todayIn, zonedParts } from "@/lib/time-zone";
 import { formatMoney, toCents } from "@/lib/money";
 import { PrintButton } from "@/components/finances/print-button";
@@ -22,6 +25,8 @@ export const metadata: Metadata = { title: "Payment receipt" };
  * bar): the clinic, the amount received, who paid, for what and how, and
  * on which date. Data comes from GET /api/invoices/[id],
  * so it needs view access on "Finances". Prints on A4 without the toolbar.
+ * "Send on WhatsApp" opens a chat with the patient (their phone, when it has
+ * a country code) with the receipt already typed as a message.
  */
 export default async function ReceiptPage({ params }: { params: Promise<{ invoiceId: string; paymentId: string }> }) {
   await requirePageRole([UserRole.SuperAdmin, UserRole.Admin, UserRole.Staff]);
@@ -47,6 +52,23 @@ export default async function ReceiptPage({ params }: { params: Promise<{ invoic
     ["Date", `${formatDay(day, "long")}, ${formatTime(payment.payment_date, zone)}`],
   ];
 
+  // The receipt as a WhatsApp message, to the patient's own chat when the number allows it
+  const clinicName = access?.clinic?.name ?? "the clinic";
+  const greeting = invoice.patient ? `Hello ${capitalizeName(invoice.patient.first_name)},` : "Hello,";
+  const message = [
+    greeting,
+    "",
+    `Here is your payment receipt from ${clinicName}.`,
+    "",
+    `Receipt no.: ${receiptNo}`,
+    `Amount received: ${money(toCents(payment.amount))}`,
+    ...details.slice(1).map(([label, value]) => `${label}: ${value}`),
+    "",
+    "Thank you.",
+  ].join("\n");
+  const waNumber = whatsappNumber(invoice.patient?.phone);
+  const whatsappHref = EXTERNAL_URLS.whatsappChat(waNumber, message);
+
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10 text-slate-800 print:min-h-0 print:bg-white print:p-0">
       {/* A4 with comfortable margins when printed */}
@@ -62,8 +84,27 @@ export default async function ReceiptPage({ params }: { params: Promise<{ invoic
             <HiArrowLeft aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
             Back to the treatment
           </Link>
-          <PrintButton />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Send the receipt on WhatsApp${waNumber ? " to the patient" : ""} (opens in a new tab)`}
+              className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30"
+            >
+              <FaWhatsapp aria-hidden="true" className="h-4 w-4" />
+              Send on WhatsApp
+            </a>
+            <PrintButton />
+          </div>
         </div>
+        {!waNumber && (
+          <p className="-mt-2 mb-5 text-right text-xs text-slate-500 print:hidden">
+            {invoice.patient?.phone
+              ? "The patient's phone has no country code, so WhatsApp will ask who to send it to. Add it (e.g. +961) in the patient file to open their chat directly."
+              : "The patient has no phone number, so WhatsApp will ask who to send it to."}
+          </p>
+        )}
 
         <article className="overflow-hidden rounded-lg bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08)] ring-1 ring-slate-200 print:rounded-none print:shadow-none print:ring-0">
           {/* Clinic and receipt number */}
