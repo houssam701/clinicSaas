@@ -143,6 +143,13 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
     | File storage (sidebar, storage tiles) | `HiOutlineCircleStack` |
     | Open a patient's file (from an appointment) | `HiOutlineUser` |
     | Dental chart | `HiOutlineSquares2X2` |
+    | Page not found (404) | `HiOutlineQuestionMarkCircle` |
+    | Go home (404 / error screens) | `HiOutlineHome` |
+    | Try again (error screens) | `HiOutlineArrowPath` |
+- **404 and error screens:** every `not-found.tsx` renders `<NotFoundScreen>` and every `error.tsx` /
+  `global-error.tsx` renders `<ErrorScreen>` (`src/components/shared/`), both built on `<StatusScreen>`.
+  Under a shell (`(dashboard)`, `(platform)`) use `variant="inset"` (a glass card, the menu stays); elsewhere the
+  default `"page"` (the signed-out canvas with the logo). Never show `error.message` to the user; show the digest.
 - **Record links stay apart from actions:** on a detail page, links to related records (Patient file,
   Dental chart) sit in the header beside the name they belong to; the page's own actions (status
   changes, Delete) sit in their own card, the main one filled, Delete pushed to the far end.
