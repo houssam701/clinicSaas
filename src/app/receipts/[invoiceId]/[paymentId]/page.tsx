@@ -10,6 +10,7 @@ import { requirePageRole } from "@/services/page-guard";
 import { patientName } from "@/lib/patient-format";
 import { capitalizeName } from "@/lib/person-name";
 import { whatsappNumber } from "@/lib/whatsapp";
+import { DEFAULT_PHONE_COUNTRY_CODE } from "@/config/phone";
 import { formatDay, formatTime, todayIn, zonedParts } from "@/lib/time-zone";
 import { formatMoney, toCents } from "@/lib/money";
 import { PrintButton } from "@/components/finances/print-button";
@@ -25,8 +26,9 @@ export const metadata: Metadata = { title: "Payment receipt" };
  * bar): the clinic, the amount received, who paid, for what and how, and
  * on which date. Data comes from GET /api/invoices/[id],
  * so it needs view access on "Finances". Prints on A4 without the toolbar.
- * "Send on WhatsApp" opens a chat with the patient (their phone, when it has
- * a country code) with the receipt already typed as a message.
+ * "Send on WhatsApp" opens a chat with the patient (their phone; one typed
+ * without a country code is taken as +961) with the receipt already typed as
+ * a message. Without a phone, WhatsApp asks who to send it to.
  */
 export default async function ReceiptPage({ params }: { params: Promise<{ invoiceId: string; paymentId: string }> }) {
   await requirePageRole([UserRole.SuperAdmin, UserRole.Admin, UserRole.Staff]);
@@ -67,7 +69,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ invoic
     "Thank you.",
   ].join("\n");
   const waNumber = whatsappNumber(invoice.patient?.phone);
-  const whatsappHref = EXTERNAL_URLS.whatsappChat(waNumber, message);
+  const whatsappHref = EXTERNAL_URLS.whatsappChat(waNumber?.digits ?? null, message);
 
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10 text-slate-800 print:min-h-0 print:bg-white print:p-0">
@@ -98,11 +100,13 @@ export default async function ReceiptPage({ params }: { params: Promise<{ invoic
             <PrintButton />
           </div>
         </div>
-        {!waNumber && (
+        {(!waNumber || waNumber.assumedCountry) && (
           <p className="-mt-2 mb-5 text-right text-xs text-slate-500 print:hidden">
-            {invoice.patient?.phone
-              ? "The patient's phone has no country code, so WhatsApp will ask who to send it to. Add it (e.g. +961) in the patient file to open their chat directly."
-              : "The patient has no phone number, so WhatsApp will ask who to send it to."}
+            {waNumber
+              ? `Opens the chat with +${waNumber.digits}: the patient's phone has no country code, so +${DEFAULT_PHONE_COUNTRY_CODE} was added.`
+              : invoice.patient?.phone
+                ? "The patient's phone doesn't look like a full number, so WhatsApp will ask who to send it to."
+                : "The patient has no phone number, so WhatsApp will ask who to send it to."}
           </p>
         )}
 
