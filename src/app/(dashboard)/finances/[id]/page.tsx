@@ -89,6 +89,7 @@ export default async function TreatmentPage({
         {can.can_delete && (
           <DeleteButton
             size="md"
+            className="self-start"
             action={deleteInvoiceAction.bind(null, invoice.id)}
             itemName={title}
             title={`Delete "${title}"?`}
@@ -116,16 +117,16 @@ export default async function TreatmentPage({
       )}
 
       {/* Total, paid, left */}
-      <section className={`${card} p-6`}>
-        <dl className="grid grid-cols-3 gap-4">
+      <section className={`${card} p-5 sm:p-6`}>
+        <dl className="grid grid-cols-3 gap-3 sm:gap-4">
           {[
             ["Total cost", money(invoice.total_amount), "text-slate-800 dark:text-white"],
             ["Paid", money(invoice.paid_amount), "text-emerald-600 dark:text-emerald-400"],
             ["Left to pay", money(invoice.balance), balanceCents > 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-400"],
           ].map(([label, value, tone]) => (
-            <div key={label}>
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</dt>
-              <dd className={`mt-1 text-xl sm:text-2xl font-black tabular-nums tracking-tight ${tone}`}>{value}</dd>
+            <div key={label} className="min-w-0">
+              <dt className="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</dt>
+              <dd className={`mt-1 break-words text-base sm:text-2xl font-black tabular-nums tracking-tight ${tone}`}>{value}</dd>
             </div>
           ))}
         </dl>

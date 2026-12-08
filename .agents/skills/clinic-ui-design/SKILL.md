@@ -87,6 +87,12 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
 - **Mobile First & Responsive:**
   - On screens `< lg` (mobile/tablet), show `MobileSidebar` with sticky topbar, logo, and sliding drawer.
   - On screens `>= lg` (desktop), show fixed/sticky `Sidebar` (`w-64`).
+  - **Nothing wider than the phone:** a list with more than ~3 columns shows a stacked `<ul className="md:hidden">`
+    on phones and its `<table className="hidden md:table">` from `md` up (see the Patients page). A search box in a
+    `<FilterForm>` wraps in `relative min-w-0 flex-1 sm:flex-none sm:w-80`, so it shrinks to make room for Search
+    and Reset. A button alone in a header that stacks on phones gets `self-start` (e.g. `<DeleteButton className="self-start">`),
+    or the column stretches it to full width. Date and time inputs are kept inside their card by a base rule in
+    `globals.css` (iOS Safari gives them a fixed native width).
 - **Interactive Feedback:**
   - Active links must indicate current page using `usePathname()` with bold text, subtle highlight, and `aria-current="page"`.
   - Buttons and interactive items must provide distinct hover and active states (`transition-all duration-150`).
