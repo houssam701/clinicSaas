@@ -52,6 +52,9 @@ const card = "rounded-xl glass-card";
 const rowButton =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors";
 
+const recordLink =
+  "inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors";
+
 /** Icon for a document: a link, an image, a PDF, or any other file. */
 function documentIcon(mimeType: string | null, uploaded: boolean): IconType {
   if (!uploaded) return HiOutlineLink;
@@ -145,42 +148,44 @@ export default async function PatientPage({
       <BackLink href={PATHS.patients.list()}>Back to patients</BackLink>
 
       {/* Identity + actions */}
-      <section className={`${card} flex flex-col sm:flex-row sm:items-center gap-5 p-6`}>
-        <div
-          aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-700 text-xl font-extrabold text-white shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)]"
-        >
-          {patientInitials(patient)}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight break-words">
-            {name}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {[
-              patient.date_of_birth ? `${ageFrom(patient.date_of_birth)} years old` : null,
-              patient.gender,
-              `Patient since ${formatDate(patient.created_at, "long")}`,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
-        {(isDentistry || can.can_edit || can.can_delete) && (
-          <div className="flex items-center gap-2">
+      <section className={`${card} flex flex-col sm:flex-row sm:items-center gap-5 p-5 sm:p-6`}>
+        <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-5">
+          <div
+            aria-hidden="true"
+            className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-700 text-lg sm:text-xl font-extrabold text-white shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.2)]"
+          >
+            {patientInitials(patient)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight break-words">
+              {name}
+            </h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {[
+                patient.date_of_birth ? `${ageFrom(patient.date_of_birth)} years old` : null,
+                patient.gender,
+                `Patient since ${formatDate(patient.created_at, "long")}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            {/* The patient's records: a link beside their name, apart from the page's actions */}
             {isDentistry && (
-              <Link
-                href={PATHS.patients.dentalChart(id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors"
-              >
-                <HiOutlineSquares2X2 aria-hidden="true" className="h-4 w-4" />
-                Dental chart
-              </Link>
+              <nav aria-label={`${name}'s records`} className="mt-3">
+                <Link href={PATHS.patients.dentalChart(id)} className={recordLink}>
+                  <HiOutlineSquares2X2 aria-hidden="true" className="h-4 w-4" />
+                  Dental chart
+                </Link>
+              </nav>
             )}
+          </div>
+        </div>
+        {(can.can_edit || can.can_delete) && (
+          <div className="flex items-center gap-2">
             {can.can_edit && (
               <Link
                 href={PATHS.patients.edit(id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors"
+                className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors"
               >
                 <HiOutlinePencilSquare aria-hidden="true" className="h-4 w-4" />
                 Edit
@@ -189,6 +194,7 @@ export default async function PatientPage({
             {can.can_delete && (
               <DeleteButton
                 size="md"
+                className="flex-1 justify-center sm:flex-none"
                 action={deletePatientAction.bind(null, id)}
                 itemName={name}
                 title={`Delete ${name}?`}
@@ -350,7 +356,7 @@ export default async function PatientPage({
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 pl-9 sm:pl-0">
                     <a href={openHref} target="_blank" rel="noopener noreferrer" className={rowButton} aria-label={`Open ${doc.name}`}>
                       <HiOutlineArrowTopRightOnSquare aria-hidden="true" className="h-3.5 w-3.5" />
                       Open

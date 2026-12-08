@@ -10,6 +10,7 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { FilterForm } from "@/components/ui/filter-form";
 import { Pagination } from "@/components/ui/pagination";
 import { totalPages } from "@/lib/pagination";
+import { cn } from "@/lib/utils";
 import { DEFAULT_PAGE_SIZE } from "@/types/pagination";
 import type { PatientModel } from "@/types/patients";
 
@@ -23,6 +24,42 @@ const card = "rounded-xl glass-card";
 
 const rowButton =
   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 transition-colors";
+
+/** Edit and Delete for one patient, shared by the phone list and the table. */
+function PatientActions({
+  id,
+  name,
+  canEdit,
+  canDelete,
+  className,
+}: {
+  id: string;
+  name: string;
+  canEdit: boolean;
+  canDelete: boolean;
+  className?: string;
+}) {
+  if (!canEdit && !canDelete) return null;
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      {canEdit && (
+        <Link href={PATHS.patients.edit(id)} prefetch={false} className={rowButton} aria-label={`Edit ${name}`}>
+          <HiOutlinePencilSquare aria-hidden="true" className="h-3.5 w-3.5" />
+          Edit
+        </Link>
+      )}
+      {canDelete && (
+        <DeleteButton
+          action={deletePatientAction.bind(null, id)}
+          itemName={name}
+          title={`Delete ${name}?`}
+          description="Their medical history, documents and appointments are removed. Invoices and payments are kept for your records. This cannot be undone."
+          confirmLabel="Delete patient"
+        />
+      )}
+    </div>
+  );
+}
 
 /**
  * Server Component: Patients
@@ -119,7 +156,7 @@ export default async function PatientsPage({
         <label htmlFor="patient-search" className="sr-only">
           Search patients by name, email or phone
         </label>
-        <div className="relative w-full sm:w-80">
+        <div className="relative min-w-0 flex-1 sm:flex-none sm:w-80">
           <HiOutlineMagnifyingGlass
             aria-hidden="true"
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -153,7 +190,42 @@ export default async function PatientsPage({
             </p>
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <>
+          {/* Phones: one stacked row per patient instead of a table that scrolls sideways */}
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
+            {patients.map((patient) => {
+              const name = patientName(patient);
+              const facts = [
+                patient.phone,
+                patient.date_of_birth ? `${ageFrom(patient.date_of_birth)} y` : null,
+                patient.gender,
+              ].filter(Boolean);
+              return (
+                <li key={patient.id} className="px-4 py-3.5">
+                  <Link
+                    href={PATHS.patients.detail(patient.id)}
+                    prefetch={false}
+                    className="block break-words font-semibold text-slate-800 dark:text-white hover:text-primary"
+                  >
+                    {name}
+                  </Link>
+                  {patient.email && (
+                    <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{patient.email}</span>
+                  )}
+                  {facts.length > 0 && (
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{facts.join(" · ")}</p>
+                  )}
+                  {(can.can_edit || can.can_delete) && (
+                    <div className="mt-3">
+                      <PatientActions id={patient.id} name={name} canEdit={can.can_edit} canDelete={can.can_delete} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <table className="hidden w-full text-left text-sm md:table">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <tr>
                 <th scope="col" className="px-5 py-3 font-semibold">Name</th>
@@ -203,34 +275,20 @@ export default async function PatientsPage({
                       {formatDate(patient.created_at)}
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-2">
-                        {can.can_edit && (
-                          <Link
-                            href={PATHS.patients.edit(patient.id)}
-                            prefetch={false}
-                            className={rowButton}
-                            aria-label={`Edit ${name}`}
-                          >
-                            <HiOutlinePencilSquare aria-hidden="true" className="h-3.5 w-3.5" />
-                            Edit
-                          </Link>
-                        )}
-                        {can.can_delete && (
-                          <DeleteButton
-                            action={deletePatientAction.bind(null, patient.id)}
-                            itemName={name}
-                            title={`Delete ${name}?`}
-                            description="Their medical history, documents and appointments are removed. Invoices and payments are kept for your records. This cannot be undone."
-                            confirmLabel="Delete patient"
-                          />
-                        )}
-                      </div>
+                      <PatientActions
+                        id={patient.id}
+                        name={name}
+                        canEdit={can.can_edit}
+                        canDelete={can.can_delete}
+                        className="justify-end"
+                      />
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+          </>
         )}
       </div>
 

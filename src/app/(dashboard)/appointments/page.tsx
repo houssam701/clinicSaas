@@ -379,7 +379,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
         <label htmlFor="appointment-search" className="sr-only">
           Search appointments by patient, phone, admin or reason
         </label>
-        <div className="relative w-full sm:w-96">
+        <div className="relative min-w-0 flex-1 sm:flex-none sm:w-96">
           <HiOutlineMagnifyingGlass
             aria-hidden="true"
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"

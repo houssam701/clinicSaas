@@ -18,6 +18,8 @@ export interface DeleteButtonProps {
   redirectTo?: string;
   /** "md" for page headers, "sm" (default) for table rows */
   size?: "sm" | "md";
+  /** Placement only, e.g. "self-start" so a stacked header does not stretch it */
+  className?: string;
 }
 
 /**
@@ -33,6 +35,7 @@ export function DeleteButton({
   confirmLabel,
   redirectTo,
   size = "sm",
+  className,
 }: DeleteButtonProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -58,7 +61,8 @@ export function DeleteButton({
         }}
         className={cn(
           "inline-flex items-center rounded-md border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-900 font-semibold text-rose-600 dark:text-rose-400 shadow-xs hover:bg-rose-600 hover:border-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/20 transition-colors",
-          size === "sm" ? "gap-1.5 px-3 py-1.5 text-xs" : "gap-2 px-4 py-2.5 text-sm"
+          size === "sm" ? "gap-1.5 px-3 py-1.5 text-xs" : "gap-2 px-4 py-2.5 text-sm",
+          className
         )}
         aria-label={`Delete ${itemName}`}
       >

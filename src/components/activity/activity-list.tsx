@@ -112,7 +112,7 @@ export function ActivityList({
           <label htmlFor="activity-search" className="sr-only">
             Search by person or what happened
           </label>
-          <div className="relative w-full sm:w-80">
+          <div className="relative min-w-0 flex-1 sm:flex-none sm:w-80">
             <HiOutlineMagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               id="activity-search"
