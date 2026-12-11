@@ -25,6 +25,8 @@ export function readInvoiceForm(formData: FormData) {
       due_date: text("due_date") || undefined,
     },
     paidNow: text("paid_now"),
+    /** "nothing" | "part" | "all": what the form says was paid today */
+    paidChoice: text("paid_choice"),
     method: text("payment_method"),
   };
 }

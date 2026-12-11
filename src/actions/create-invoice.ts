@@ -17,8 +17,10 @@ import type { InvoiceModel } from "@/types/invoices";
  * Opens the treatment's page afterwards.
  */
 export async function createInvoiceAction(_prevState: InvoiceFormState, formData: FormData): Promise<InvoiceFormState> {
-  const { invoice, paidNow, method } = readInvoiceForm(formData);
+  const { invoice, paidNow, paidChoice, method } = readInvoiceForm(formData);
   if (!invoice.patient_id) return { error: "Please fix the highlighted fields.", fieldErrors: { patient_id: ["Choose a patient."] } };
+  // "Part now" with no amount would otherwise save as "pay later" without a word
+  if (paidChoice === "part" && !paidNow) return { error: "Please fix the highlighted fields.", fieldErrors: { paid_now: ["Enter the amount paid today."] } };
   if (paidNow && !method) return { error: "Please fix the highlighted fields.", fieldErrors: { payment_method: ["Choose how it was paid."] } };
 
   const created = await sendApiJson(API_PATHS.invoices.list(), "POST", invoice);

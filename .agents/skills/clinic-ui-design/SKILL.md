@@ -146,6 +146,8 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
     | Page not found (404) | `HiOutlineQuestionMarkCircle` |
     | Go home (404 / error screens) | `HiOutlineHome` |
     | Try again (error screens) | `HiOutlineArrowPath` |
+    | New treatment "paid today" choice: Pay later / Part now / Paid in full | `HiOutlineCalendarDays` / `HiOutlineChartPie` / `HiOutlineBanknotes` |
+    | Selected option card (a choice made with radio cards) | `HiCheckCircle` |
 - **404 and error screens:** every `not-found.tsx` renders `<NotFoundScreen>` and every `error.tsx` /
   `global-error.tsx` renders `<ErrorScreen>` (`src/components/shared/`), both built on `<StatusScreen>`.
   Under a shell (`(dashboard)`, `(platform)`) use `variant="inset"` (a glass card, the menu stays); elsewhere the
