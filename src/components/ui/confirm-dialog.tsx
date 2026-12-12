@@ -21,6 +21,11 @@ export interface ConfirmDialogProps {
   error?: string;
   tone?: "danger" | "primary";
   icon?: IconType;
+  /** Label of the button that only closes the dialog (default "Cancel") */
+  cancelLabel?: string;
+  /** An optional third choice between Cancel and the main action, e.g. "Discard changes" */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }
 
 const TONE = {
@@ -49,6 +54,9 @@ export function ConfirmDialog({
   error,
   tone = "danger",
   icon: Icon = HiOutlineExclamationTriangle,
+  cancelLabel = "Cancel",
+  secondaryLabel,
+  onSecondary,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -129,8 +137,19 @@ export function ConfirmDialog({
             disabled={isPending}
             className="w-full min-h-11 sm:w-auto"
           >
-            Cancel
+            {cancelLabel}
           </Button>
+          {secondaryLabel && onSecondary && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={onSecondary}
+              disabled={isPending}
+              className="w-full min-h-11 sm:w-auto"
+            >
+              {secondaryLabel}
+            </Button>
+          )}
           <Button
             variant={styles.button}
             size="md"

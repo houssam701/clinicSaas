@@ -69,7 +69,8 @@ export function DentalChartHistory({ patientId, versions, total, page, zone, vie
         </ol>
       )}
       {total > DENTAL_CHART_VERSIONS_PAGE_SIZE && (
-        <div className="border-t border-slate-200 dark:border-slate-800 px-5 py-3">
+        // data-keeps-chart: paging the history keeps the open chart, so leaving it does not ask to save
+        <div data-keeps-chart className="border-t border-slate-200 dark:border-slate-800 px-5 py-3">
           <Pagination
             page={page}
             pageSize={DENTAL_CHART_VERSIONS_PAGE_SIZE}
