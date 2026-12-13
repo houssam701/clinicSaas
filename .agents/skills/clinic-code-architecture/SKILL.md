@@ -214,6 +214,12 @@ existing examples named below instead of inventing a new pattern.
     everyone below them. Every user insert must set `created_by_id`.
   - New Admin: full access (made by the SuperAdmin) or the creator's access (made by an Admin);
     new Staff: none. Admins cannot change roles or their own access.
+  - Hierarchy: an Admin manages another Admin (edit, access, password, remove) only if they added them,
+    directly or through someone they added (`addedBy`, checked in `checkTeamAccess`). So the clinic owner (added
+    by the SuperAdmin) is managed only by the SuperAdmin. Staff stay manageable by any Admin with the Staff module.
+  - Password or email of someone else: an Admin may set them only when the target has no access beyond the
+    Admin's own (`checkSignInChange`); otherwise signing in as them would be a way up. Lists and pages read
+    `can_manage` from `GET /api/users` and `GET /api/users/[id]` to hide Edit, Access and Remove.
 
 - Admin-only modules (`MANAGEMENT_MODULES`: Settings, Staff, Admins) are never given to Staff, and routes for
   them also check the Admin role itself. "Settings" (View / Edit) covers the clinic's own name, time zone and

@@ -19,6 +19,13 @@ export type UsersModel = FieldOutputTypes["public"]["User"];
 // ─── Safe public shape (password_hash is never sent to the client) ─────────────
 export type PublicUser = Omit<UsersModel, "password_hash">;
 
+/**
+ * A row of an Admin's team list: can_manage is false for an Admin the caller
+ * did not add (directly or through someone they added), so the page hides
+ * Edit, Access and Remove for them (the API refuses those anyway).
+ */
+export type TeamMember = PublicUser & { can_manage: boolean };
+
 // ─── Zod Schemas (used inside route.ts files only) ────────────────────────────
 
 // Account emails are trimmed and lowercased on the way in (see src/lib/email-address.ts)

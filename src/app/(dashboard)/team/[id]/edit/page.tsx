@@ -23,8 +23,9 @@ export default async function EditTeamMemberPage({
 
   const userRes = await serverApiFetch(API_PATHS.users.detail(id));
   if (!userRes.ok) notFound();
-  const { user }: { user: PublicUser } = await userRes.json();
-  if (user.role === UserRole.SuperAdmin) notFound();
+  const { user, can_manage }: { user: PublicUser; can_manage?: boolean } = await userRes.json();
+  // An Admin they did not add is not theirs to edit (the API refuses it too)
+  if (user.role === UserRole.SuperAdmin || can_manage === false) notFound();
 
   return (
     <div className="max-w-2xl space-y-6">

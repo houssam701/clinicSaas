@@ -5,7 +5,7 @@ import { auth } from "../../../../lib/auth";
 import { UserRepository } from "../../../../repository/user-repository";
 import { ClinicRepository } from "../../../../repository/clinic-repository";
 import { UpdateUserData, UpdateUserSchema, UserRole } from "../../../../types/users";
-import { checkTeamAccess } from "../../../../services/access";
+import { addedBy, checkSignInChange, checkTeamAccess } from "../../../../services/access";
 import { clinicReadOnlyError } from "../../../../services/api-guard";
 
 interface RouteContext {
@@ -21,7 +21,8 @@ interface RouteContext {
  *   - Staff: Can only view their own user profile.
  *
  * Responses:
- *   200  { user: PublicUser }
+ *   200  { user: PublicUser, can_manage?: boolean }
+ *        (can_manage, for an Admin caller: false for an Admin they did not add, directly or indirectly)
  *   401  Unauthorized
  *   403  Forbidden
  *   404  User not found
@@ -56,7 +57,9 @@ export async function GET(
         { status: 403 }
       );
     }
-    return NextResponse.json({ user: targetUser }, { status: 200 });
+    // Admins are managed only by whoever added them (checkTeamAccess); pages hide Edit and Access otherwise
+    const can_manage = targetUser.role !== UserRole.Admin || (await addedBy(session.user)).has(targetUser.id);
+    return NextResponse.json({ user: targetUser, can_manage }, { status: 200 });
   }
 
   if (callerRole === UserRole.Staff) {
@@ -79,7 +82,8 @@ export async function GET(
  *   - SuperAdmin: Can update any field on any user, but cannot create a second SuperAdmin
  *                 or remove the role from the only one.
  *   - Admin: Can update their own info, and Staff/Admins in their clinic when they have can_edit on
- *            "Staff"/"Admins"; cannot change clinic_id or anyone's role.
+ *            "Staff"/"Admins"; cannot change clinic_id or anyone's role. Admins only those they added
+ *            (directly or indirectly); a password or email only for someone with no access beyond theirs.
  *   - Staff: Can only update their own first_name and last_name.
  *   - Nobody changes their own password here: POST /api/auth/password (needs the current one).
  *
@@ -166,6 +170,15 @@ export async function PATCH(
       const denied = await checkTeamAccess(session.user, targetUser, "can_edit");
       if (denied) {
         return NextResponse.json({ error: `Forbidden: ${denied}` }, { status: 403 });
+      }
+
+      // A new password or email lets the Admin sign in as them: only for someone with no access beyond the Admin's
+      const emailChanges = parsed.data.email !== undefined && parsed.data.email !== targetUser.email;
+      if (parsed.data.password || emailChanges) {
+        const signInDenied = await checkSignInChange(session.user, targetUser);
+        if (signInDenied) {
+          return NextResponse.json({ error: `Forbidden: ${signInDenied}` }, { status: 403 });
+        }
       }
     }
 

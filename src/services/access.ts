@@ -20,6 +20,7 @@ import {
   teamModuleFor,
   unite,
 } from "../lib/permission-grid";
+import { addedUnder } from "../lib/team-tree";
 import { PermissionRepository } from "../repository/permission-repository";
 import { UserRepository } from "../repository/user-repository";
 import { UserRole } from "../types/users";
@@ -137,6 +138,30 @@ function accessChanges(before: PermissionGrid, after: PermissionGrid): string[] 
 }
 
 /**
+ * Everyone `manager` added, directly or through someone they added, in their
+ * clinic. One query: a clinic's team is small.
+ */
+export async function addedBy(manager: Who & { clinic_id?: string | null }): Promise<Set<string>> {
+  if (!manager.clinic_id) return new Set();
+  return addedUnder(await UserRepository.creatorLinks(manager.clinic_id), manager.id);
+}
+
+/**
+ * Whether `caller` may change `target`'s password or email. Whoever controls
+ * those can sign in as the target, so an Admin may do it only when the target
+ * can do nothing the Admin cannot. Returns an error message, or null when allowed.
+ * Call it after checkTeamAccess.
+ */
+export async function checkSignInChange(caller: Who, target: Who): Promise<string | null> {
+  if (caller.role === UserRole.SuperAdmin) return null;
+  const [callerGrid, targetGrid] = await Promise.all([getGrid(caller), getGrid(target)]);
+  const over = exceeding(targetGrid, callerGrid);
+  return over.length > 0
+    ? `This person has access you don't have (${over.join(", ")}), so you can't change their password or email. Ask the platform administrator.`
+    : null;
+}
+
+/**
  * Can `caller` manage `target` with this action ("can_view" to see, "can_edit"
  * to change details or access, "can_delete" to remove)? Returns an error
  * message, or null when allowed. Clinic boundaries and the SuperAdmin are
@@ -152,6 +177,12 @@ export async function checkTeamAccess(
   if (caller.role !== UserRole.Admin) return "Only admins can manage team members.";
   if (!caller.clinic_id || caller.clinic_id !== target.clinic_id) return "This user belongs to another clinic.";
   if (caller.id === target.id) return "You cannot change your own access.";
+
+  // An Admin is managed only by the Admin who added them, or someone above that Admin
+  // (otherwise any Admin could take over a peer, the clinic owner included)
+  if (target.role === UserRole.Admin && !(await addedBy(caller)).has(target.id)) {
+    return "You can only manage admins you added, or admins they added. Ask the platform administrator about the others.";
+  }
 
   const teamModule = teamModuleFor(target.role);
   return (await can(caller, teamModule, action))

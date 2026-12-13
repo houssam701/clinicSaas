@@ -11,7 +11,7 @@ import { DeleteUserButton } from "@/components/platform/delete-user-button";
 import { Pagination } from "@/components/ui/pagination";
 import { totalPages } from "@/lib/pagination";
 import { DEFAULT_PAGE_SIZE } from "@/types/pagination";
-import { UserRole, type PublicUser } from "@/types/users";
+import { UserRole, type TeamMember } from "@/types/users";
 
 const NOTICES = {
   created: "Team member added. Set what they can do with Access.",
@@ -49,7 +49,7 @@ export default async function TeamPage({
   const usersRes = seesStaff || seesAdmins
     ? await serverApiFetch(API_PATHS.users.list({ role: roleFilter, page, limit: PAGE_SIZE }))
     : null;
-  const { users = [], total = 0 }: { users?: PublicUser[]; total?: number } = usersRes?.ok
+  const { users = [], total = 0 }: { users?: TeamMember[]; total?: number } = usersRes?.ok
     ? await usersRes.json()
     : {};
   const loadError = !!usersRes && !usersRes.ok;
@@ -65,8 +65,9 @@ export default async function TeamPage({
     ...(seesAdmins ? [{ label: "Admins", value: UserRole.Admin }] : []),
     ...(seesStaff ? [{ label: "Staff", value: UserRole.Staff }] : []),
   ];
-  const may = (target: PublicUser, action: "can_edit" | "can_delete") =>
-    !!grid?.[teamModuleFor(target.role)][action];
+  // The permission for their role, and (for an Admin) having added them: the API checks both
+  const may = (target: TeamMember, action: "can_edit" | "can_delete") =>
+    target.can_manage !== false && !!grid?.[teamModuleFor(target.role)][action];
 
   return (
     <div className="space-y-6">
