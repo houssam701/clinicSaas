@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/shared/Logo";
-import { PATHS } from "@/config/path";
 
 /**
  * Layout of the signed-out pages (sign in, forgot password, reset password).
@@ -26,7 +25,7 @@ export function AuthShell({
         <div className="auth-card-in w-full max-w-[26rem]">
           <h1 className="sr-only">{heading}</h1>
           <div className="mb-7 flex justify-center">
-            <Logo size="lg" href={PATHS.home} />
+            <Logo size="lg" />
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white px-6 py-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-12px_rgba(38,98,240,0.18)] sm:px-9 sm:py-10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)]">
