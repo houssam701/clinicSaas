@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HiArrowRight } from "react-icons/hi2";
 import { LANDING_SECTION, LANDING_STRIP } from "@/config/landing";
 import { PATHS } from "@/config/path";
@@ -27,7 +28,7 @@ export function FeatureStrip() {
               </span>
               <h3 className={cn("text-xl font-semibold", featured && "text-white")}>{feature.title}</h3>
               <p className="max-w-sm text-[15px] leading-relaxed">{feature.text}</p>
-              <a
+              <Link
                 href={PATHS.homeSection(LANDING_SECTION.modules)}
                 className={cn(
                   "group mt-auto inline-flex items-center gap-3 self-start rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300/60",
@@ -44,7 +45,7 @@ export function FeatureStrip() {
                   <HiArrowRight className="h-4 w-4" />
                 </span>
                 See how it works
-              </a>
+              </Link>
             </li>
           );
         })}

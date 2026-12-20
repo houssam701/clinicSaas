@@ -20,12 +20,12 @@ export function LandingNav() {
           <ul className="flex items-center gap-1 rounded-full bg-white/10 p-1">
             {LANDING_NAV.map((item) => (
               <li key={item.section}>
-                <a
+                <Link
                   href={PATHS.homeSection(item.section)}
                   className="inline-flex rounded-full px-4 py-2 text-sm font-medium text-white/85 transition-colors duration-150 hover:bg-white hover:text-(--l-blue) focus-visible:bg-white focus-visible:text-(--l-blue) focus-visible:outline-none"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -47,12 +47,12 @@ export function LandingNav() {
               <ul>
                 {LANDING_NAV.map((item) => (
                   <li key={item.section}>
-                    <a
+                    <Link
                       href={PATHS.homeSection(item.section)}
                       className="flex min-h-11 items-center rounded-2xl px-4 text-[15px] font-medium text-(--l-ink) hover:bg-(--l-smoke) hover:text-(--l-blue)"
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

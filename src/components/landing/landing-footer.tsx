@@ -22,9 +22,9 @@ export function LandingFooter() {
           <ul className="mt-4 space-y-3">
             {LANDING_NAV.map((item) => (
               <li key={item.section}>
-                <a href={PATHS.homeSection(item.section)} className={linkClass}>
+                <Link href={PATHS.homeSection(item.section)} className={linkClass}>
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

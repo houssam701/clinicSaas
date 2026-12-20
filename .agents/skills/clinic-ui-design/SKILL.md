@@ -213,5 +213,7 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
   Everything is still under `prefers-reduced-motion`; hero parts marked `data-hero-hide` wait hidden for the
   intro and appear on their own after 3 s if the script never runs.
 - Product pictures are drawn in HTML (`product-mocks.tsx`, made-up data in `sample-clinic.ts`), `aria-hidden`,
-  never screenshots. Section anchors come from `LANDING_SECTION` and links use `PATHS.homeSection(id)`;
+  never screenshots. Section anchors come from `LANDING_SECTION` and links use `PATHS.homeSection(id)` through
+  Next.js `<Link>`, never a plain `<a>`: the router ignores history entries a plain hash link makes, so Back
+  from another page (e.g. sign in) to `/#modules` would change the address but leave the old page on screen;
   mail links use `EXTERNAL_URLS.email(SUPPORT_EMAIL, subject)`.
