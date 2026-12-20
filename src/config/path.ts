@@ -29,7 +29,10 @@ const segment = (id: string) => encodeURIComponent(id);
 // ─── Pages ────────────────────────────────────────────────────────────────────
 
 export const PATHS = {
+  // Signed out: the public landing page; signed in: sends you to your role's home
   home: "/",
+  // A section of the landing page ("/#modules")
+  homeSection: (id: string) => `/#${segment(id)}`,
   login: "/login",
   // ?reset=done shows "password changed, sign in"
   loginWith: (query?: QueryParams) => withQuery("/login", query),
@@ -215,4 +218,7 @@ export const EXTERNAL_URLS = {
    * show a "+" as typed).
    */
   whatsappChat: (phone: string | null, text: string) => `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`,
+  /** A new email to `address` with the subject already filled in. */
+  email: (address: string, subject?: string) =>
+    subject ? `mailto:${address}?subject=${encodeURIComponent(subject)}` : `mailto:${address}`,
 } as const;

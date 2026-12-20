@@ -24,10 +24,3 @@ export async function redirectIfAuthenticated(): Promise<void> {
   const session = await auth();
   if (session?.user) redirect(getHomePathForRole(session.user.role));
 }
-
-/** Sends the current visitor to their role's home, or to login if signed out. */
-export async function redirectToRoleHome(): Promise<never> {
-  const session = await auth();
-  if (!session?.user) redirect(LOGIN_PATH);
-  redirect(getHomePathForRole(session.user.role));
-}

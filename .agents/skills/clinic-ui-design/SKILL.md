@@ -148,6 +148,10 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
     | Try again (error screens) | `HiOutlineArrowPath` |
     | New treatment "paid today" choice: Pay later / Part now / Paid in full | `HiOutlineCalendarDays` / `HiOutlineChartPie` / `HiOutlineBanknotes` |
     | Selected option card (a choice made with radio cards) | `HiCheckCircle` |
+    | Landing call-to-action arrow (round button beside a pill) | `HiArrowUpRight` |
+    | Landing FAQ open / close | `HiPlus` (turns 45° when open) |
+    | Landing "Back to top" | `HiArrowUp` |
+    | WhatsApp (receipts, landing pictures) | `FaWhatsapp` from `react-icons/fa6` |
 - **404 and error screens:** every `not-found.tsx` renders `<NotFoundScreen>` and every `error.tsx` /
   `global-error.tsx` renders `<ErrorScreen>` (`src/components/shared/`), both built on `<StatusScreen>`.
   Under a shell (`(dashboard)`, `(platform)`) use `variant="inset"` (a glass card, the menu stays); elsewhere the
@@ -192,3 +196,22 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
   - Sized to the viewport: `w-[calc(100vw-2rem)] max-w-md max-h-[calc(100dvh-2rem)]`, `overflow-x-hidden overflow-y-auto`; long titles use `break-words`.
   - On phones the buttons stack full width with the primary action on top (`flex-col-reverse` then `sm:flex-row`), at least 44px tall.
   - Esc and backdrop click close it (not while the action is running). The page behind does not scroll (`html:has(dialog[open]:modal)`), and `scrollbar-gutter: stable` on `html` stops the layout from jumping.
+
+---
+
+## 5. Public landing page (`/` when signed out)
+
+- `src/app/page.tsx` shows `<LandingPage>` to visitors and sends signed-in users to their role's home
+  (`redirectIfAuthenticated`). Sections live in `src/components/landing/`, one component each; all copy in
+  `src/config/landing.ts`. Every claim must be true of the product: no invented clinics, quotes or usage figures.
+- Its own look, scoped to `.landing` in `src/styles/landing.css` (Outfit headings + DM Sans text from
+  `src/config/fonts.ts`, `--l-*` colour variables, light only). The dashboard rules above (`app-ambient`, glass)
+  do not apply there, and landing styles never leak into the app.
+- **Motion is GSAP (ScrollTrigger + SplitText), and only in `landing-motion.tsx`.** Sections stay Server
+  Components and mark what moves with data attributes (`data-reveal`, `data-split`, `data-parallax`,
+  `data-stack-card`, `data-count`, ...; the list is at the top of that file). Never import GSAP anywhere else.
+  Everything is still under `prefers-reduced-motion`; hero parts marked `data-hero-hide` wait hidden for the
+  intro and appear on their own after 3 s if the script never runs.
+- Product pictures are drawn in HTML (`product-mocks.tsx`, made-up data in `sample-clinic.ts`), `aria-hidden`,
+  never screenshots. Section anchors come from `LANDING_SECTION` and links use `PATHS.homeSection(id)`;
+  mail links use `EXTERNAL_URLS.email(SUPPORT_EMAIL, subject)`.

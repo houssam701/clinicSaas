@@ -1,0 +1,176 @@
+/* ── Public landing page ──────────────────────────────────────────────────
+   Scoped to .landing: nothing here reaches the dashboard. Light only (the
+   landing page has no theme menu). Motion comes from GSAP
+   (src/components/landing/landing-motion.tsx); this file only holds the looks
+   and the states GSAP starts from. */
+
+/* In Tailwind's base layer, so a utility on an element (text-white on a heading) still wins */
+@layer base {
+.landing {
+  --l-blue: #2662f0;
+  --l-blue-deep: #1747c9;
+  --l-navy: #0e1a3f;
+  --l-night: #0a1230;
+  --l-ink: #13171d;
+  --l-text: #5b6270;
+  --l-smoke: #f1f4ff;
+  --l-line: #dfe3ea;
+
+  font-family: var(--font-landing-body), system-ui, sans-serif;
+  color: var(--l-text);
+  background: #fff;
+  overflow-x: clip;
+}
+
+.landing h1,
+.landing h2,
+.landing h3,
+.landing .font-heading {
+  font-family: var(--font-landing-heading), system-ui, sans-serif;
+  color: var(--l-ink);
+}
+}
+
+/* Anchor links glide and land below the fixed bar */
+html:has(.landing) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) {
+    scroll-behavior: auto;
+  }
+}
+
+/* ── Hero ── */
+.landing-hero {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(255, 255, 255, 0.18), transparent 70%),
+    radial-gradient(40% 40% at 85% 30%, rgba(125, 170, 255, 0.35), transparent 70%),
+    linear-gradient(180deg, #2b66f3 0%, #1f52dc 70%, #1b49c8 100%);
+}
+
+/* A faint grid that fades out towards the edges */
+.landing-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 50% 35%, #000 30%, transparent 75%);
+}
+
+.landing-hero-word {
+  font-size: clamp(3.75rem, 17vw, 14rem);
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+}
+
+/* Until GSAP plays the intro, the hero's moving parts wait hidden; if the
+   script never runs they appear on their own after 3 s */
+@keyframes landing-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .landing [data-hero-hide] {
+    visibility: hidden;
+    animation: landing-failsafe 0s linear 3s forwards;
+  }
+}
+
+/* SplitText wraps each heading line in a clipping mask; give the mask room for
+   descenders (g, p, y) so they are not cut off */
+.landing [data-split] > * {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* ── Fixed bar: clear over the hero, a dark frosted pill once scrolled ── */
+.landing-nav-inner {
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.landing-nav.is-scrolled .landing-nav-inner {
+  background-color: rgba(14, 26, 63, 0.82);
+  box-shadow: 0 10px 30px -12px rgba(10, 18, 48, 0.45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* The phone menu (a <details>): its arrow is drawn by the icon, not the marker */
+.landing-menu > summary {
+  list-style: none;
+}
+.landing-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ── Back to top: hidden at the top of the page; its ring fills as you read ── */
+.landing-to-top {
+  --landing-progress: 0;
+  background: conic-gradient(var(--l-blue) calc(var(--landing-progress) * 1turn), rgba(223, 227, 234, 0.9) 0);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 1rem;
+  transition: opacity 0.3s ease, translate 0.3s ease, visibility 0s linear 0.3s;
+}
+.landing-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition: opacity 0.3s ease, translate 0.3s ease, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-to-top,
+  .landing-to-top.is-visible {
+    translate: 0 0;
+    transition: none;
+  }
+}
+
+/* ── Eyebrow: a label between two small blue dashes ── */
+.landing-eyebrow::before,
+.landing-eyebrow::after {
+  content: "";
+  width: 0.7rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+.landing-eyebrow.is-left::after {
+  display: none;
+}
+
+/* ── Modules: the list beside the stacked cards marks the card in view ── */
+.landing [data-module-link].is-active {
+  background: #fff;
+  color: var(--l-blue);
+  box-shadow: 0 10px 24px -14px rgba(38, 98, 240, 0.6);
+}
+.landing [data-module-link].is-active .landing-module-dot {
+  opacity: 1;
+}
+
+/* ── FAQ (<details>) ── */
+.landing-faq > summary {
+  list-style: none;
+}
+.landing-faq > summary::-webkit-details-marker {
+  display: none;
+}
+.landing-faq .landing-faq-icon {
+  transition: rotate 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+.landing-faq[open] .landing-faq-icon {
+  rotate: 45deg;
+  background: var(--l-blue);
+  color: #fff;
+}
+
+/* ── Marquee: two copies of the words side by side; GSAP slides the track by half ── */
+.landing-marquee-track {
+  width: max-content;
+}
