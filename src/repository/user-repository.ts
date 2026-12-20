@@ -194,6 +194,14 @@ export class UserRepository {
       .all();
   }
 
+  /** Who added whom in one clinic (id and created_by_id of every member), to find who manages who. */
+  static async creatorLinks(clinicId: string): Promise<{ id: string; created_by_id: string | null }[]> {
+    return await db.orm.public.User
+      .select("id", "created_by_id")
+      .where({ clinic_id: clinicId })
+      .all();
+  }
+
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
   /** Returns true if an account with this email already exists. */

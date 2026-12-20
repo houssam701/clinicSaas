@@ -19,8 +19,9 @@ export default async function TeamMemberAccessPage({
   const { id } = await params;
   const data = await loadAccessPage(id);
 
-  // Nobody changes their own access, and the SuperAdmin is never listed here
-  if (!data || (data !== "error" && (data.user.role === UserRole.SuperAdmin || data.user.id === data.me.id))) {
+  // Nobody changes their own access, the SuperAdmin is never listed here, and an
+  // Admin's access is changed only by whoever added them
+  if (!data || (data !== "error" && (data.user.role === UserRole.SuperAdmin || data.user.id === data.me.id || !data.canManage))) {
     notFound();
   }
 

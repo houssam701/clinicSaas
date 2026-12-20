@@ -4,8 +4,8 @@ import { hashPassword } from "@/lib/password";
 import { auth } from "../../../lib/auth";
 import { UserRepository } from "../../../repository/user-repository";
 import { ClinicRepository } from "../../../repository/clinic-repository";
-import { CreateUserSchema, ListUsersQuerySchema, UserRole } from "../../../types/users";
-import { can, fullGrid, saveGrid } from "../../../services/access";
+import { CreateUserSchema, ListUsersQuerySchema, UserRole, type TeamMember } from "../../../types/users";
+import { addedBy, can, fullGrid, saveGrid } from "../../../services/access";
 
 /**
  * GET /api/users
@@ -27,6 +27,7 @@ import { can, fullGrid, saveGrid } from "../../../services/access";
  *
  * Responses:
  *   200  { users: PublicUser[], total: number, page: number, limit: number }
+ *        (Admin callers get TeamMember[]: can_manage is false for an Admin they did not add)
  *   400  Invalid query parameters
  *   401  Not authenticated
  *   403  Forbidden
@@ -98,15 +99,23 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const result = await UserRepository.findPage({
-    clinic_id:     callerClinicId,
-    // Both visible → no role filter (a clinic never contains the SuperAdmin)
-    role:          requestedRole ?? (visibleRoles.length === 1 ? visibleRoles[0] : undefined),
-    excludeUserId: session.user.id,
-    page,
-    limit,
-  });
-  return NextResponse.json({ users: result.data, total: result.total, page, limit }, { status: 200 });
+  const [result, below] = await Promise.all([
+    UserRepository.findPage({
+      clinic_id:     callerClinicId,
+      // Both visible → no role filter (a clinic never contains the SuperAdmin)
+      role:          requestedRole ?? (visibleRoles.length === 1 ? visibleRoles[0] : undefined),
+      excludeUserId: session.user.id,
+      page,
+      limit,
+    }),
+    addedBy(session.user),
+  ]);
+  // Admins are managed only by whoever added them (checkTeamAccess): the page hides Edit/Access/Remove otherwise
+  const users: TeamMember[] = result.data.map((user) => ({
+    ...user,
+    can_manage: user.role !== UserRole.Admin || below.has(user.id),
+  }));
+  return NextResponse.json({ users, total: result.total, page, limit }, { status: 200 });
 }
 
 /**

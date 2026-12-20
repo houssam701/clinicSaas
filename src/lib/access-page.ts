@@ -17,6 +17,8 @@ export type AccessPageData = {
   ceiling: PermissionGrid;
   /** Saved rows whose module is not in PERMISSION_MODULES (ignored by every check) */
   unknownModules: string[];
+  /** False for an Admin the signed-in Admin did not add: their access is not theirs to change */
+  canManage: boolean;
 };
 
 /**
@@ -64,12 +66,13 @@ export async function loadAccessPage(userId: string): Promise<AccessPageData | n
   if (!mine || !userRes.ok) return null;
   if (!permissionsRes.ok) return "error";
 
-  const { user }: { user: PublicUser } = await userRes.json();
+  const { user, can_manage }: { user: PublicUser; can_manage?: boolean } = await userRes.json();
   const { permissions }: { permissions: UserPermissionModel[] } = await permissionsRes.json();
 
   return {
     me: mine.me,
     user,
+    canManage: can_manage !== false,
     grid: gridFromRows(permissions),
     ceiling: mine.grid,
     unknownModules: permissions

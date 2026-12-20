@@ -29,7 +29,10 @@ const segment = (id: string) => encodeURIComponent(id);
 // ─── Pages ────────────────────────────────────────────────────────────────────
 
 export const PATHS = {
+  // Signed out: the public landing page; signed in: sends you to your role's home
   home: "/",
+  // A section of the landing page ("/#modules")
+  homeSection: (id: string) => `/#${segment(id)}`,
   login: "/login",
   // ?reset=done shows "password changed, sign in"
   loginWith: (query?: QueryParams) => withQuery("/login", query),
@@ -205,6 +208,39 @@ export const API_PATHS = {
   },
 } as const;
 
+// ─── Search engines ───────────────────────────────────────────────────────────
+
+/**
+ * Where only signed-in people go, and the internal API: robots.txt asks search
+ * engines and AI crawlers to stay out (sign-in still protects them). Prefixes,
+ * so "/patients" also covers "/patients/123". A new signed-in area goes here.
+ */
+export const PRIVATE_PATH_PREFIXES = [
+  "/api/",
+  "/platform/",
+  "/dashboard",
+  "/appointments",
+  "/patients",
+  "/finances",
+  "/reports",
+  "/settings",
+  "/activity",
+  "/account",
+  "/team",
+  "/receipts/",
+] as const;
+
+/** Files for search engines, served by app/robots.ts and app/sitemap.ts. */
+export const SEO_PATHS = {
+  robots: "/robots.txt",
+  sitemap: "/sitemap.xml",
+} as const;
+
+/** Files served from public/. */
+export const ASSET_PATHS = {
+  logo: "/assets/logo.png",
+} as const;
+
 // ─── Other sites ──────────────────────────────────────────────────────────────
 
 export const EXTERNAL_URLS = {
@@ -215,4 +251,7 @@ export const EXTERNAL_URLS = {
    * show a "+" as typed).
    */
   whatsappChat: (phone: string | null, text: string) => `https://wa.me/${phone ?? ""}?text=${encodeURIComponent(text)}`,
+  /** A new email to `address` with the subject already filled in. */
+  email: (address: string, subject?: string) =>
+    subject ? `mailto:${address}?subject=${encodeURIComponent(subject)}` : `mailto:${address}`,
 } as const;
