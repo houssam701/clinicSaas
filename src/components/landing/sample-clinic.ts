@@ -58,3 +58,17 @@ export const SAMPLE_MONTHS = [
 
 /** Teeth that carry a mark on the sample chart (upper row index → kind). */
 export const SAMPLE_TEETH: Record<number, "done" | "planned"> = { 2: "done", 5: "planned", 9: "done", 12: "planned", 19: "done", 26: "planned" };
+
+/** A therapy patient's plan, paid at each session, for the therapy picture. */
+export const SAMPLE_THERAPY_PLAN = {
+  patient: "Lina Farah",
+  therapist: "Rana, physiotherapist",
+  title: "Treatment plan",
+  total: 600,
+  sessions: [
+    { date: "Tue 02 Dec", time: "17:00", minutes: 45, paid: 120, status: "Completed" },
+    { date: "Tue 09 Dec", time: "17:00", minutes: 45, paid: 120, status: "Completed" },
+    { date: "Tue 16 Dec", time: "17:00", minutes: 45, paid: 120, status: "Completed" },
+    { date: "Tue 23 Dec", time: "17:00", minutes: 45, paid: 0, status: "Scheduled" },
+  ],
+};

@@ -10,8 +10,10 @@ import { LandingFooter } from "./landing-footer";
 import { LandingHero } from "./landing-hero";
 import { LandingMotion } from "./landing-motion";
 import { LandingNav } from "./landing-nav";
+import { LandingStructuredData } from "./landing-structured-data";
 import { MarqueeBand } from "./marquee-band";
 import { ModulesSection } from "./modules-section";
+import { SpecialtiesSection } from "./specialties-section";
 import { SecuritySection } from "./security-section";
 import { StepsSection } from "./steps-section";
 
@@ -19,12 +21,14 @@ import { StepsSection } from "./steps-section";
 export function LandingPage() {
   return (
     <LandingMotion className={cn("landing", landingHeadingFont.variable, landingBodyFont.variable)}>
+      <LandingStructuredData />
       <LandingNav />
       <main>
         <LandingHero />
         <FeatureStrip />
         <AboutSection />
         <ModulesSection />
+        <SpecialtiesSection />
         <MarqueeBand />
         <StepsSection />
         <SecuritySection />

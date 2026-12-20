@@ -38,11 +38,6 @@ export function LandingFooter() {
                 Sign in
               </Link>
             </li>
-            <li>
-              <Link href={PATHS.forgotPassword} className={linkClass}>
-                Forgot password
-              </Link>
-            </li>
           </ul>
         </nav>
 

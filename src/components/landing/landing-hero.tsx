@@ -17,23 +17,18 @@ export function LandingHero() {
     <section data-hero aria-labelledby="landing-title" className="landing-hero relative isolate overflow-hidden">
       <div aria-hidden="true" className="landing-grid absolute inset-0 -z-10" />
 
-      <div className="mx-auto flex max-w-7xl flex-col items-center px-5 pt-32 text-center sm:pt-36">
-        <p
-          data-hero-hide
-          data-hero-kicker
-          className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium text-white"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-          {LANDING_HERO.kicker}
-        </p>
+      <div data-hero-title className="mx-auto flex max-w-7xl flex-col items-center px-5 pt-32 text-center sm:pt-36">
         <h1
           id="landing-title"
           data-hero-hide
           data-hero-word
-          className="landing-hero-word mt-6 font-bold text-white"
+          className="landing-hero-word mt-4 font-bold text-white"
         >
           Bien<span className="text-blue-200">Sync</span>
         </h1>
+        <p data-hero-hide data-hero-sub className="mt-5 max-w-xl text-lg font-medium text-blue-100 sm:text-xl">
+          {LANDING_HERO.subtitle}
+        </p>
       </div>
 
       <div className="relative mt-10 sm:mt-14">

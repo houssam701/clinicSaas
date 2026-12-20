@@ -208,6 +208,39 @@ export const API_PATHS = {
   },
 } as const;
 
+// ─── Search engines ───────────────────────────────────────────────────────────
+
+/**
+ * Where only signed-in people go, and the internal API: robots.txt asks search
+ * engines and AI crawlers to stay out (sign-in still protects them). Prefixes,
+ * so "/patients" also covers "/patients/123". A new signed-in area goes here.
+ */
+export const PRIVATE_PATH_PREFIXES = [
+  "/api/",
+  "/platform/",
+  "/dashboard",
+  "/appointments",
+  "/patients",
+  "/finances",
+  "/reports",
+  "/settings",
+  "/activity",
+  "/account",
+  "/team",
+  "/receipts/",
+] as const;
+
+/** Files for search engines, served by app/robots.ts and app/sitemap.ts. */
+export const SEO_PATHS = {
+  robots: "/robots.txt",
+  sitemap: "/sitemap.xml",
+} as const;
+
+/** Files served from public/. */
+export const ASSET_PATHS = {
+  logo: "/assets/logo.png",
+} as const;
+
 // ─── Other sites ──────────────────────────────────────────────────────────────
 
 export const EXTERNAL_URLS = {

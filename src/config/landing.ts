@@ -4,6 +4,9 @@ import {
   HiOutlineCalendarDays,
   HiOutlineChartBar,
   HiOutlineClipboardDocumentList,
+  HiOutlineClock,
+  HiOutlineDocumentText,
+  HiOutlineEnvelope,
   HiOutlineFingerPrint,
   HiOutlineLockClosed,
   HiOutlineShieldCheck,
@@ -23,6 +26,7 @@ import { TRIAL_DAYS } from "./subscriptions";
 export const LANDING_SECTION = {
   features: "features",
   modules: "modules",
+  specialties: "specialties",
   start: "how-to-start",
   security: "security",
   faq: "faq",
@@ -32,6 +36,7 @@ export const LANDING_SECTION = {
 export const LANDING_NAV: { label: string; section: string }[] = [
   { label: "Features", section: LANDING_SECTION.features },
   { label: "Modules", section: LANDING_SECTION.modules },
+  { label: "Therapy & dental", section: LANDING_SECTION.specialties },
   { label: "How to start", section: LANDING_SECTION.start },
   { label: "FAQ", section: LANDING_SECTION.faq },
   { label: "Contact", section: LANDING_SECTION.contact },
@@ -40,9 +45,29 @@ export const LANDING_NAV: { label: string; section: string }[] = [
 /** Subject line of the "Book a demo" email. */
 export const DEMO_EMAIL_SUBJECT = "BienSync demo for our clinic";
 
+/**
+ * What search engines and AI assistants read: the page title, description and
+ * structured data (LandingStructuredData). Keep it in step with the page.
+ */
+export const LANDING_SEO = {
+  title: "BienSync: Clinic Software for Therapy and Dental Clinics",
+  description:
+    "Web-based clinic software for therapy, physiotherapy and dental clinics: patient files, appointments with email reminders, treatments, payments, receipts and reports in one place.",
+  audience: "Therapy, physiotherapy and dental clinics",
+  features: [
+    "Patient files with medical history and documents",
+    "Appointment calendar per doctor or therapist, with email reminders",
+    "Treatments, payments in parts and printable or WhatsApp receipts",
+    "Reports on money in, money owed and appointments",
+    "Dental charts with a saved version per visit (dental clinics)",
+    "Access per team member and an activity log",
+  ],
+};
+
 export const LANDING_HERO = {
   word: "BienSync",
-  kicker: "Clinic management, in sync",
+  /** Under the wordmark: says in plain words what the page is about */
+  subtitle: "Clinic software for therapy, physiotherapy and dental clinics",
   tagline: "Patients, appointments and finances in one calm place your whole team can use.",
   modulesCount: 4,
   modulesLine: "core modules: patients, appointments, finances and reports.",
@@ -64,7 +89,7 @@ export const LANDING_STRIP: LandingFeature[] = [
   {
     icon: HiOutlineCalendarDays,
     title: "Appointments",
-    text: "A calendar for each doctor, day and week views, and email reminders before every visit.",
+    text: "A calendar for each doctor or therapist, day and week views, and email reminders before every visit.",
   },
   {
     icon: HiOutlineBanknotes,
@@ -76,7 +101,7 @@ export const LANDING_STRIP: LandingFeature[] = [
 export const LANDING_ABOUT = {
   eyebrow: "Why BienSync",
   heading: "Less paperwork. More time with your patients.",
-  text: "BienSync replaces the notebook, the spreadsheet and the shared folder with one workspace in the browser. The front desk, the doctors and the clinic owner all look at the same, up-to-date picture.",
+  text: "BienSync replaces the notebook, the spreadsheet and the shared folder with one workspace in the browser. The front desk, the doctors and therapists, and the clinic owner all look at the same, up-to-date picture.",
   points: [
     {
       icon: HiOutlineUserGroup,
@@ -148,10 +173,63 @@ export const LANDING_MODULES: LandingModule[] = [
   },
 ];
 
+/**
+ * What each kind of clinic gets. A clinic's type is set when its workspace is
+ * opened; therapy clinics get every module except dental charts. Only list
+ * what the product does today (no session notes, exercise plans or repeat
+ * bookings yet).
+ */
+export const LANDING_SPECIALTIES_INTRO = {
+  eyebrow: "Made for your specialty",
+  heading: "Therapy or dental, it fits the way you work.",
+  text: "Every clinic gets patients, appointments, finances and reports. The workspace is set up for your kind of clinic from day one.",
+};
+
+export const LANDING_THERAPY = {
+  label: "Therapy & physiotherapy",
+  heading: "Every session booked, reminded and paid.",
+  text: "Patients come back week after week. BienSync keeps their sessions, their plan and what they owe on one page.",
+  points: [
+    {
+      icon: HiOutlineClock,
+      title: "Sessions your length",
+      text: "From 15 minutes to 2 hours, on each therapist's own calendar, by day or by week.",
+    },
+    {
+      icon: HiOutlineEnvelope,
+      title: "Fewer missed sessions",
+      text: "Reminder emails go out before every session. Patients can opt out in one click.",
+    },
+    {
+      icon: HiOutlineBanknotes,
+      title: "Plans paid over time",
+      text: "Price a treatment plan once and take payments at each visit, or charge a single session.",
+    },
+    {
+      icon: HiOutlineDocumentText,
+      title: "History and documents",
+      text: "Allergies, conditions and medications, plus referrals and reports as PDF, image or Word files.",
+    },
+  ] satisfies LandingFeature[],
+};
+
+export const LANDING_DENTAL = {
+  label: "Dental",
+  heading: "A dental chart for every patient.",
+  points: ["The full chart, with what is done and what is planned", "A saved version for each visit", "Every past chart, one click away"],
+};
+
+export const LANDING_EVERY_CLINIC = {
+  label: "Every clinic",
+  heading: "The same strong core for all.",
+  points: ["Patient files", "Calendar and reminders", "Treatments, payments and receipts", "Reports", "Team access and activity log"],
+};
+
 /** Words that scroll in the band between sections. */
 export const LANDING_MARQUEE = [
   "Patients",
   "Appointments",
+  "Therapy sessions",
   "Reminders",
   "Treatments",
   "Payments",
@@ -169,7 +247,7 @@ export const LANDING_STEPS_INTRO = {
 
 export const LANDING_STEPS: { title: string; text: string }[] = [
   { title: "Tell us about your clinic", text: "We open your workspace with your clinic's name, time zone and currency." },
-  { title: "Invite your team", text: "Add your doctors and front desk, and choose what each of them can do." },
+  { title: "Invite your team", text: "Add your doctors or therapists and the front desk, and choose what each of them can do." },
   { title: "Bring in your patients", text: "Add patients as they come and book their first appointments." },
   { title: "Run your day", text: "Treatments, payments, reminders and reports, all in one place." },
 ];
@@ -219,7 +297,11 @@ export const LANDING_FAQ: { question: string; answer: string }[] = [
   },
   {
     question: "Which clinics is it for?",
-    answer: "Dentistry and therapy clinics today. Dentistry clinics also get dental charts.",
+    answer: "Therapy and physiotherapy clinics, and dental clinics. Every clinic gets patients, appointments, finances and reports; dental clinics also get dental charts.",
+  },
+  {
+    question: "Does it fit therapy and physiotherapy sessions?",
+    answer: "Yes. Book sessions from 15 minutes to 2 hours on each therapist's calendar, remind patients by email, and charge per session or for a whole treatment plan paid across visits.",
   },
   {
     question: "Can every team member see everything?",

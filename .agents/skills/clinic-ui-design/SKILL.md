@@ -217,3 +217,9 @@ All navigation and sidebar elements MUST adhere to SOLID principles:
   Next.js `<Link>`, never a plain `<a>`: the router ignores history entries a plain hash link makes, so Back
   from another page (e.g. sign in) to `/#modules` would change the address but leave the old page on screen;
   mail links use `EXTERNAL_URLS.email(SUPPORT_EMAIL, subject)`.
+- **Search engines and AI crawlers:** `app/robots.ts` lets every crawler read public pages and closes
+  `PRIVATE_PATH_PREFIXES` (`src/config/path.ts`: a new signed-in area goes there); `app/sitemap.ts` lists the public
+  pages (a new public page goes there, with `alternates: { canonical }` in its metadata). Absolute addresses come from
+  `absoluteUrl` (`src/lib/site-url.ts`, from `NEXT_PUBLIC_APP_URL`). The landing page's title, description and
+  JSON-LD (`landing-structured-data.tsx`) read `LANDING_SEO` in `src/config/landing.ts`: only facts shown on the page,
+  never ratings or reviews we do not have.

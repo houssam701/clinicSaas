@@ -16,6 +16,7 @@ import {
   SAMPLE_MONTHS,
   SAMPLE_PATIENTS,
   SAMPLE_TEETH,
+  SAMPLE_THERAPY_PLAN,
   SAMPLE_TILES,
   SAMPLE_TREATMENT,
   SAMPLE_WEEK,
@@ -270,6 +271,62 @@ function DentalMock() {
         </span>
         <span className="ml-auto text-slate-500">Saved with the 16 Dec visit</span>
       </div>
+    </div>
+  );
+}
+
+/** A therapy patient's plan: sessions on one side, what is paid and owed on the other. */
+export function TherapyMock() {
+  const plan = SAMPLE_THERAPY_PLAN;
+  const paid = plan.sessions.reduce((sum, s) => sum + s.paid, 0);
+  return (
+    <div aria-hidden="true" className="rounded-2xl bg-white p-4 text-left shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Initials>LF</Initials>
+          <div>
+            <p className="text-[13px] font-semibold text-(--l-ink)">{plan.patient}</p>
+            <p className="text-[11px] text-slate-500">with {plan.therapist}</p>
+          </div>
+        </div>
+        <span className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+          Owes {SAMPLE_CURRENCY}
+          {plan.total - paid}
+        </span>
+      </div>
+      <div className="mt-4 flex items-baseline justify-between text-[12px]">
+        <span className="font-heading font-semibold text-(--l-ink)">{plan.title}</span>
+        <span className="text-slate-500">
+          {SAMPLE_CURRENCY}
+          {paid} paid of {SAMPLE_CURRENCY}
+          {plan.total}
+        </span>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-(--l-blue)" style={{ width: `${(paid / plan.total) * 100}%` }} />
+      </div>
+      <ul className="mt-4 space-y-1.5">
+        {plan.sessions.map((session) => (
+          <li key={session.date} className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2 text-[12px]">
+            <span className="w-20 shrink-0 font-semibold text-(--l-ink)">{session.date}</span>
+            <span className="min-w-0 flex-1 truncate text-slate-500">
+              {session.time} · {session.minutes} min
+            </span>
+            {session.paid > 0 ? (
+              <span className="font-semibold text-(--l-ink)">
+                {SAMPLE_CURRENCY}
+                {session.paid}
+              </span>
+            ) : (
+              <StatusDot status={session.status} />
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-700">
+        <HiOutlineEnvelope className="h-4 w-4" />
+        Reminder for the next session goes out the day before
+      </p>
     </div>
   );
 }

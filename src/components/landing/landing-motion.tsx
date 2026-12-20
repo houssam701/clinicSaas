@@ -12,7 +12,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
  * Every animation of the landing page, in one client component. The sections
  * stay Server Components and only mark what moves with data attributes:
  *
- *   data-hero-*        the intro (word, kicker, dashboard, sides, chips)
+ *   data-hero-*        the intro (word, line under it, dashboard, sides, chips)
  *   data-split         headings whose lines rise in when they scroll into view
  *   data-reveal        fades up into view (in batches)
  *   data-parallax      drifts against the scroll
@@ -73,14 +73,14 @@ export function LandingMotion({ children, className }: { children: React.ReactNo
         gsap
           .timeline({ defaults: { ease: "power4.out" } })
           .from(word.chars, { yPercent: 70, autoAlpha: 0, rotate: 6, duration: 1.1, stagger: 0.05 })
-          .from(q("[data-hero-kicker]"), { y: 16, autoAlpha: 0, duration: 0.7 }, 0.1)
+          .from(q("[data-hero-sub]"), { y: 20, autoAlpha: 0, duration: 0.9 }, 0.45)
           .from(q("[data-hero-mock]"), { y: 140, autoAlpha: 0, duration: 1.3, ease: "power3.out" }, 0.35)
           .from(q("[data-hero-side]"), { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.12 }, 0.75)
           .from(q("[data-hero-chip]"), { scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.15, ease: "back.out(2)" }, 1.05);
 
-        // The wordmark sinks a little slower than the page
-        gsap.to(q("[data-hero-word]"), {
-          yPercent: 30,
+        // The wordmark and its line sink a little slower than the page
+        gsap.to(q("[data-hero-title]"), {
+          y: 90,
           ease: "none",
           scrollTrigger: { trigger: q("[data-hero]")[0], start: "top top", end: "bottom top", scrub: true },
         });
