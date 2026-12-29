@@ -254,4 +254,6 @@ export const EXTERNAL_URLS = {
   /** A new email to `address` with the subject already filled in. */
   email: (address: string, subject?: string) =>
     subject ? `mailto:${address}?subject=${encodeURIComponent(subject)}` : `mailto:${address}`,
+  /** The Google Analytics script for one measurement id ("G-..."). */
+  googleTag: (measurementId: string) => `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`,
 } as const;

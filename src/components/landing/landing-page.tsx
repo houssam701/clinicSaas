@@ -6,6 +6,7 @@ import { BackToTop } from "./back-to-top";
 import { ContactCta } from "./contact-cta";
 import { FaqSection } from "./faq-section";
 import { FeatureStrip } from "./feature-strip";
+import { GoogleAnalytics } from "./google-analytics";
 import { LandingFooter } from "./landing-footer";
 import { LandingHero } from "./landing-hero";
 import { LandingMotion } from "./landing-motion";
@@ -21,6 +22,7 @@ import { StepsSection } from "./steps-section";
 export function LandingPage() {
   return (
     <LandingMotion className={cn("landing", landingHeadingFont.variable, landingBodyFont.variable)}>
+      <GoogleAnalytics />
       <LandingStructuredData />
       <LandingNav />
       <main>
